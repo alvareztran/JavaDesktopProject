@@ -334,47 +334,65 @@ Sales revenue, profit, best-selling products, and inventory turnover reports sho
 
 ## 7. UI Design Standard
 
-### Theme
-Modern Minimalist – White & Blue.
+### 7.1. Design Direction & Branding
+- **Theme:** Modern Enterprise Desktop UI – Clean, Minimalist, Professional, White & Blue.
+- **Brand Identity:**
+  - **Brand Name:** `PHARMIO`
+  - **Tagline:** `Better Health. Brighter Life.`
+  - **Primary Brand Color:** `#2563EB` (Blue)
+  - **Logo Placement:** Use `/images/pharmio-logo.png` consistently on the Login Screen, Sidebar branding header, and `Stage` window icon. Do not recreate or replace the logo unnecessarily.
 
-### Color Scheme
+### 7.2. Design Tokens
 
-| Property | Value |
-|---|---|
-| Form Background | #F8FAFC |
-| Primary Color | #2563EB |
-| Light Blue | #DBEAFE |
-| White | #FFFFFF |
-| Main Text | #1E293B |
-| Secondary Text | #64748B |
-| Success | #22A06B |
-| Warning | #F59E0B |
-| Error | #EF4444 |
+#### Color Palette
+| Token | Value | Usage |
+|---|---|---|
+| Primary | `#2563EB` | Primary buttons, active nav icon/text, key highlights |
+| Primary Hover | `#1D4ED8` | Hover state for primary buttons |
+| Primary Light | `#DBEAFE` | Active sidebar item background, role badges, icon containers |
+| App Background | `#F8FAFC` | Main window and content area background |
+| Surface | `#FFFFFF` | Cards, panels, sidebar, topbar, table background |
+| Main Text | `#1E293B` | Headings, primary labels, table cell text |
+| Secondary Text | `#64748B` | Subtitles, captions, placeholders, metadata |
+| Border | `#E2E8F0` | Subtle dividers, card borders, table gridlines |
+| Success | `#22A06B` | Active status badges, positive indicators |
+| Warning | `#F59E0B` | Near-expiry or caution indicators |
+| Error | `#EF4444` | Inactive/error status badges, destructive actions, validation errors |
 
-### Typography
-- Font Family: Segoe UI.
-- Page Title: 22px, Bold.
-- Control Caption: 14px, Regular.
-- Main Text: #1E293B.
-- Secondary Text: #475569.
+#### Typography
+- **Font Family:** `Segoe UI`
+- **Page Title:** 22–24px, Bold (`#1E293B`)
+- **Section Title:** 16–18px, Semibold (`#1E293B`)
+- **Body Text:** 14px, Regular (`#1E293B`)
+- **Table Text:** 13–14px, Regular
+- **Caption / Helper Text:** 12–13px, Regular (`#64748B`)
 
-### Main Layout
-- Sidebar: Navigation menu.
-- Top Bar: Page title, user information, role, and logout.
-- Main Content: Tables, forms, charts, and dashboard cards.
-- Dialogs: Confirmation and data-entry dialogs.
+#### Spacing, Radius, Shadows & Icons
+- **Spacing Scale:** Use 4px or 8px increments (e.g., `8px`, `12px`, `16px`, `20px`, `24px`, `28px`) for consistent margins, padding, and gaps.
+- **Corner Radius:** Inputs `8px`, Buttons `8px`, Cards & Panels `10–12px`, Dialogs `12px`.
+- **Shadows:** Subtle elevation only (`dropshadow(gaussian, rgba(15, 23, 42, 0.05), 10, 0, 0, 2)`); avoid heavy shadows, gradients, or glassmorphism.
+- **Icons:** Use **Lucide Icons** (`com.pharmio.util.LucideIcon`) exclusively in consistent outline style. Sidebar icons: `18–22px`; feature/dashboard card icons: `24–28px`.
 
-### UI Guidelines
-- Use consistent spacing and alignment.
-- Use TableView for data lists.
-- Use TextField for text inputs.
-- Use ComboBox for predefined options.
-- Use DatePicker for date inputs.
-- Use Dialog or modal windows for confirmations.
-- Provide search and filtering on management screens.
-- Provide empty states and loading states.
-- Use consistent button styles and icons.
-- Ensure the interface is usable at the target desktop resolution.
+### 7.3. Application Layout
+- **Sidebar Navigation:** Compact left panel (`240px` width) with Pharmio logo + tagline at top, clear `Separator`, navigation items with Lucide outline icons (`20px`), distinct active (`#DBEAFE` background, `#2563EB` text/icon) and inactive (`#475569`) states, subtle hover effects, and application version footer.
+- **Top Navigation Bar:** Fixed height (`68px`) with page title, optional short page subtitle, notification area when relevant, logged-in user name, role badge, and consistent `Logout` button.
+- **Main Content Area:** `#F8FAFC` background with `24–28px` padding, organized into a compact filter/action toolbar card and a primary data card/grid that resizes cleanly with the desktop window.
+
+### 7.4. Core Components & Interaction States
+- **Data Tables (`TableView`):** Clean column headers, appropriate column widths, consistent row heights, subtle row separators, clear selected-row highlight (`#DBEAFE`), status/role badges, pagination controls where appropriate, and informative empty states.
+- **Buttons & Actions:**
+  - **Primary (`btn-primary`):** Create, Save, Confirm (`#2563EB`, hover `#1D4ED8`).
+  - **Secondary (`btn-secondary`):** Update, View Details, Cancel (`#FFFFFF` with `#CBD5E1` border).
+  - **Danger (`btn-danger-outline`):** Delete, Deactivate, Logout (`#EF4444` text with `#FECACA` border).
+  - **Text/Icon (`btn-icon`):** Compact contextual row actions.
+  - All buttons must define consistent height, padding, `8px` radius, and hover/pressed/disabled states.
+- **Search & Filtering:** Compact horizontal toolbar combining search `TextField`, `ComboBox` filters, `DatePicker` range filters, and a clear-filter action when active.
+- **Forms & Dialogs:** `Dialog` modals with `12px` radius, consistent label/input heights, required-field indicators (`*`), logical field grouping, inline validation messages (`#EF4444`), and consistent `Save` / `Cancel` or confirmation buttons.
+
+### 7.5. Module Consistency & JavaFX Guidelines
+- Apply this design system uniformly across all existing modules (Login, Dashboard & Reports, User Accounts, Medicines, Categories, Suppliers, Customers) and all planned modules (Dietary Supplements, Employees, Inventory, Imports, Sales, Returns, Work Schedule & Attendance, Promotions).
+- Implement layouts using **JavaFX FXML** and **JavaFX CSS** (`theme.css`), using `TableView`, `TextField`, `ComboBox`, `DatePicker`, `Dialog`, and `LucideIcon`.
+- Preserve the Three-Layer Architecture (`Controller` – `Service` – `DAO`), `com.pharmio.model.entity`, and `com.pharmio.model` ViewModels.
 
 ## 8. Coding Agent Instructions
 

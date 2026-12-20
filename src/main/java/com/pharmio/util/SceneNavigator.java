@@ -21,7 +21,7 @@ public final class SceneNavigator {
 
     public static void setPrimaryStage(Stage stage) {
         primaryStage = stage;
-        URL iconUrl = SceneNavigator.class.getResource("/images/app-logo.png");
+        URL iconUrl = SceneNavigator.class.getResource("/images/pharmio-logo.png");
         if (iconUrl != null) {
             primaryStage.getIcons().add(new Image(iconUrl.toExternalForm()));
         }

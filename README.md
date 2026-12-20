@@ -29,7 +29,9 @@ PharmioPharmacy/
 │       │   ├── config/
 │       │   │   └── DatabaseConnection.java
 │       │   ├── controller/
+│       │   ├── dao/
 │       │   ├── model/
+│       │   │   └── entity/
 │       │   └── util/
 │       │       ├── LucideIcon.java
 │       │       └── SceneNavigator.java
@@ -38,7 +40,7 @@ PharmioPharmacy/
 │           │   └── theme.css
 │           ├── fxml/
 │           └── images/
-│               └── app-logo.png
+│               └── pharmio-logo.png
 ├── pom.xml
 ├── PROJECT.md
 └── README.md

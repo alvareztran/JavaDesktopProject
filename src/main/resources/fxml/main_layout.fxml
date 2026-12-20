@@ -31,7 +31,7 @@
                 </padding>
                 <ImageView fitWidth="36" fitHeight="36" preserveRatio="true">
                     <image>
-                        <Image url="@/images/app-logo.png"/>
+                        <Image url="@/images/pharmio-logo.png"/>
                     </image>
                 </ImageView>
                 <VBox spacing="2">

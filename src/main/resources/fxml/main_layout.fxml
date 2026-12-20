@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pharmio.controller.MainLayoutController"
+            prefWidth="1280" prefHeight="760">
+
+    <!-- Left Sidebar -->
+    <left>
+        <VBox prefWidth="240" spacing="8" styleClass="sidebar">
+            <padding>
+                <Insets top="24" right="16" bottom="24" left="16"/>
+            </padding>
+
+            <!-- Brand -->
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <padding>
+                    <Insets left="8" bottom="16"/>
+                </padding>
+                <ImageView fitWidth="36" fitHeight="36" preserveRatio="true">
+                    <image>
+                        <Image url="@/images/app-logo.png"/>
+                    </image>
+                </ImageView>
+                <VBox spacing="2">
+                    <Label text="PHARMIO" styleClass="sidebar-brand"/>
+                    <Label text="Can Tho Pharmacy" styleClass="sidebar-subtitle"/>
+                </VBox>
+            </HBox>
+
+            <Separator/>
+
+            <!-- Navigation Menu -->
+            <VBox fx:id="navContainer" spacing="4">
+                <padding>
+                    <Insets top="12"/>
+                </padding>
+                <Button fx:id="navDashboard" text="Dashboard &amp; Reports" maxWidth="Infinity"
+                        styleClass="nav-button-active" onAction="#showDashboard"/>
+                <Button fx:id="navUsers" text="User Accounts" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showUsers"/>
+                <Button fx:id="navMedicines" text="Medicines" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showMedicines"/>
+                <Button fx:id="navCategories" text="Categories" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showCategories"/>
+                <Button fx:id="navSuppliers" text="Suppliers" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showSuppliers"/>
+                <Button fx:id="navCustomers" text="Customers" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showCustomers"/>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <!-- Footer -->
+            <Label text="v1.0 • UI Stage (Mock Data)" styleClass="text-secondary">
+                <padding>
+                    <Insets left="8"/>
+                </padding>
+            </Label>
+        </VBox>
+    </left>
+
+    <!-- Main Area (TopBar + Content) -->
+    <center>
+        <BorderPane>
+            <!-- Top Bar -->
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="16" prefHeight="68" styleClass="top-bar">
+                    <padding>
+                        <Insets top="12" right="28" bottom="12" left="28"/>
+                    </padding>
+
+                    <Label fx:id="pageTitleLabel" text="Dashboard &amp; Reports" styleClass="page-title"/>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <HBox alignment="CENTER" spacing="10">
+                        <Label fx:id="userNameLabel" text="Nguyen Van Admin" style="-fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                        <Label fx:id="userRoleLabel" text="Admin" styleClass="role-badge"/>
+                        <Button fx:id="logoutBtn" text="Logout" onAction="#handleLogout" styleClass="btn-danger-outline">
+                            <HBox.margin>
+                                <Insets left="8"/>
+                            </HBox.margin>
+                        </Button>
+                    </HBox>
+                </HBox>
+            </top>
+
+            <!-- Dynamic Content Area -->
+            <center>
+                <StackPane fx:id="contentArea" style="-fx-background-color: #F8FAFC;">
+                    <padding>
+                        <Insets top="24" right="28" bottom="24" left="28"/>
+                    </padding>
+                </StackPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,170 @@
+package com.pharmio.controller;
+
+import com.pharmio.model.UserSession;
+import com.pharmio.util.LucideIcon;
+import com.pharmio.util.SceneNavigator;
+import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+import java.util.List;
+
+/**
+ * Controller for the Main Application Layout (Sidebar, Top Bar, and Content
+ * Area).
+ */
+public class MainLayoutController {
+
+    @FXML
+    private Label pageTitleLabel;
+
+    @FXML
+    private Label userNameLabel;
+
+    @FXML
+    private Label userRoleLabel;
+
+    @FXML
+    private StackPane contentArea;
+
+    @FXML
+    private Button navDashboard;
+
+    @FXML
+    private Button navUsers;
+
+    @FXML
+    private Button navMedicines;
+
+    @FXML
+    private Button navCategories;
+
+    @FXML
+    private Button navSuppliers;
+
+    @FXML
+    private Button navCustomers;
+
+    @FXML
+    private Button logoutBtn;
+
+    private List<Button> navButtons;
+
+    @FXML
+    public void initialize() {
+        navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories, navSuppliers, navCustomers);
+
+        UserSession session = UserSession.getInstance();
+        if (session != null) {
+            userNameLabel.setText(session.getFullName());
+            userRoleLabel.setText(session.getRole());
+        }
+
+        if (logoutBtn != null) {
+            logoutBtn.setGraphic(LucideIcon.create(LucideIcon.Icon.LOG_OUT, 18, "#EF4444"));
+            logoutBtn.setGraphicTextGap(8);
+        }
+
+        showDashboard();
+    }
+
+    @FXML
+    private void showDashboard() {
+        setActiveNav(navDashboard, "Dashboard & Reports");
+        loadView("/fxml/dashboard.fxml");
+    }
+
+    @FXML
+    private void showUsers() {
+        setActiveNav(navUsers, "User Account Management");
+        loadView("/fxml/user_management.fxml");
+    }
+
+    private void loadView(String fxmlPath) {
+        try {
+            javafx.scene.Node view = javafx.fxml.FXMLLoader.load(getClass().getResource(fxmlPath));
+            contentArea.getChildren().setAll(view);
+        } catch (java.io.IOException e) {
+            showPlaceholder("Error Loading View", "Could not load " + fxmlPath + ": " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void showMedicines() {
+        setActiveNav(navMedicines, "Medicine Management");
+        loadView("/fxml/medicine_management.fxml");
+    }
+
+    @FXML
+    private void showCategories() {
+        setActiveNav(navCategories, "Medicine Category Management");
+        loadView("/fxml/category_management.fxml");
+    }
+
+    @FXML
+    private void showSuppliers() {
+        setActiveNav(navSuppliers, "Supplier Management");
+        loadView("/fxml/supplier_management.fxml");
+    }
+
+    @FXML
+    private void showCustomers() {
+        setActiveNav(navCustomers, "Customer Information Management");
+        loadView("/fxml/customer_management.fxml");
+    }
+
+    @FXML
+    private void handleLogout() {
+        UserSession.clear();
+        SceneNavigator.navigateTo("/fxml/login.fxml", "Pharmio - Sign In", 900, 620, false);
+    }
+
+    private void setActiveNav(Button activeBtn, String pageTitle) {
+        pageTitleLabel.setText(pageTitle);
+        for (Button btn : navButtons) {
+            boolean isActive = btn == activeBtn;
+            btn.getStyleClass().removeAll("nav-button", "nav-button-active");
+            btn.getStyleClass().add(isActive ? "nav-button-active" : "nav-button");
+            btn.setGraphic(LucideIcon.create(getIconForNav(btn), 20, isActive ? "#2563EB" : "#475569"));
+            btn.setGraphicTextGap(10);
+        }
+    }
+
+    private LucideIcon.Icon getIconForNav(Button btn) {
+        if (btn == navDashboard)
+            return LucideIcon.Icon.LAYOUT_DASHBOARD;
+        if (btn == navUsers)
+            return LucideIcon.Icon.USERS;
+        if (btn == navMedicines)
+            return LucideIcon.Icon.PILL;
+        if (btn == navCategories)
+            return LucideIcon.Icon.GRID;
+        if (btn == navSuppliers)
+            return LucideIcon.Icon.TRUCK;
+        return LucideIcon.Icon.USER_ROUND_CHECK;
+    }
+
+    private void showPlaceholder(String title, String description) {
+        VBox card = new VBox(12);
+        card.setAlignment(Pos.CENTER);
+        card.getStyleClass().add("card");
+        card.setPadding(new Insets(40));
+        card.setMaxWidth(640);
+        card.setMaxHeight(260);
+
+        Label titleLbl = new Label(title);
+        titleLbl.getStyleClass().add("section-title");
+
+        Label descLbl = new Label(description);
+        descLbl.getStyleClass().add("text-secondary");
+        descLbl.setWrapText(true);
+        descLbl.setStyle("-fx-text-alignment: center;");
+
+        card.getChildren().addAll(titleLbl, descLbl);
+        contentArea.getChildren().setAll(card);
+    }
+}

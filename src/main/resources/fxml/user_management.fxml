@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.pharmio.controller.UserManagementController"
+      spacing="16" VBox.vgrow="ALWAYS">
+
+    <!-- Filter & Action Toolbar -->
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="card">
+        <padding>
+            <Insets top="14" right="18" bottom="14" left="18"/>
+        </padding>
+
+        <TextField fx:id="searchField" promptText="Search by username or full name..." prefWidth="260"/>
+        <ComboBox fx:id="statusFilter" prefWidth="140"/>
+        <ComboBox fx:id="roleFilter" prefWidth="160"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button text="Roles &amp; Permissions" onAction="#handleManageRoles" styleClass="btn-secondary"/>
+        <Button text="+ Create Account" onAction="#handleCreateAccount" styleClass="btn-primary"/>
+    </HBox>
+
+    <!-- Selected Row Action Bar -->
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label fx:id="selectionHintLabel" text="Select an account to update, reset password, or change status."
+               styleClass="text-secondary"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="updateBtn" text="Update" onAction="#handleUpdateAccount" styleClass="btn-secondary" disable="true"/>
+        <Button fx:id="resetPwdBtn" text="Reset Password" onAction="#handleResetPassword" styleClass="btn-secondary" disable="true"/>
+        <Button fx:id="toggleStatusBtn" text="Deactivate" onAction="#handleToggleStatus" styleClass="btn-danger-outline" disable="true"/>
+    </HBox>
+
+    <!-- Account Table -->
+    <TableView fx:id="accountTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="idCol" text="Account ID" prefWidth="100"/>
+            <TableColumn fx:id="usernameCol" text="Username" prefWidth="140"/>
+            <TableColumn fx:id="fullNameCol" text="Full Name" prefWidth="200"/>
+            <TableColumn fx:id="roleCol" text="Role" prefWidth="140"/>
+            <TableColumn fx:id="emailCol" text="Email" prefWidth="210"/>
+            <TableColumn fx:id="phoneCol" text="Phone" prefWidth="130"/>
+            <TableColumn fx:id="statusCol" text="Status" prefWidth="100"/>
+        </columns>
+        <placeholder>
+            <Label text="No user accounts match your search criteria." styleClass="text-secondary"/>
+        </placeholder>
+    </TableView>
+</VBox>

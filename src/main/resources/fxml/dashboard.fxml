@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pharmio.controller.DashboardController"
+            fitToWidth="true" style="-fx-background-color: transparent; -fx-background: #F8FAFC;">
+
+    <VBox spacing="18">
+        <padding>
+            <Insets bottom="16"/>
+        </padding>
+
+        <!-- Filter Bar -->
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="card">
+            <padding>
+                <Insets top="12" right="18" bottom="12" left="18"/>
+            </padding>
+            <Label text="From:" styleClass="control-caption"/>
+            <DatePicker fx:id="fromDatePicker" prefWidth="140"/>
+            <Label text="To:" styleClass="control-caption"/>
+            <DatePicker fx:id="toDatePicker" prefWidth="140"/>
+            <Label text="Category:" styleClass="control-caption"/>
+            <ComboBox fx:id="categoryFilter" prefWidth="180"/>
+            <Button fx:id="applyFilterBtn" text="Apply Filter" onAction="#handleApplyFilter" styleClass="btn-primary"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="sampleBadgeLbl" text="Sample Data (UI Stage)" styleClass="role-badge"/>
+        </HBox>
+
+        <!-- Summary Cards (2 rows x 3 columns) -->
+        <GridPane hgap="16" vgap="16">
+            <HBox alignment="CENTER_LEFT" spacing="16" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0" prefWidth="310">
+                <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+                <javafx.scene.layout.StackPane fx:id="iconMedicines" prefWidth="52" prefHeight="52" style="-fx-background-color: #DBEAFE; -fx-background-radius: 26;"/>
+                <VBox spacing="4">
+                    <Label text="Total Medicines" styleClass="text-secondary"/>
+                    <Label fx:id="totalMedicinesLbl" text="42" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="16" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0" prefWidth="310">
+                <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+                <javafx.scene.layout.StackPane fx:id="iconSupplements" prefWidth="52" prefHeight="52" style="-fx-background-color: #DBEAFE; -fx-background-radius: 26;"/>
+                <VBox spacing="4">
+                    <Label text="Total Dietary Supplements" styleClass="text-secondary"/>
+                    <Label fx:id="totalSupplementsLbl" text="18" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="16" styleClass="card" GridPane.columnIndex="2" GridPane.rowIndex="0" prefWidth="310">
+                <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+                <javafx.scene.layout.StackPane fx:id="iconActive" prefWidth="52" prefHeight="52" style="-fx-background-color: #DBEAFE; -fx-background-radius: 26;"/>
+                <VBox spacing="4">
+                    <Label text="Active / Inactive Products" styleClass="text-secondary"/>
+                    <Label fx:id="activeInactiveLbl" text="54 / 6" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #22A06B;"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="16" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="1" prefWidth="310">
+                <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+                <javafx.scene.layout.StackPane fx:id="iconSuppliers" prefWidth="52" prefHeight="52" style="-fx-background-color: #DBEAFE; -fx-background-radius: 26;"/>
+                <VBox spacing="4">
+                    <Label text="Total Suppliers" styleClass="text-secondary"/>
+                    <Label fx:id="totalSuppliersLbl" text="12" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="16" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="1" prefWidth="310">
+                <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+                <javafx.scene.layout.StackPane fx:id="iconCustomers" prefWidth="52" prefHeight="52" style="-fx-background-color: #DBEAFE; -fx-background-radius: 26;"/>
+                <VBox spacing="4">
+                    <Label text="Total Customers" styleClass="text-secondary"/>
+                    <Label fx:id="totalCustomersLbl" text="186" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="16" styleClass="card" GridPane.columnIndex="2" GridPane.rowIndex="1" prefWidth="310">
+                <padding><Insets top="18" right="20" bottom="18" left="20"/></padding>
+                <javafx.scene.layout.StackPane fx:id="iconAccounts" prefWidth="52" prefHeight="52" style="-fx-background-color: #DBEAFE; -fx-background-radius: 26;"/>
+                <VBox spacing="4">
+                    <Label text="Total User Accounts" styleClass="text-secondary"/>
+                    <Label fx:id="totalAccountsLbl" text="6" style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                </VBox>
+            </HBox>
+        </GridPane>
+
+        <!-- Charts Row 1 -->
+        <HBox spacing="16">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="300">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="Products by Category (Sample)" styleClass="section-title"/>
+                <BarChart fx:id="categoryBarChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                    <xAxis><CategoryAxis label="Category"/></xAxis>
+                    <yAxis><NumberAxis label="Products"/></yAxis>
+                </BarChart>
+            </VBox>
+
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="300">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="Products Supplied by Supplier (Sample)" styleClass="section-title"/>
+                <BarChart fx:id="supplierBarChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                    <xAxis><CategoryAxis label="Supplier"/></xAxis>
+                    <yAxis><NumberAxis label="Products"/></yAxis>
+                </BarChart>
+            </VBox>
+        </HBox>
+
+        <!-- Charts Row 2 -->
+        <HBox spacing="16">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="300">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="New Customer Registrations (Sample)" styleClass="section-title"/>
+                <LineChart fx:id="customerLineChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                    <xAxis><CategoryAxis label="Month"/></xAxis>
+                    <yAxis><NumberAxis label="New Customers"/></yAxis>
+                </LineChart>
+            </VBox>
+
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="300">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="User Accounts by Role (Sample)" styleClass="section-title"/>
+                <PieChart fx:id="rolePieChart" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>

@@ -3,26 +3,33 @@ package com.pharmio.config;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DatabaseConnection {
 
-    private static final String URL =
-        "jdbc:sqlserver://localhost:1433;"
-        + "databaseName=PharmioDB;"
-        + "encrypt=true;"
-        + "trustServerCertificate=true;";
+        private static final Logger LOGGER = Logger.getLogger(DatabaseConnection.class.getName());
 
-    private static final String USER =
-        System.getenv("DB_USER");
+        private static final String URL = "jdbc:sqlserver://localhost:1433;"
+                        + "databaseName=PHARMIO;"
+                        + "encrypt=true;"
+                        + "trustServerCertificate=true;";
 
-    private static final String PASSWORD =
-        System.getenv("DB_PASSWORD");
+        private static final String USER = System.getenv("sqlserver");
 
-    public static Connection getConnection()
-            throws SQLException {
+        private static final String PASSWORD = System.getenv("sqlserverpw");
 
-        return DriverManager.getConnection(
-            URL, USER, PASSWORD
-        );
-    }
+        public static Connection getConnection()
+                        throws SQLException {
+
+                LOGGER.info("Connecting to SQL Server database...");
+                try {
+                        Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+                        LOGGER.info("Connected to SQL Server database successfully.");
+                        return conn;
+                } catch (SQLException e) {
+                        LOGGER.log(Level.SEVERE, "Failed to connect to SQL Server database: " + e.getMessage(), e);
+                        throw e;
+                }
+        }
 }

@@ -1,27 +1,25 @@
 package com.pharmio;
 
+import com.pharmio.config.DatabaseConnection;
+import com.pharmio.util.SceneNavigator;
 import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
+import java.sql.Connection;
+import java.sql.SQLException;
 
 public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
+        try (Connection ignored = DatabaseConnection.getConnection()) {
+            // Connection test logged by DatabaseConnection
+        } catch (SQLException ignored) {
+            // UI continues with mock data even if DB is not available yet
+        }
 
-        Label label = new Label(
-            "Employee Management System"
-        );
-
-        StackPane root = new StackPane(label);
-
-        Scene scene = new Scene(root, 800, 500);
-
-        stage.setTitle("Employee Management System");
-        stage.setScene(scene);
-        stage.show();
+        SceneNavigator.setPrimaryStage(stage);
+        SceneNavigator.navigateTo("/fxml/login.fxml", "Pharmio - Sign In", 900, 620, false);
     }
 
     public static void main(String[] args) {

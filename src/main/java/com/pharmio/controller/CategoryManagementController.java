@@ -1,5 +1,6 @@
 package com.pharmio.controller;
 
+import com.pharmio.dao.CategoryDAO;
 import com.pharmio.model.Category;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -88,16 +89,11 @@ public class CategoryManagementController {
     }
 
     private void loadMockData() {
-        masterData.setAll(
-                new Category("CAT-001", "Pain Relief", "MEDICINE", "Analgesics and antipyretics", "2025-01-10", 12),
-                new Category("CAT-002", "Antibiotics", "MEDICINE", "Prescription antibacterial medicines", "2025-01-12",
-                        8),
-                new Category("CAT-003", "Cardiovascular", "MEDICINE", "Blood pressure and heart medications",
-                        "2025-01-15", 6),
-                new Category("CAT-004", "Vitamins & Minerals", "DIETARY_SUPPLEMENT",
-                        "Daily vitamin and mineral supplements", "2025-02-01", 15),
-                new Category("CAT-005", "Digestive Health", "DIETARY_SUPPLEMENT", "Probiotics and digestive enzymes",
-                        "2025-02-10", 0));
+        try {
+            masterData.setAll(new CategoryDAO().findAll());
+        } catch (Exception e) {
+            masterData.clear();
+        }
     }
 
     private void setupSelectionListener() {

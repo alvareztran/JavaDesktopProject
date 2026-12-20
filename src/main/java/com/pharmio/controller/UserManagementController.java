@@ -1,5 +1,6 @@
 package com.pharmio.controller;
 
+import com.pharmio.dao.AccountDAO;
 import com.pharmio.model.UserAccount;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -116,19 +117,11 @@ public class UserManagementController {
     }
 
     private void loadMockData() {
-        masterData.setAll(
-                new UserAccount("ACC-001", "admin", "Nguyen Van Admin", "Admin", "admin@pharmio.vn", "0901234567",
-                        "Active"),
-                new UserAccount("ACC-002", "pharmacist01", "Tran Thi Lan", "Pharmacist", "lan.tran@pharmio.vn",
-                        "0912345678", "Active"),
-                new UserAccount("ACC-003", "pharmacist02", "Le Hoang Minh", "Pharmacist", "minh.le@pharmio.vn",
-                        "0923456789", "Active"),
-                new UserAccount("ACC-004", "warehouse01", "Pham Van Hung", "Warehouse Staff", "hung.pham@pharmio.vn",
-                        "0934567890", "Active"),
-                new UserAccount("ACC-005", "manager01", "Vo Thi Thu Ha", "Manager", "ha.vo@pharmio.vn", "0945678901",
-                        "Active"),
-                new UserAccount("ACC-006", "pharmacist03", "Doan Quoc Bao", "Pharmacist", "bao.doan@pharmio.vn",
-                        "0956789012", "Inactive"));
+        try {
+            masterData.setAll(new AccountDAO().findAll());
+        } catch (Exception e) {
+            masterData.clear();
+        }
     }
 
     private void setupSelectionListener() {

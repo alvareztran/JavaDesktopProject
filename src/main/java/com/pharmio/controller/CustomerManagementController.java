@@ -1,5 +1,6 @@
 package com.pharmio.controller;
 
+import com.pharmio.dao.CustomerDAO;
 import com.pharmio.model.Customer;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -86,20 +87,11 @@ public class CustomerManagementController {
     }
 
     private void loadMockData() {
-        masterData.setAll(
-                new Customer("CUS-001", "Nguyen Thi Mai", "Female", "1992-05-14", "0909111222",
-                        "mai.nguyen@gmail.com", "12 Hoa Binh, Ninh Kieu, Can Tho", "2025-01-20",
-                        List.of("2025-03-01: Paracetamol 500mg (x2) - 50,000 đ",
-                                "2025-02-14: Cetirizine 10mg (x1) - 32,000 đ")),
-                new Customer("CUS-002", "Tran Van Nam", "Male", "1985-11-02", "0918333444",
-                        "nam.tran@yahoo.com", "45 30/4 Street, Ninh Kieu, Can Tho", "2025-02-05",
-                        List.of("2025-03-05: Amlodipine 5mg (x1) - 45,000 đ")),
-                new Customer("CUS-003", "Le Thi Hong", "Female", "1998-08-22", "0939555666",
-                        "hong.le@gmail.com", "88 Mau Than, Ninh Kieu, Can Tho", "2025-02-18",
-                        List.of()),
-                new Customer("CUS-004", "Pham Quoc Viet", "Male", "1979-03-19", "0977888999",
-                        "viet.pham@gmail.com", "102 Cach Mang Thang 8, Binh Thuy, Can Tho", "2025-03-02",
-                        List.of("2025-03-10: Amoxicillin 500mg (x1) - 58,000 đ")));
+        try {
+            masterData.setAll(new CustomerDAO().findAll());
+        } catch (Exception e) {
+            masterData.clear();
+        }
     }
 
     private void setupSearch() {

@@ -1,5 +1,6 @@
 package com.pharmio.controller;
 
+import com.pharmio.dao.SupplierDAO;
 import com.pharmio.model.Supplier;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -107,19 +108,11 @@ public class SupplierManagementController {
     }
 
     private void loadMockData() {
-        masterData.setAll(
-                new Supplier("SUP-001", "DHG Pharma", "Nguyen Minh Tuan", "02923891433",
-                        "sales@dhgpharma.com.vn", "288 Nguyen Van Cu, Ninh Kieu, Can Tho", "Active",
-                        List.of("Paracetamol 500mg", "Omeprazole 20mg")),
-                new Supplier("SUP-002", "Imexpharm", "Tran Thi Ngoc", "02773851941",
-                        "contact@imexpharm.com", "04 Đường 30/4, Cao Lanh, Dong Thap", "Active",
-                        List.of("Amoxicillin 500mg")),
-                new Supplier("SUP-003", "Sanofi Vietnam", "Le Quoc Huy", "02838298526",
-                        "vn.support@sanofi.com", "10 Ham Nghi, District 1, HCMC", "Active",
-                        List.of("Cetirizine 10mg")),
-                new Supplier("SUP-004", "Stada Vietnam", "Pham Van Khanh", "02743767241",
-                        "info@stada.com.vn", "40 Dai lo Tu Do, Binh Duong", "Inactive",
-                        List.of("Amlodipine 5mg")));
+        try {
+            masterData.setAll(new SupplierDAO().findAll());
+        } catch (Exception e) {
+            masterData.clear();
+        }
     }
 
     private void setupSelectionListener() {

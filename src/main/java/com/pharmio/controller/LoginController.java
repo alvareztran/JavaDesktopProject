@@ -1,5 +1,7 @@
 package com.pharmio.controller;
 
+import com.pharmio.dao.AccountDAO;
+import com.pharmio.model.UserAccount;
 import com.pharmio.model.UserSession;
 import com.pharmio.util.SceneNavigator;
 import javafx.fxml.FXML;
@@ -64,25 +66,18 @@ public class LoginController {
             return;
         }
 
-        // Mock role resolution for UI demonstration
-        String role = switch (username.toLowerCase()) {
-            case "admin" -> "Admin";
-            case "pharmacist" -> "Pharmacist";
-            case "warehouse" -> "Warehouse Staff";
-            case "manager" -> "Manager";
-            default -> "Admin";
-        };
-
-        String fullName = switch (username.toLowerCase()) {
-            case "admin" -> "Nguyen Van Admin";
-            case "pharmacist" -> "Tran Thi Pharmacist";
-            case "warehouse" -> "Le Van Warehouse";
-            case "manager" -> "Pham Thi Manager";
-            default -> username;
-        };
-
-        UserSession.startSession(username, fullName, role);
-        SceneNavigator.navigateTo("/fxml/main_layout.fxml", "Pharmio Pharmacy Management", 1280, 760, false);
+        try {
+            var authResult = new AccountDAO().authenticate(username, password);
+            if (authResult.isPresent()) {
+                UserAccount acc = authResult.get();
+                UserSession.startSession(acc.getUsername(), acc.getFullName(), acc.getRole());
+                SceneNavigator.navigateTo("/fxml/main_layout.fxml", "Pharmio Pharmacy Management", 1280, 760, false);
+            } else {
+                showError("Invalid username or password, or account is inactive.");
+            }
+        } catch (Exception e) {
+            showError("Database connection error: " + e.getMessage());
+        }
     }
 
     private void showError(String message) {

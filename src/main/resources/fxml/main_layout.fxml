@@ -64,7 +64,7 @@
             <Region VBox.vgrow="ALWAYS"/>
 
             <!-- Footer -->
-            <Label text="v1.0 • UI Stage (Mock Data)" styleClass="text-secondary">
+            <Label text="v1.0 • Pharmio Pharmacy" styleClass="text-secondary">
                 <padding>
                     <Insets left="8"/>
                 </padding>

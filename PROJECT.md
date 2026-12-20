@@ -17,6 +17,11 @@ The application is developed for internal pharmacy employees and runs on a singl
 - Architecture: Three-Layer Architecture
 - UI Design: Modern Minimalist – White & Blue
 
+### Current Implementation Status
+- **UI & Database Integration:** The 6 core modules (Login, Dashboard & Reports, User Accounts, Medicines, Categories, Suppliers, Customers) are implemented with JavaFX + Lucide Icons and connected to local SQL Server (`PharmioDB`) via JDBC DAOs (`com.pharmio.dao`).
+- **Database Scripts:** Schema in `database/db.sql` and seed data in `database/seed.sql`.
+- **Entities & ViewModels:** 22 database entities in `com.pharmio.model.entity` and JavaFX UI ViewModels in `com.pharmio.model`.
+
 ## 2. Important Development Strategy
 
 **Development must follow a UI-first approach.**
@@ -64,7 +69,7 @@ The following decisions must be followed when implementing the database.
 Medicine and Dietary Supplement are two separate entities.
 
 - Do not use inheritance between Medicine and Dietary Supplement.
-- Maintain separate Medicine and Dietary_Supplement tables.
+- Maintain separate `Medicine` and `DietarySupplement` tables.
 - Both entities can have their own product information and category relationships.
 
 ### 3.2. Category
@@ -80,8 +85,8 @@ Suggested attributes:
 - updated_at
 
 `product_type` identifies the category type:
-- MEDICINE
-- DIETARY_SUPPLEMENT
+- `Medicine`
+- `DietarySupplement`
 
 A medicine must reference a Medicine category. A dietary supplement must reference a Dietary Supplement category.
 
@@ -91,25 +96,29 @@ A medicine can be supplied by multiple suppliers.
 
 - Do not store a single supplier_id directly in the Medicine table.
 - A supplier can supply multiple medicines.
-- The relationship between suppliers and medicines can be determined from Import_Receipt and Import_Detail records.
+- The relationship between suppliers and medicines can be determined from `ImportReceipt` and `ImportDetail` records.
 - Supplier statistics should be calculated from actual import records.
 
 ### 3.4. Work Schedule and Attendance
 
-Use separate tables for work schedules and attendance records.
+Use `WorkShift` for shift definitions and `WorkSchedule` for employee shift assignments, scheduled work dates, and actual check-in/check-out/attendance records.
 
-Recommended entities:
-- Work_Shift: Stores shift definitions.
-- Work_Schedule: Stores employee shift assignments and scheduled work dates.
-- Attendance: Stores actual check-in, check-out, and attendance information.
+Entities in `database/db.sql`:
+- `WorkShift`: Stores shift definitions (`shift_name`, `start_time`, `end_time`).
+- `WorkSchedule`: Stores employee shift assignments, scheduled work dates, and actual `check_in_time`, `check_out_time`, and `attendance_status`.
 
-This separation allows the system to compare scheduled working hours with actual attendance.
+This structure allows the system to compare scheduled working hours with actual attendance.
 
 ### 3.5. Promotions
 
 Each invoice can apply a maximum of one promotion.
 
 The Invoice table can reference Promotion through promotion_id.
+
+### 3.6. Model vs. Entity Convention
+
+- **Entity (`com.pharmio.model.entity`):** Plain Java objects (POJOs) mapped 1-to-1 with SQL Server tables and column types (`int`, `BigDecimal`, `LocalDateTime`, `boolean`). Used by the DAO and Service layers for database operations.
+- **UI ViewModel (`com.pharmio.model`):** JavaFX property-based models (`StringProperty`, `DoubleProperty`, etc.) used for `TableView` binding and UI display, which may combine fields from multiple tables (e.g., `UserAccount` combining `Account` and `Staff`).
 
 ## 4. User Roles
 

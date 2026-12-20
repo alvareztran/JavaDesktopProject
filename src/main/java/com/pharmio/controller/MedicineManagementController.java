@@ -1,5 +1,6 @@
 package com.pharmio.controller;
 
+import com.pharmio.dao.MedicineDAO;
 import com.pharmio.model.Medicine;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -130,22 +131,11 @@ public class MedicineManagementController {
     }
 
     private void loadMockData() {
-        masterData.setAll(
-                new Medicine("MED-001", "PARA500", "Paracetamol 500mg", "Pain Relief", "DHG Pharma",
-                        "Paracetamol 500mg", "Box", 18000, 25000, 20, "Pain reliever and fever reducer.", false,
-                        "Active"),
-                new Medicine("MED-002", "AMOX500", "Amoxicillin 500mg", "Antibiotics", "Imexpharm",
-                        "Amoxicillin 500mg", "Box", 42000, 58000, 15, "Broad-spectrum penicillin antibiotic.", true,
-                        "Active"),
-                new Medicine("MED-003", "AMLO5", "Amlodipine 5mg", "Cardiovascular", "Stada",
-                        "Amlodipine 5mg", "Box", 30000, 45000, 10, "Calcium channel blocker for hypertension.", true,
-                        "Active"),
-                new Medicine("MED-004", "CETI10", "Cetirizine 10mg", "Respiratory", "Sanofi",
-                        "Cetirizine HCl 10mg", "Box", 22000, 32000, 15, "Antihistamine for allergy relief.", false,
-                        "Active"),
-                new Medicine("MED-005", "OMEP20", "Omeprazole 20mg", "Digestive", "DHG Pharma",
-                        "Omeprazole 20mg", "Box", 35000, 48000, 12, "Proton pump inhibitor for acid reflux.", true,
-                        "Inactive"));
+        try {
+            masterData.setAll(new MedicineDAO().findAll());
+        } catch (Exception e) {
+            masterData.clear();
+        }
     }
 
     private void setupSelectionListener() {

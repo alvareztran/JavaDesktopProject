@@ -39,7 +39,7 @@
             <ComboBox fx:id="categoryFilter" prefWidth="180"/>
             <Button fx:id="applyFilterBtn" text="Apply Filter" onAction="#handleApplyFilter" styleClass="btn-primary"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="sampleBadgeLbl" text="Sample Data (UI Stage)" styleClass="role-badge"/>
+            <Label fx:id="sampleBadgeLbl" text="Live Data (PharmioDB)" styleClass="role-badge"/>
         </HBox>
 
         <!-- Summary Cards (2 rows x 3 columns) -->

@@ -1,5 +1,6 @@
 package com.pharmio.controller;
 
+import com.pharmio.dao.DashboardDAO;
 import com.pharmio.util.LucideIcon;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -100,32 +101,22 @@ public class DashboardController {
     }
 
     private void loadSampleCharts() {
-        XYChart.Series<String, Number> catSeries = new XYChart.Series<>();
-        catSeries.getData().add(new XYChart.Data<>("Pain Relief", 12));
-        catSeries.getData().add(new XYChart.Data<>("Antibiotics", 8));
-        catSeries.getData().add(new XYChart.Data<>("Cardiovascular", 6));
-        catSeries.getData().add(new XYChart.Data<>("Vitamins", 15));
-        catSeries.getData().add(new XYChart.Data<>("Digestive", 9));
-        categoryBarChart.getData().setAll(catSeries);
+        try {
+            DashboardDAO dao = new DashboardDAO();
+            totalMedicinesLbl.setText(String.valueOf(dao.countTable("Medicine")));
+            totalSupplementsLbl.setText(String.valueOf(dao.countTable("DietarySupplement")));
+            totalSuppliersLbl.setText(String.valueOf(dao.countTable("Supplier")));
+            totalCustomersLbl.setText(String.valueOf(dao.countTable("Customer")));
+            totalAccountsLbl.setText(String.valueOf(dao.countTable("Account")));
 
-        XYChart.Series<String, Number> supSeries = new XYChart.Series<>();
-        supSeries.getData().add(new XYChart.Data<>("DHG Pharma", 18));
-        supSeries.getData().add(new XYChart.Data<>("Imexpharm", 12));
-        supSeries.getData().add(new XYChart.Data<>("Sanofi", 9));
-        supSeries.getData().add(new XYChart.Data<>("Stada", 7));
-        supplierBarChart.getData().setAll(supSeries);
+            XYChart.Series<String, Number> catSeries = new XYChart.Series<>();
+            dao.getMedicinesByCategory().forEach((k, v) -> catSeries.getData().add(new XYChart.Data<>(k, v)));
+            categoryBarChart.getData().setAll(catSeries);
 
-        XYChart.Series<String, Number> cusSeries = new XYChart.Series<>();
-        cusSeries.getData().add(new XYChart.Data<>("Jan", 28));
-        cusSeries.getData().add(new XYChart.Data<>("Feb", 42));
-        cusSeries.getData().add(new XYChart.Data<>("Mar", 55));
-        cusSeries.getData().add(new XYChart.Data<>("Apr", 61));
-        customerLineChart.getData().setAll(cusSeries);
-
-        rolePieChart.setData(FXCollections.observableArrayList(
-                new PieChart.Data("Pharmacist (3)", 3),
-                new PieChart.Data("Admin (1)", 1),
-                new PieChart.Data("Warehouse (1)", 1),
-                new PieChart.Data("Manager (1)", 1)));
+            var roleData = FXCollections.<PieChart.Data>observableArrayList();
+            dao.getAccountsByRole().forEach((k, v) -> roleData.add(new PieChart.Data(k + " (" + v + ")", v)));
+            rolePieChart.setData(roleData);
+        } catch (Exception ignored) {
+        }
     }
 }

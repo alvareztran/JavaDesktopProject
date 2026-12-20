@@ -1,0 +1,4 @@
+$env:DB_USERNAME="pharmio_user"
+$env:DB_PASSWORD="your_password"
+
+mvn javafx:run  

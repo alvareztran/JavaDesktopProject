@@ -61,11 +61,5 @@
                 </VBox.margin>
             </Button>
         </VBox>
-
-        <!-- Mock Demo Hint -->
-        <VBox alignment="CENTER" spacing="2" style="-fx-background-color: #F1F5F9; -fx-background-radius: 6px; -fx-padding: 10;">
-            <Label text="UI Demo Accounts (Mock):" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;"/>
-            <Label text="admin / pharmacist / warehouse / manager (any password)" style="-fx-font-size: 12px; -fx-text-fill: #64748B;" wrapText="true"/>
-        </VBox>
     </VBox>
 </StackPane>

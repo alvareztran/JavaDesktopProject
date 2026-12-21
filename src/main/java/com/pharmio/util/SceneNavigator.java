@@ -42,32 +42,41 @@ public final class SceneNavigator {
                 throw new IOException("FXML resource not found: " + fxmlPath);
             }
             Parent root = FXMLLoader.load(fxmlUrl);
-            Scene scene = new Scene(root, width, height);
-            URL cssUrl = resolveResource("/css/theme.css");
-            if (cssUrl != null) {
-                scene.getStylesheets().add(cssUrl.toExternalForm());
-            }
-            if (DevHotReloader.isDevMode()) {
-                scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-                    if (e.getCode() == KeyCode.F5) {
-                        DevHotReloader.reloadAll();
-                        e.consume();
-                    }
-                });
-                DevHotReloader.registerScene(scene, () -> navigateTo(fxmlPath, title, width, height, maximized));
+            Scene scene = primaryStage.getScene();
+            if (scene == null) {
+                scene = new Scene(root, width, height);
+                URL cssUrl = resolveResource("/css/theme.css");
+                if (cssUrl != null) {
+                    scene.getStylesheets().add(cssUrl.toExternalForm());
+                }
+                if (DevHotReloader.isDevMode()) {
+                    scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+                        if (e.getCode() == KeyCode.F5) {
+                            DevHotReloader.reloadAll();
+                            e.consume();
+                        }
+                    });
+                }
+                primaryStage.setScene(scene);
+                primaryStage.setMaximized(maximized);
+                if (!maximized) {
+                    primaryStage.centerOnScreen();
+                }
+                primaryStage.show();
+            } else {
+                scene.setRoot(root);
+                if (maximized && !primaryStage.isMaximized()) {
+                    primaryStage.setMaximized(true);
+                } else if (!maximized) {
+                    primaryStage.setMaximized(false);
+                    primaryStage.setWidth(width);
+                    primaryStage.setHeight(height);
+                    primaryStage.centerOnScreen();
+                }
             }
             primaryStage.setTitle(title);
-            primaryStage.setScene(scene);
-            if (!maximized) {
-                primaryStage.setMaximized(false);
-                primaryStage.centerOnScreen();
-            }
-            primaryStage.show();
-            if (maximized) {
-                javafx.application.Platform.runLater(() -> {
-                    primaryStage.setMaximized(false);
-                    primaryStage.setMaximized(true);
-                });
+            if (DevHotReloader.isDevMode()) {
+                DevHotReloader.registerScene(scene, () -> navigateTo(fxmlPath, title, width, height, maximized));
             }
         } catch (IOException e) {
             throw new RuntimeException("Failed to load scene: " + fxmlPath, e);

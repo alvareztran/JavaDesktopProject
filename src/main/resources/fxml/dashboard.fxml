@@ -5,10 +5,7 @@
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.LineChart?>
 <?import javafx.scene.chart.NumberAxis?>
-<?import javafx.scene.chart.PieChart?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -29,22 +26,8 @@
             <Insets bottom="16"/>
         </padding>
 
-        <!-- Compact Filter Toolbar -->
-        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
-            <padding>
-                <Insets top="12" right="16" bottom="12" left="16"/>
-            </padding>
-            <Label text="From:" styleClass="control-caption"/>
-            <DatePicker fx:id="fromDatePicker" prefWidth="155"/>
-            <Label text="To:" styleClass="control-caption"/>
-            <DatePicker fx:id="toDatePicker" prefWidth="155"/>
-            <Label text="Category:" styleClass="control-caption"/>
-            <ComboBox fx:id="categoryFilter" prefWidth="170"/>
-            <Button fx:id="applyFilterBtn" text="Apply Filter" onAction="#handleApplyFilter" styleClass="btn-primary"/>
-        </HBox>
-
-        <!-- Responsive 3x2 KPI Summary Grid -->
-        <GridPane hgap="16" vgap="16">
+        <!-- Section 1: KPI Summary Cards (3x2 Responsive Grid) -->
+        <GridPane hgap="16" vgap="12">
             <columnConstraints>
                 <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
                 <ColumnConstraints percentWidth="33.33" hgrow="ALWAYS"/>
@@ -52,8 +35,8 @@
             </columnConstraints>
 
             <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
-                <StackPane fx:id="iconMedicines" prefWidth="48" prefHeight="48" style="-fx-background-color: #DBEAFE; -fx-background-radius: 24;"/>
+                <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+                <StackPane fx:id="iconMedicines" prefWidth="44" prefHeight="44" style="-fx-background-color: #DBEAFE; -fx-background-radius: 6;"/>
                 <VBox spacing="2">
                     <Label text="Total Medicines" styleClass="text-secondary"/>
                     <Label fx:id="totalMedicinesLbl" text="0" styleClass="kpi-value-primary"/>
@@ -61,8 +44,8 @@
             </HBox>
 
             <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
-                <StackPane fx:id="iconSupplements" prefWidth="48" prefHeight="48" style="-fx-background-color: #DBEAFE; -fx-background-radius: 24;"/>
+                <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+                <StackPane fx:id="iconSupplements" prefWidth="44" prefHeight="44" style="-fx-background-color: #DBEAFE; -fx-background-radius: 6;"/>
                 <VBox spacing="2">
                     <Label text="Dietary Supplements" styleClass="text-secondary"/>
                     <Label fx:id="totalSupplementsLbl" text="0" styleClass="kpi-value-primary"/>
@@ -70,84 +53,98 @@
             </HBox>
 
             <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
-                <StackPane fx:id="iconActive" prefWidth="48" prefHeight="48" style="-fx-background-color: #DBEAFE; -fx-background-radius: 24;"/>
-                <VBox spacing="2">
-                    <Label text="Active / Inactive" styleClass="text-secondary"/>
-                    <Label fx:id="activeInactiveLbl" text="0 / 0" styleClass="kpi-value-success"/>
-                </VBox>
-            </HBox>
-
-            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
-                <StackPane fx:id="iconSuppliers" prefWidth="48" prefHeight="48" style="-fx-background-color: #DBEAFE; -fx-background-radius: 24;"/>
-                <VBox spacing="2">
-                    <Label text="Total Suppliers" styleClass="text-secondary"/>
-                    <Label fx:id="totalSuppliersLbl" text="0" styleClass="kpi-value"/>
-                </VBox>
-            </HBox>
-
-            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
-                <StackPane fx:id="iconCustomers" prefWidth="48" prefHeight="48" style="-fx-background-color: #DBEAFE; -fx-background-radius: 24;"/>
+                <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+                <StackPane fx:id="iconCustomers" prefWidth="44" prefHeight="44" style="-fx-background-color: #DBEAFE; -fx-background-radius: 6;"/>
                 <VBox spacing="2">
                     <Label text="Total Customers" styleClass="text-secondary"/>
                     <Label fx:id="totalCustomersLbl" text="0" styleClass="kpi-value"/>
                 </VBox>
             </HBox>
 
-            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
-                <StackPane fx:id="iconAccounts" prefWidth="48" prefHeight="48" style="-fx-background-color: #DBEAFE; -fx-background-radius: 24;"/>
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+                <StackPane fx:id="iconInvoices" prefWidth="44" prefHeight="44" style="-fx-background-color: #DBEAFE; -fx-background-radius: 6;"/>
                 <VBox spacing="2">
-                    <Label text="User Accounts" styleClass="text-secondary"/>
-                    <Label fx:id="totalAccountsLbl" text="0" styleClass="kpi-value"/>
+                    <Label text="Today's Invoices" styleClass="text-secondary"/>
+                    <Label fx:id="todayInvoicesLbl" text="0" styleClass="kpi-value-primary"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+                <StackPane fx:id="iconRevenue" prefWidth="44" prefHeight="44" style="-fx-background-color: #DCFCE7; -fx-background-radius: 6;"/>
+                <VBox spacing="2">
+                    <Label text="Today's Revenue" styleClass="text-secondary"/>
+                    <Label fx:id="todayRevenueLbl" text="0 đ" styleClass="kpi-value-success"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+                <StackPane fx:id="iconLowStock" prefWidth="44" prefHeight="44" style="-fx-background-color: #FEF3C7; -fx-background-radius: 6;"/>
+                <VBox spacing="2">
+                    <Label text="Low-Stock Products" styleClass="text-secondary"/>
+                    <Label fx:id="lowStockLbl" text="0" styleClass="kpi-value-warning"/>
                 </VBox>
             </HBox>
         </GridPane>
 
-        <!-- Analytics Charts (1 Chart per Row for Readability) -->
-        <VBox styleClass="card" prefHeight="300" spacing="8">
-            <padding><Insets top="16" right="16" bottom="12" left="16"/></padding>
-            <Label text="Medicines by Category" styleClass="section-title"/>
-            <StackPane VBox.vgrow="ALWAYS">
-                <BarChart fx:id="categoryBarChart" legendVisible="false" animated="false">
-                    <xAxis><NumberAxis fx:id="categoryXAxis" minorTickVisible="false" tickUnit="1"/></xAxis>
-                    <yAxis><CategoryAxis/></yAxis>
-                </BarChart>
-            </StackPane>
-        </VBox>
+        <!-- Section 2: Business Overview Charts (Last 7 Days, Side-by-Side) -->
+        <HBox spacing="16">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="270" spacing="6">
+                <padding><Insets top="14" right="16" bottom="10" left="16"/></padding>
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Revenue Overview" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Last 7 days" styleClass="text-secondary"/>
+                </HBox>
+                <StackPane VBox.vgrow="ALWAYS">
+                    <LineChart fx:id="revenueLineChart" legendVisible="false" animated="false" visible="false" managed="false">
+                        <xAxis><CategoryAxis/></xAxis>
+                        <yAxis><NumberAxis/></yAxis>
+                    </LineChart>
+                    <Label fx:id="revenueEmptyLbl" text="No invoice revenue recorded in the last 7 days." styleClass="text-secondary"/>
+                </StackPane>
+            </VBox>
 
-        <VBox styleClass="card" prefHeight="300" spacing="8">
-            <padding><Insets top="16" right="16" bottom="12" left="16"/></padding>
-            <Label text="User Accounts by Role" styleClass="section-title"/>
-            <StackPane VBox.vgrow="ALWAYS">
-                <PieChart fx:id="rolePieChart" animated="false"/>
-            </StackPane>
-        </VBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="270" spacing="6">
+                <padding><Insets top="14" right="16" bottom="10" left="16"/></padding>
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Sales Overview" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Invoices (Last 7 days)" styleClass="text-secondary"/>
+                </HBox>
+                <StackPane VBox.vgrow="ALWAYS">
+                    <BarChart fx:id="salesBarChart" legendVisible="false" animated="false" visible="false" managed="false">
+                        <xAxis><CategoryAxis/></xAxis>
+                        <yAxis><NumberAxis fx:id="salesYAxis" minorTickVisible="false" tickUnit="1"/></yAxis>
+                    </BarChart>
+                    <Label fx:id="salesEmptyLbl" text="No sales invoices recorded in the last 7 days." styleClass="text-secondary"/>
+                </StackPane>
+            </VBox>
+        </HBox>
 
-        <VBox styleClass="card" prefHeight="300" spacing="8">
-            <padding><Insets top="16" right="16" bottom="12" left="16"/></padding>
-            <Label text="Products Supplied by Supplier" styleClass="section-title"/>
-            <StackPane fx:id="supplierChartContainer" VBox.vgrow="ALWAYS">
-                <BarChart fx:id="supplierBarChart" legendVisible="false" animated="false" visible="false" managed="false">
-                    <xAxis><CategoryAxis/></xAxis>
-                    <yAxis><NumberAxis/></yAxis>
-                </BarChart>
-                <Label fx:id="supplierEmptyLbl" text="No supplier import statistics available yet." styleClass="text-secondary"/>
-            </StackPane>
-        </VBox>
+        <!-- Section 3: Alerts & Recent Activities (2 Panels Side-by-Side) -->
+        <HBox spacing="16">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" minHeight="220" spacing="8">
+                <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Inventory Alerts" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="viewAllAlertsBtn" text="View Stock &amp; Alerts" onAction="#handleOpenAlerts" styleClass="btn-secondary"/>
+                </HBox>
+                <VBox fx:id="alertsContainer" spacing="2"/>
+            </VBox>
 
-        <VBox styleClass="card" prefHeight="300" spacing="8">
-            <padding><Insets top="16" right="16" bottom="12" left="16"/></padding>
-            <Label text="New Customer Registrations" styleClass="section-title"/>
-            <StackPane fx:id="customerChartContainer" VBox.vgrow="ALWAYS">
-                <LineChart fx:id="customerLineChart" legendVisible="false" animated="false" visible="false" managed="false">
-                    <xAxis><CategoryAxis/></xAxis>
-                    <yAxis><NumberAxis/></yAxis>
-                </LineChart>
-                <Label fx:id="customerEmptyLbl" text="No customer registration trend data available yet." styleClass="text-secondary"/>
-            </StackPane>
-        </VBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" minHeight="220" spacing="8">
+                <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Recent Activities" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Latest operations" styleClass="text-secondary"/>
+                </HBox>
+                <VBox fx:id="activitiesContainer" spacing="2"/>
+            </VBox>
+        </HBox>
     </VBox>
 </ScrollPane>

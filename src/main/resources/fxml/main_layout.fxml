@@ -47,7 +47,7 @@
                 <padding>
                     <Insets top="12"/>
                 </padding>
-                <Button fx:id="navDashboard" text="Dashboard &amp; Reports" maxWidth="Infinity"
+                <Button fx:id="navDashboard" text="Dashboard" maxWidth="Infinity"
                         styleClass="nav-button-active" onAction="#showDashboard"/>
                 <Button fx:id="navUsers" text="User Accounts" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showUsers"/>
@@ -65,6 +65,20 @@
                         styleClass="nav-button" onAction="#showStocktaking"/>
                 <Button fx:id="navCustomers" text="Customers" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showCustomers"/>
+
+                <!-- Expandable Statistics & Reports -->
+                <Button fx:id="navReportsToggle" text="Statistics &amp; Reports  ▾" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#toggleReportsMenu"/>
+                <VBox fx:id="reportsSubMenu" spacing="2" visible="false" managed="false">
+                    <Button fx:id="navReportCategory" text="Products by Category" maxWidth="Infinity"
+                            styleClass="nav-sub-button" onAction="#showProductsByCategory"/>
+                    <Button fx:id="navReportSupplier" text="Products by Supplier" maxWidth="Infinity"
+                            styleClass="nav-sub-button" onAction="#showProductsBySupplier"/>
+                    <Button fx:id="navReportCustomers" text="New Customers Over Time" maxWidth="Infinity"
+                            styleClass="nav-sub-button" onAction="#showNewCustomersOverTime"/>
+                    <Button fx:id="navReportSalesRevenue" text="Orders &amp; Revenue" maxWidth="Infinity"
+                            styleClass="nav-sub-button" onAction="#showSalesAndRevenue"/>
+                </VBox>
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>

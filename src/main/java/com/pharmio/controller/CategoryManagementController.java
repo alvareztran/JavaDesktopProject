@@ -71,7 +71,7 @@ public class CategoryManagementController {
     }
 
     private void setupFilters() {
-        typeFilter.setItems(FXCollections.observableArrayList("All Product Types", "MEDICINE", "DIETARY_SUPPLEMENT"));
+        typeFilter.setItems(FXCollections.observableArrayList("All Product Types", "Medicine", "DietarySupplement"));
         typeFilter.setValue("All Product Types");
 
         searchField.textProperty().addListener((obs, o, n) -> applyFilters());
@@ -152,8 +152,8 @@ public class CategoryManagementController {
         grid.setPadding(new Insets(20));
 
         TextField nameField = new TextField(isEdit ? existing.getCategoryName() : "");
-        ComboBox<String> typeBox = new ComboBox<>(FXCollections.observableArrayList("MEDICINE", "DIETARY_SUPPLEMENT"));
-        typeBox.setValue(isEdit ? existing.getProductType() : "MEDICINE");
+        ComboBox<String> typeBox = new ComboBox<>(FXCollections.observableArrayList("Medicine", "DietarySupplement"));
+        typeBox.setValue(isEdit ? existing.getProductType() : "Medicine");
         TextArea descArea = new TextArea(isEdit ? existing.getDescription() : "");
         descArea.setPrefRowCount(3);
 

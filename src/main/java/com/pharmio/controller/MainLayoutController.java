@@ -14,59 +14,42 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 
 /**
- * Controller for the Main Application Layout (Sidebar, Top Bar, and Content
- * Area).
+ * Controller for the Main Application Layout (Sidebar, Top Bar, and Content Area).
  */
 public class MainLayoutController {
 
-    @FXML
-    private Label pageTitleLabel;
+    @FXML private Label pageTitleLabel;
+    @FXML private Label userNameLabel;
+    @FXML private Label userRoleLabel;
+    @FXML private StackPane contentArea;
 
-    @FXML
-    private Label userNameLabel;
+    @FXML private Button navDashboard;
+    @FXML private Button navUsers;
+    @FXML private Button navMedicines;
+    @FXML private Button navCategories;
+    @FXML private Button navSuppliers;
+    @FXML private Button navBatchImports;
+    @FXML private Button navStockAlerts;
+    @FXML private Button navStocktaking;
+    @FXML private Button navCustomers;
 
-    @FXML
-    private Label userRoleLabel;
+    @FXML private Button navReportsToggle;
+    @FXML private VBox reportsSubMenu;
+    @FXML private Button navReportCategory;
+    @FXML private Button navReportSupplier;
+    @FXML private Button navReportCustomers;
+    @FXML private Button navReportSalesRevenue;
 
-    @FXML
-    private StackPane contentArea;
-
-    @FXML
-    private Button navDashboard;
-
-    @FXML
-    private Button navUsers;
-
-    @FXML
-    private Button navMedicines;
-
-    @FXML
-    private Button navCategories;
-
-    @FXML
-    private Button navSuppliers;
-
-    @FXML
-    private Button navBatchImports;
-
-    @FXML
-    private Button navStockAlerts;
-
-    @FXML
-    private Button navStocktaking;
-
-    @FXML
-    private Button navCustomers;
-
-    @FXML
-    private Button logoutBtn;
+    @FXML private Button logoutBtn;
 
     private List<Button> navButtons;
+    private List<Button> subNavButtons;
 
     @FXML
     public void initialize() {
-        navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories,
-                navSuppliers, navBatchImports, navStockAlerts, navStocktaking, navCustomers);
+        navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories, navSuppliers,
+                navBatchImports, navStockAlerts, navStocktaking, navCustomers, navReportsToggle);
+        subNavButtons = List.of(navReportCategory, navReportSupplier, navReportCustomers, navReportSalesRevenue);
 
         UserSession session = UserSession.getInstance();
         String role = "Admin";
@@ -91,13 +74,14 @@ public class MainLayoutController {
         boolean isWarehouse = "WarehouseStaff".equalsIgnoreCase(role) || "Warehouse Staff".equalsIgnoreCase(role);
 
         setNavVisible(navDashboard, isAdmin || isManager);
+        setNavVisible(navReportsToggle, isAdmin || isManager);
         setNavVisible(navUsers, isAdmin);
         setNavVisible(navMedicines, isAdmin || isPharmacist);
         setNavVisible(navCategories, isAdmin);
         setNavVisible(navSuppliers, isAdmin || isWarehouse);
-        setNavVisible(navBatchImports, isWarehouse);
-        setNavVisible(navStockAlerts, isWarehouse);
-        setNavVisible(navStocktaking, isWarehouse);
+        setNavVisible(navBatchImports, isAdmin || isWarehouse);
+        setNavVisible(navStockAlerts, isAdmin || isWarehouse);
+        setNavVisible(navStocktaking, isAdmin || isWarehouse);
         setNavVisible(navCustomers, isAdmin || isPharmacist);
 
         if (isAdmin || isManager) {
@@ -112,33 +96,67 @@ public class MainLayoutController {
     }
 
     private void setNavVisible(Button btn, boolean visible) {
-        btn.setVisible(visible);
-        btn.setManaged(visible);
+        if (btn != null) {
+            btn.setVisible(visible);
+            btn.setManaged(visible);
+        }
     }
 
     @FXML
     private void showDashboard() {
-        setActiveNav(navDashboard, "Dashboard & Reports");
-        loadView("/fxml/dashboard.fxml");
+        setActiveNav(navDashboard, "Dashboard");
+        try {
+            String fxmlPath = "/fxml/dashboard.fxml";
+            if (com.pharmio.util.DevHotReloader.isDevMode()) {
+                com.pharmio.util.DevHotReloader.registerSubView(fxmlPath, this::showDashboard);
+            }
+            java.net.URL url = SceneNavigator.resolveResource(fxmlPath);
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(url);
+            javafx.scene.Node view = loader.load();
+            DashboardController ctrl = loader.getController();
+            ctrl.setOnNavigateToAlerts(this::showStockAlerts);
+            contentArea.getChildren().setAll(view);
+        } catch (java.io.IOException e) {
+            showPlaceholder("Error Loading View", "Could not load /fxml/dashboard.fxml: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void toggleReportsMenu() {
+        boolean show = !reportsSubMenu.isVisible();
+        reportsSubMenu.setVisible(show);
+        reportsSubMenu.setManaged(show);
+        navReportsToggle.setText(show ? "Statistics & Reports  ▴" : "Statistics & Reports  ▾");
+    }
+
+    @FXML
+    private void showProductsByCategory() {
+        setActiveSubNav(navReportCategory, "Products by Category");
+        loadView("/fxml/report_products_by_category.fxml");
+    }
+
+    @FXML
+    private void showProductsBySupplier() {
+        setActiveSubNav(navReportSupplier, "Products by Supplier");
+        loadView("/fxml/report_products_by_supplier.fxml");
+    }
+
+    @FXML
+    private void showNewCustomersOverTime() {
+        setActiveSubNav(navReportCustomers, "New Customers Over Time");
+        loadView("/fxml/report_new_customers.fxml");
+    }
+
+    @FXML
+    private void showSalesAndRevenue() {
+        setActiveSubNav(navReportSalesRevenue, "Orders & Revenue");
+        loadView("/fxml/report_sales_revenue.fxml");
     }
 
     @FXML
     private void showUsers() {
         setActiveNav(navUsers, "User Account Management");
         loadView("/fxml/user_management.fxml");
-    }
-
-    private void loadView(String fxmlPath) {
-        try {
-            if (com.pharmio.util.DevHotReloader.isDevMode()) {
-                com.pharmio.util.DevHotReloader.registerSubView(fxmlPath, () -> loadView(fxmlPath));
-            }
-            java.net.URL url = SceneNavigator.resolveResource(fxmlPath);
-            javafx.scene.Node view = javafx.fxml.FXMLLoader.load(url);
-            contentArea.getChildren().setAll(view);
-        } catch (java.io.IOException e) {
-            showPlaceholder("Error Loading View", "Could not load " + fxmlPath + ": " + e.getMessage());
-        }
     }
 
     @FXML
@@ -196,6 +214,19 @@ public class MainLayoutController {
         loadView("/fxml/customer_management.fxml");
     }
 
+    private void loadView(String fxmlPath) {
+        try {
+            if (com.pharmio.util.DevHotReloader.isDevMode()) {
+                com.pharmio.util.DevHotReloader.registerSubView(fxmlPath, () -> loadView(fxmlPath));
+            }
+            java.net.URL url = SceneNavigator.resolveResource(fxmlPath);
+            javafx.scene.Node view = javafx.fxml.FXMLLoader.load(url);
+            contentArea.getChildren().setAll(view);
+        } catch (java.io.IOException e) {
+            showPlaceholder("Error Loading View", "Could not load " + fxmlPath + ": " + e.getMessage());
+        }
+    }
+
     @FXML
     private void handleLogout() {
         UserSession.clear();
@@ -205,31 +236,40 @@ public class MainLayoutController {
     private void setActiveNav(Button activeBtn, String pageTitle) {
         pageTitleLabel.setText(pageTitle);
         for (Button btn : navButtons) {
+            if (btn == null) continue;
             boolean isActive = btn == activeBtn;
             btn.getStyleClass().removeAll("nav-button", "nav-button-active");
             btn.getStyleClass().add(isActive ? "nav-button-active" : "nav-button");
             btn.setGraphic(LucideIcon.create(getIconForNav(btn), 18, isActive ? "#1E40AF" : "#DBEAFE"));
             btn.setGraphicTextGap(10);
         }
+        for (Button sub : subNavButtons) {
+            if (sub == null) continue;
+            sub.getStyleClass().removeAll("nav-sub-button", "nav-sub-button-active");
+            sub.getStyleClass().add("nav-sub-button");
+        }
+    }
+
+    private void setActiveSubNav(Button activeSubBtn, String pageTitle) {
+        setActiveNav(null, pageTitle);
+        for (Button sub : subNavButtons) {
+            if (sub == null) continue;
+            boolean isActive = sub == activeSubBtn;
+            sub.getStyleClass().removeAll("nav-sub-button", "nav-sub-button-active");
+            sub.getStyleClass().add(isActive ? "nav-sub-button-active" : "nav-sub-button");
+        }
     }
 
     private LucideIcon.Icon getIconForNav(Button btn) {
-        if (btn == navDashboard)
-            return LucideIcon.Icon.LAYOUT_DASHBOARD;
-        if (btn == navUsers)
-            return LucideIcon.Icon.USERS;
-        if (btn == navMedicines)
-            return LucideIcon.Icon.PILL;
-        if (btn == navCategories)
-            return LucideIcon.Icon.GRID;
-        if (btn == navSuppliers)
-            return LucideIcon.Icon.TRUCK;
-        if (btn == navBatchImports)
-            return LucideIcon.Icon.PACKAGE_PLUS;
-        if (btn == navStockAlerts)
-            return LucideIcon.Icon.ALERT_TRIANGLE;
-        if (btn == navStocktaking)
-            return LucideIcon.Icon.CLIPBOARD_CHECK;
+        if (btn == navDashboard) return LucideIcon.Icon.LAYOUT_DASHBOARD;
+        if (btn == navUsers) return LucideIcon.Icon.USERS;
+        if (btn == navMedicines) return LucideIcon.Icon.PILL;
+        if (btn == navCategories) return LucideIcon.Icon.GRID;
+        if (btn == navSuppliers) return LucideIcon.Icon.TRUCK;
+        if (btn == navBatchImports) return LucideIcon.Icon.DATABASE;
+        if (btn == navStockAlerts) return LucideIcon.Icon.FILTER;
+        if (btn == navStocktaking) return LucideIcon.Icon.CHECK_CIRCLE;
+        if (btn == navReportsToggle) return LucideIcon.Icon.BAR_CHART;
         return LucideIcon.Icon.USER_ROUND_CHECK;
     }
 

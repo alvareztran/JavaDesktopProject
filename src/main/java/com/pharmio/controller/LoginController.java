@@ -67,10 +67,12 @@ public class LoginController {
         }
 
         try {
-            var authResult = new AccountDAO().authenticate(username, password);
+            AccountDAO accountDAO = new AccountDAO();
+            var authResult = accountDAO.authenticate(username, password);
             if (authResult.isPresent()) {
                 UserAccount acc = authResult.get();
-                UserSession.startSession(acc.getUsername(), acc.getFullName(), acc.getRole());
+                int staffId = accountDAO.findStaffIdByUsername(acc.getUsername()).orElse(0);
+                UserSession.startSession(staffId, acc.getUsername(), acc.getFullName(), acc.getRole());
                 SceneNavigator.navigateTo("/fxml/main_layout.fxml", "Pharmio Pharmacy Management", 1280, 760, true);
             } else {
                 showError("Invalid username or password, or account is inactive.");

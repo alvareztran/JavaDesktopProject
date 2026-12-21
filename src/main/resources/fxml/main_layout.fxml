@@ -57,6 +57,12 @@
                         styleClass="nav-button" onAction="#showCategories"/>
                 <Button fx:id="navSuppliers" text="Suppliers" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showSuppliers"/>
+                <Button fx:id="navBatchImports" text="Batch Imports" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showBatchImports"/>
+                <Button fx:id="navStockAlerts" text="Stock &amp; Alerts" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showStockAlerts"/>
+                <Button fx:id="navStocktaking" text="Stocktaking" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showStocktaking"/>
                 <Button fx:id="navCustomers" text="Customers" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showCustomers"/>
             </VBox>

@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Pagination?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.pharmio.controller.StocktakingController"
+      spacing="12" VBox.vgrow="ALWAYS">
+
+    <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" styleClass="pharmio-tabs" VBox.vgrow="ALWAYS">
+
+        <!-- ================================================================ -->
+        <!-- TAB 1: PERFORM STOCKTAKING                                       -->
+        <!-- ================================================================ -->
+        <Tab fx:id="performTab" text="Perform Stocktaking">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+
+                <!-- Session Info Card -->
+                <VBox spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="14" right="18" bottom="14" left="18"/>
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="New Stocktake Session" styleClass="section-title"/>
+                        <Label text="InProgress" styleClass="badge-info"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Load All Batches" onAction="#handleLoadAllBatches" styleClass="btn-secondary"/>
+                    </HBox>
+
+                    <GridPane hgap="14" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="18"/>
+                            <ColumnConstraints percentWidth="18"/>
+                            <ColumnConstraints percentWidth="20"/>
+                            <ColumnConstraints percentWidth="44"/>
+                        </columnConstraints>
+
+                        <Label text="Stocktake Code" styleClass="sub-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label text="Count Date *" styleClass="sub-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="Staff" styleClass="sub-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <Label text="Notes" styleClass="sub-label" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <TextField fx:id="stocktakeCodeField" editable="false" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <DatePicker fx:id="stocktakeDatePicker" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <TextField fx:id="staffField" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <TextField fx:id="notesField" promptText="Optional stocktake notes (e.g. Monthly cycle count)..."
+                                   GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                    </GridPane>
+                </VBox>
+
+                <!-- Batch Picker Toolbar -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="12" right="18" bottom="12" left="18"/>
+                    </padding>
+                    <Label text="Select Batch:" styleClass="sub-label"/>
+                    <ComboBox fx:id="batchPickerCombo" prefWidth="440" HBox.hgrow="ALWAYS" promptText="Search batch number or product..."/>
+                    <Button text="+ Add Batch" onAction="#handleAddBatch" styleClass="btn-primary"/>
+                </HBox>
+
+                <!-- Counting Table -->
+                <TableView fx:id="countingTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="ctCodeCol" text="Code" prefWidth="80"/>
+                        <TableColumn fx:id="ctNameCol" text="Product Name" prefWidth="150"/>
+                        <TableColumn fx:id="ctBatchCol" text="Batch No." prefWidth="120"/>
+                        <TableColumn fx:id="ctExpCol" text="Expiry" prefWidth="90"/>
+                        <TableColumn fx:id="ctSysCol" text="System Qty" prefWidth="85"/>
+                        <TableColumn fx:id="ctPhysCol" text="Physical Qty *" prefWidth="105"/>
+                        <TableColumn fx:id="ctDiffCol" text="Discrepancy" prefWidth="95"/>
+                        <TableColumn fx:id="ctReasonCol" text="Adjustment Reason" prefWidth="145"/>
+                        <TableColumn fx:id="ctImageCol" text="Evidence (image_url)" prefWidth="200"/>
+                        <TableColumn fx:id="ctRemoveCol" text="Remove" prefWidth="75"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No batches selected yet. Add individual batches above or click 'Load All Batches'."
+                               styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+
+                <!-- Summary & Save Bar -->
+                <HBox alignment="CENTER_LEFT" spacing="18" styleClass="summary-bar">
+                    <padding>
+                        <Insets top="10" right="18" bottom="10" left="18"/>
+                    </padding>
+                    <Label fx:id="countSummaryLabel"
+                           text="Batches: 0  |  Matched: 0  |  Shortages: 0  |  Surpluses: 0  |  Net Variance: 0"
+                           style="-fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Clear All" onAction="#handleClearCounting" styleClass="btn-secondary"/>
+                    <Button text="Save Stocktake (InProgress)" onAction="#handleSaveStocktake" styleClass="btn-primary"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: RECONCILE INVENTORY                                       -->
+        <!-- ================================================================ -->
+        <Tab fx:id="reconcileTab" text="Reconcile Inventory">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="12" right="16" bottom="12" left="16"/>
+                    </padding>
+                    <Label text="In-Progress Stocktake Sessions" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Refresh" onAction="#handleRefreshReconcile" styleClass="btn-secondary"/>
+                    <Button fx:id="cancelSessionBtn" text="Cancel Session" onAction="#handleCancelSession"
+                            styleClass="btn-danger-outline" disable="true"/>
+                    <Button fx:id="reconcileBtn" text="Reconcile Inventory" onAction="#handleReconcileSession"
+                            styleClass="btn-success" disable="true"/>
+                </HBox>
+
+                <TableView fx:id="inProgressTable" prefHeight="210" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="ipCodeCol" text="Stocktake Code" prefWidth="130"/>
+                        <TableColumn fx:id="ipDateCol" text="Date" prefWidth="140"/>
+                        <TableColumn fx:id="ipStaffCol" text="Staff" prefWidth="150"/>
+                        <TableColumn fx:id="ipBatchesCol" text="Total Batches" prefWidth="105"/>
+                        <TableColumn fx:id="ipDiffLinesCol" text="Discrepancy Lines" prefWidth="125"/>
+                        <TableColumn fx:id="ipVarianceCol" text="Net Variance" prefWidth="105"/>
+                        <TableColumn fx:id="ipStatusCol" text="Status" prefWidth="105"/>
+                        <TableColumn fx:id="ipNotesCol" text="Notes" prefWidth="210"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No in-progress stocktake sessions waiting for reconciliation." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+
+                <Label fx:id="reconcileDetailLabel"
+                       text="Select an in-progress stocktake above to review counted quantities and discrepancies before reconciling."
+                       styleClass="section-title"/>
+
+                <TableView fx:id="reconcileDetailTable" prefHeight="230" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="rdCodeCol" text="Code" prefWidth="85"/>
+                        <TableColumn fx:id="rdNameCol" text="Product Name" prefWidth="170"/>
+                        <TableColumn fx:id="rdBatchCol" text="Batch No." prefWidth="125"/>
+                        <TableColumn fx:id="rdExpCol" text="Expiry Date" prefWidth="100"/>
+                        <TableColumn fx:id="rdSysCol" text="System Qty" prefWidth="90"/>
+                        <TableColumn fx:id="rdPhysCol" text="Physical Qty" prefWidth="90"/>
+                        <TableColumn fx:id="rdDiffCol" text="Discrepancy" prefWidth="95"/>
+                        <TableColumn fx:id="rdReasonCol" text="Adjustment Reason" prefWidth="135"/>
+                        <TableColumn fx:id="rdEvidenceCol" text="Evidence" prefWidth="140"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No stocktake session selected." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: STOCKTAKE HISTORY & REPORTS                               -->
+        <!-- ================================================================ -->
+        <Tab fx:id="historyTab" text="Stocktake History &amp; Reports">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+
+                <!-- KPIs -->
+                <HBox spacing="14">
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Total Sessions" styleClass="text-secondary"/>
+                        <Label fx:id="kpiTotalSessions" text="0" styleClass="kpi-value-primary"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Reconciled Sessions" styleClass="text-secondary"/>
+                        <Label fx:id="kpiReconciledSessions" text="0" styleClass="kpi-value-success"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Discrepancy Lines" styleClass="text-secondary"/>
+                        <Label fx:id="kpiDiscrepancyLines" text="0" styleClass="kpi-value-warning"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Net Variance (Units)" styleClass="text-secondary"/>
+                        <Label fx:id="kpiNetVariance" text="0" styleClass="kpi-value"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Filter Bar -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="12" right="16" bottom="12" left="16"/>
+                    </padding>
+                    <TextField fx:id="histSearchField" promptText="Search code, staff, product, batch..." prefWidth="240"/>
+                    <ComboBox fx:id="histStatusFilter" prefWidth="140"/>
+                    <DatePicker fx:id="histFromDate" prefWidth="135" promptText="From date"/>
+                    <DatePicker fx:id="histToDate" prefWidth="135" promptText="To date"/>
+                    <CheckBox fx:id="discrepanciesOnlyCheck" text="Discrepancies only"/>
+                    <Button text="Search" onAction="#handleSearchHistory" styleClass="btn-primary"/>
+                    <Button text="Clear" onAction="#handleClearHistoryFilters" styleClass="btn-secondary"/>
+                </HBox>
+
+                <TableView fx:id="historyTable" prefHeight="210" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="hsCodeCol" text="Stocktake Code" prefWidth="130"/>
+                        <TableColumn fx:id="hsDateCol" text="Date" prefWidth="140"/>
+                        <TableColumn fx:id="hsStaffCol" text="Staff" prefWidth="150"/>
+                        <TableColumn fx:id="hsBatchesCol" text="Total Batches" prefWidth="105"/>
+                        <TableColumn fx:id="hsDiffLinesCol" text="Discrepancy Lines" prefWidth="125"/>
+                        <TableColumn fx:id="hsVarianceCol" text="Net Variance" prefWidth="105"/>
+                        <TableColumn fx:id="hsStatusCol" text="Status" prefWidth="105"/>
+                        <TableColumn fx:id="hsNotesCol" text="Notes" prefWidth="210"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No stocktake records match the selected criteria." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="historyDetailLabel"
+                           text="Select a stocktake session above to inspect comparison results and discrepancies."
+                           styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Pagination fx:id="historyPagination" maxPageIndicatorCount="5"/>
+                </HBox>
+
+                <TableView fx:id="historyDetailTable" prefHeight="200" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="hdCodeCol" text="Code" prefWidth="85"/>
+                        <TableColumn fx:id="hdNameCol" text="Product Name" prefWidth="170"/>
+                        <TableColumn fx:id="hdBatchCol" text="Batch No." prefWidth="125"/>
+                        <TableColumn fx:id="hdExpCol" text="Expiry Date" prefWidth="100"/>
+                        <TableColumn fx:id="hdSysCol" text="System Qty" prefWidth="90"/>
+                        <TableColumn fx:id="hdPhysCol" text="Physical Qty" prefWidth="90"/>
+                        <TableColumn fx:id="hdDiffCol" text="Discrepancy" prefWidth="95"/>
+                        <TableColumn fx:id="hdReasonCol" text="Adjustment Reason" prefWidth="135"/>
+                        <TableColumn fx:id="hdEvidenceCol" text="Evidence" prefWidth="140"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No stocktake session selected." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>

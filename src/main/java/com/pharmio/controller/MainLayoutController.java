@@ -47,6 +47,15 @@ public class MainLayoutController {
     private Button navSuppliers;
 
     @FXML
+    private Button navBatchImports;
+
+    @FXML
+    private Button navStockAlerts;
+
+    @FXML
+    private Button navStocktaking;
+
+    @FXML
     private Button navCustomers;
 
     @FXML
@@ -56,7 +65,8 @@ public class MainLayoutController {
 
     @FXML
     public void initialize() {
-        navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories, navSuppliers, navCustomers);
+        navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories,
+                navSuppliers, navBatchImports, navStockAlerts, navStocktaking, navCustomers);
 
         UserSession session = UserSession.getInstance();
         String role = "Admin";
@@ -85,6 +95,9 @@ public class MainLayoutController {
         setNavVisible(navMedicines, isAdmin || isPharmacist);
         setNavVisible(navCategories, isAdmin);
         setNavVisible(navSuppliers, isAdmin || isWarehouse);
+        setNavVisible(navBatchImports, isWarehouse);
+        setNavVisible(navStockAlerts, isWarehouse);
+        setNavVisible(navStocktaking, isWarehouse);
         setNavVisible(navCustomers, isAdmin || isPharmacist);
 
         if (isAdmin || isManager) {
@@ -92,7 +105,7 @@ public class MainLayoutController {
         } else if (isPharmacist) {
             showMedicines();
         } else if (isWarehouse) {
-            showSuppliers();
+            showBatchImports();
         } else {
             showDashboard();
         }
@@ -147,6 +160,37 @@ public class MainLayoutController {
     }
 
     @FXML
+    private void showBatchImports() {
+        setActiveNav(navBatchImports, "Import Medicines by Batch");
+        loadView("/fxml/batch_import.fxml");
+    }
+
+    @FXML
+    private void showStockAlerts() {
+        setActiveNav(navStockAlerts, "Stock & Expiration Alerts");
+        try {
+            String fxmlPath = "/fxml/batch_import.fxml";
+            if (com.pharmio.util.DevHotReloader.isDevMode()) {
+                com.pharmio.util.DevHotReloader.registerSubView(fxmlPath, this::showStockAlerts);
+            }
+            java.net.URL url = SceneNavigator.resolveResource(fxmlPath);
+            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(url);
+            javafx.scene.Node view = loader.load();
+            BatchImportController ctrl = loader.getController();
+            ctrl.selectAlertsTab();
+            contentArea.getChildren().setAll(view);
+        } catch (java.io.IOException e) {
+            showPlaceholder("Error Loading View", "Could not load /fxml/batch_import.fxml: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void showStocktaking() {
+        setActiveNav(navStocktaking, "Perform Stocktaking");
+        loadView("/fxml/stocktaking.fxml");
+    }
+
+    @FXML
     private void showCustomers() {
         setActiveNav(navCustomers, "Customer Information Management");
         loadView("/fxml/customer_management.fxml");
@@ -180,6 +224,12 @@ public class MainLayoutController {
             return LucideIcon.Icon.GRID;
         if (btn == navSuppliers)
             return LucideIcon.Icon.TRUCK;
+        if (btn == navBatchImports)
+            return LucideIcon.Icon.PACKAGE_PLUS;
+        if (btn == navStockAlerts)
+            return LucideIcon.Icon.ALERT_TRIANGLE;
+        if (btn == navStocktaking)
+            return LucideIcon.Icon.CLIPBOARD_CHECK;
         return LucideIcon.Icon.USER_ROUND_CHECK;
     }
 

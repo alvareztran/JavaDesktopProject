@@ -101,6 +101,20 @@ public class AccountDAO {
         }
     }
 
+    public Optional<Integer> findStaffIdByUsername(String username) throws SQLException {
+        String sql = "SELECT staff_id FROM Account WHERE username = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(rs.getInt("staff_id"));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
     private UserAccount mapRow(ResultSet rs) throws SQLException {
         return new UserAccount(
                 String.valueOf(rs.getInt("account_id")),

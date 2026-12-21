@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pharmio.controller.SalesReportController"
+            fitToWidth="true" style="-fx-background-color: transparent; -fx-background: #F8FAFC;">
+
+    <VBox spacing="16">
+        <padding>
+            <Insets bottom="16"/>
+        </padding>
+
+        <!-- Filter Bar Card -->
+        <VBox spacing="10" styleClass="card">
+            <padding>
+                <Insets top="14" right="18" bottom="14" left="18"/>
+            </padding>
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Từ:" styleClass="control-caption"/>
+                <DatePicker fx:id="fromDatePicker" prefWidth="135"/>
+                <Label text="Đến:" styleClass="control-caption"/>
+                <DatePicker fx:id="toDatePicker" prefWidth="135"/>
+                <Label text="Thanh toán:" styleClass="control-caption"/>
+                <ComboBox fx:id="paymentFilter" prefWidth="175"/>
+                <Button fx:id="applyFilterBtn" text="Thống kê" onAction="#handleApplyFilter" styleClass="btn-primary"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="liveBadgeLbl" text="Dữ liệu thực (PharmioDB)" styleClass="role-badge"/>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label text="Chọn nhanh:" styleClass="text-secondary"/>
+                <Button fx:id="chipToday" text="Hôm nay" onAction="#handleQuickToday" styleClass="btn-chip"/>
+                <Button fx:id="chip7Days" text="7 ngày qua" onAction="#handleQuick7Days" styleClass="btn-chip"/>
+                <Button fx:id="chip30Days" text="30 ngày qua" onAction="#handleQuick30Days" styleClass="btn-chip-active"/>
+                <Button fx:id="chipThisMonth" text="Tháng này" onAction="#handleQuickThisMonth" styleClass="btn-chip"/>
+            </HBox>
+        </VBox>
+
+        <!-- 6 KPI Summary Cards (2 rows x 3 columns, matching Admin Dashboard) -->
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="33.33"/>
+                <ColumnConstraints percentWidth="33.33"/>
+                <ColumnConstraints percentWidth="33.34"/>
+            </columnConstraints>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
+                <StackPane fx:id="iconNetRev" prefWidth="52" prefHeight="52" styleClass="kpi-icon-blue"/>
+                <VBox spacing="3">
+                    <Label text="Doanh thu thuần" styleClass="text-secondary"/>
+                    <Label fx:id="netRevenueLbl" text="0 ₫" styleClass="summary-value-blue"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
+                <StackPane fx:id="iconGrossRev" prefWidth="52" prefHeight="52" styleClass="kpi-icon-green"/>
+                <VBox spacing="3">
+                    <Label text="Doanh thu gộp" styleClass="text-secondary"/>
+                    <Label fx:id="grossRevenueLbl" text="0 ₫" styleClass="summary-value-green"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
+                <StackPane fx:id="iconRefund" prefWidth="52" prefHeight="52" styleClass="kpi-icon-red"/>
+                <VBox spacing="3">
+                    <Label text="Tổng tiền hoàn trả" styleClass="text-secondary"/>
+                    <Label fx:id="totalRefundLbl" text="0 ₫" styleClass="summary-value-red"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
+                <StackPane fx:id="iconOrders" prefWidth="52" prefHeight="52" styleClass="kpi-icon-blue"/>
+                <VBox spacing="3">
+                    <Label text="Tổng số đơn hàng" styleClass="text-secondary"/>
+                    <Label fx:id="totalOrdersLbl" text="0" styleClass="summary-value"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
+                <StackPane fx:id="iconRxOrders" prefWidth="52" prefHeight="52" styleClass="kpi-icon-amber"/>
+                <VBox spacing="3">
+                    <Label text="Đơn theo toa (Rx) / Hoàn trả" styleClass="text-secondary"/>
+                    <Label fx:id="rxReturnedLbl" text="0 / 0" styleClass="summary-value"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="card" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
+                <StackPane fx:id="iconAvgOrder" prefWidth="52" prefHeight="52" styleClass="kpi-icon-blue"/>
+                <VBox spacing="3">
+                    <Label text="Giá trị đơn trung bình" styleClass="text-secondary"/>
+                    <Label fx:id="avgOrderLbl" text="0 ₫" styleClass="summary-value"/>
+                </VBox>
+            </HBox>
+        </GridPane>
+
+        <!-- Charts Row 1: Revenue & Order Count by Date -->
+        <HBox spacing="16">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="300">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="Biểu đồ Doanh thu thuần theo ngày (VNĐ)" styleClass="section-title"/>
+                <BarChart fx:id="revenueBarChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                    <xAxis><CategoryAxis label="Ngày"/></xAxis>
+                    <yAxis><NumberAxis label="Doanh thu (VNĐ)"/></yAxis>
+                </BarChart>
+            </VBox>
+
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="300">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="Xu hướng Số lượng đơn hàng theo ngày" styleClass="section-title"/>
+                <LineChart fx:id="ordersLineChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                    <xAxis><CategoryAxis label="Ngày"/></xAxis>
+                    <yAxis><NumberAxis label="Số đơn hàng"/></yAxis>
+                </LineChart>
+            </VBox>
+        </HBox>
+
+        <!-- Charts Row 2: Payment Distribution & Top Products -->
+        <HBox spacing="16">
+            <VBox styleClass="card" prefWidth="390" prefHeight="310">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="Doanh thu theo Phương thức thanh toán" styleClass="section-title"/>
+                <PieChart fx:id="paymentPieChart" VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="310" spacing="8">
+                <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
+                <Label text="Top thuốc &amp; sản phẩm bán chạy nhất" styleClass="section-title"/>
+                <TableView fx:id="topProductsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="topCodeCol" text="Mã SP" prefWidth="95"/>
+                        <TableColumn fx:id="topNameCol" text="Tên thuốc / Sản phẩm" prefWidth="240"/>
+                        <TableColumn fx:id="topUnitCol" text="ĐVT" prefWidth="75"/>
+                        <TableColumn fx:id="topQtyCol" text="SL bán" prefWidth="80"/>
+                        <TableColumn fx:id="topRevCol" text="Doanh thu" prefWidth="130"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="Chưa có dữ liệu bán hàng trong kỳ báo cáo." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </HBox>
+
+        <!-- Daily Breakdown Table -->
+        <VBox styleClass="card" spacing="8" prefHeight="250">
+            <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
+            <Label text="Bảng chi tiết Doanh thu &amp; Hoàn trả theo ngày" styleClass="section-title"/>
+            <TableView fx:id="dailyTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="dayDateCol" text="Ngày" prefWidth="140"/>
+                    <TableColumn fx:id="dayOrdersCol" text="Số đơn hàng" prefWidth="130"/>
+                    <TableColumn fx:id="dayGrossCol" text="Doanh thu gộp" prefWidth="180"/>
+                    <TableColumn fx:id="dayRefundCol" text="Tiền hoàn trả" prefWidth="180"/>
+                    <TableColumn fx:id="dayNetCol" text="Doanh thu thuần" prefWidth="190"/>
+                </columns>
+                <placeholder>
+                    <Label text="Không có dữ liệu thống kê theo ngày." styleClass="text-secondary"/>
+                </placeholder>
+            </TableView>
+        </VBox>
+    </VBox>
+</ScrollPane>

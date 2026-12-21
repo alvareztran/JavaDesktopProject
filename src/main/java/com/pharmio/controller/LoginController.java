@@ -71,7 +71,11 @@ public class LoginController {
             if (authResult.isPresent()) {
                 UserAccount acc = authResult.get();
                 UserSession.startSession(acc.getUsername(), acc.getFullName(), acc.getRole());
-                SceneNavigator.navigateTo("/fxml/main_layout.fxml", "Pharmio Pharmacy Management", 1280, 760, false);
+                if ("Pharmacist".equalsIgnoreCase(acc.getRole())) {
+                    SceneNavigator.navigateTo("/fxml/pharmacist_layout.fxml", "Pharmio - Quầy Bán Thuốc (Dược sĩ)", 1360, 800, false);
+                } else {
+                    SceneNavigator.navigateTo("/fxml/main_layout.fxml", "Pharmio Pharmacy Management", 1280, 760, false);
+                }
             } else {
                 showError("Invalid username or password, or account is inactive.");
             }

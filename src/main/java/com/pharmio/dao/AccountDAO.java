@@ -2,6 +2,7 @@ package com.pharmio.dao;
 
 import com.pharmio.config.DatabaseConnection;
 import com.pharmio.model.UserAccount;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -15,18 +16,23 @@ public class AccountDAO {
 
     public Optional<UserAccount> authenticate(String username, String password) throws SQLException {
         String sql = """
-                SELECT a.account_id, a.username, s.full_name, a.role, s.email, s.phone, a.status
+                SELECT a.account_id, a.username, a.password_hash, s.full_name, a.role, s.email, s.phone, a.status
                 FROM Account a
                 JOIN Staff s ON a.staff_id = s.staff_id
-                WHERE a.username = ? AND a.password_hash = ? AND a.status = 1
+                WHERE a.username = ? AND a.status = 1
                 """;
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
-            ps.setString(2, password);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(mapRow(rs));
+                    String storedHash = rs.getString("password_hash");
+                    boolean matches = storedHash != null && (storedHash.startsWith("$2")
+                            ? BCrypt.checkpw(password, storedHash)
+                            : password.equals(storedHash));
+                    if (matches) {
+                        return Optional.of(mapRow(rs));
+                    }
                 }
             }
         }
@@ -56,6 +62,40 @@ public class AccountDAO {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setBoolean(1, active);
+            ps.setInt(2, accountId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void insert(int staffId, String username, String password, String role, boolean active) throws SQLException {
+        String sql = "INSERT INTO Account (staff_id, username, password_hash, role, status) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, staffId);
+            ps.setString(2, username);
+            ps.setString(3, BCrypt.hashpw(password, BCrypt.gensalt()));
+            ps.setString(4, role);
+            ps.setBoolean(5, active);
+            ps.executeUpdate();
+        }
+    }
+
+    public void update(int accountId, String role, boolean active) throws SQLException {
+        String sql = "UPDATE Account SET role = ?, status = ? WHERE account_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, role);
+            ps.setBoolean(2, active);
+            ps.setInt(3, accountId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void resetPassword(int accountId, String newPassword) throws SQLException {
+        String sql = "UPDATE Account SET password_hash = ? WHERE account_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, BCrypt.hashpw(newPassword, BCrypt.gensalt()));
             ps.setInt(2, accountId);
             ps.executeUpdate();
         }

@@ -65,4 +65,79 @@ public class MedicineDAO {
             ps.executeUpdate();
         }
     }
+
+    public void insert(int categoryId, String code, String name, String brand, String activeIngredient,
+                       String unit, double sellingPrice, int minStockLevel, String description,
+                       boolean prescriptionRequired) throws SQLException {
+        String sql = """
+                INSERT INTO Medicine (category_id, medicine_code, medicine_name, brand, active_ingredient,
+                                      unit, selling_price, min_stock_level, description, prescription_required, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+            ps.setString(2, code);
+            ps.setString(3, name);
+            ps.setString(4, brand);
+            ps.setString(5, activeIngredient);
+            ps.setString(6, unit);
+            ps.setDouble(7, sellingPrice);
+            ps.setInt(8, minStockLevel);
+            ps.setString(9, description);
+            ps.setBoolean(10, prescriptionRequired);
+            ps.executeUpdate();
+        }
+    }
+
+    public void update(int medicineId, int categoryId, String code, String name, String brand, String activeIngredient,
+                       String unit, double sellingPrice, int minStockLevel, String description,
+                       boolean prescriptionRequired) throws SQLException {
+        String sql = """
+                UPDATE Medicine
+                SET category_id = ?, medicine_code = ?, medicine_name = ?, brand = ?, active_ingredient = ?,
+                    unit = ?, selling_price = ?, min_stock_level = ?, description = ?, prescription_required = ?
+                WHERE medicine_id = ?
+                """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+            ps.setString(2, code);
+            ps.setString(3, name);
+            ps.setString(4, brand);
+            ps.setString(5, activeIngredient);
+            ps.setString(6, unit);
+            ps.setDouble(7, sellingPrice);
+            ps.setInt(8, minStockLevel);
+            ps.setString(9, description);
+            ps.setBoolean(10, prescriptionRequired);
+            ps.setInt(11, medicineId);
+            ps.executeUpdate();
+        }
+    }
+
+    public boolean hasReferences(int medicineId) throws SQLException {
+        String sql = """
+                SELECT
+                    (SELECT COUNT(*) FROM Batch WHERE medicine_id = ?)
+                    + (SELECT COUNT(*) FROM PrescriptionDetail WHERE medicine_id = ?) AS ref_cnt
+                """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, medicineId);
+            ps.setInt(2, medicineId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt("ref_cnt") > 0;
+            }
+        }
+    }
+
+    public void delete(int medicineId) throws SQLException {
+        String sql = "DELETE FROM Medicine WHERE medicine_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, medicineId);
+            ps.executeUpdate();
+        }
+    }
 }

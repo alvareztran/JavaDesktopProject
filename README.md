@@ -56,3 +56,13 @@ mvn javafx:run
 ```
 
 3. On the Login screen, sign in with an account from `database/seed.sql` (e.g., `admin` / `admin123`).
+
+### Development Hot Reload (CSS & FXML)
+
+To enable automatic CSS & FXML hot reload during UI development (and `F5` manual reload):
+
+```powershell
+mvn javafx:run "-Dpharmio.dev=true"
+```
+
+In production mode (`mvn javafx:run`), hot reload and file watchers are disabled.

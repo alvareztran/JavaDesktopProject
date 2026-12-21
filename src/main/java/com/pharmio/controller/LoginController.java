@@ -71,7 +71,7 @@ public class LoginController {
             if (authResult.isPresent()) {
                 UserAccount acc = authResult.get();
                 UserSession.startSession(acc.getUsername(), acc.getFullName(), acc.getRole());
-                SceneNavigator.navigateTo("/fxml/main_layout.fxml", "Pharmio Pharmacy Management", 1280, 760, false);
+                SceneNavigator.navigateTo("/fxml/main_layout.fxml", "Pharmio Pharmacy Management", 1280, 760, true);
             } else {
                 showError("Invalid username or password, or account is inactive.");
             }

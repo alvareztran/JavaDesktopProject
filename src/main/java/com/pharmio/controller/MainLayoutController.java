@@ -59,9 +59,11 @@ public class MainLayoutController {
         navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories, navSuppliers, navCustomers);
 
         UserSession session = UserSession.getInstance();
+        String role = "Admin";
         if (session != null) {
             userNameLabel.setText(session.getFullName());
-            userRoleLabel.setText(session.getRole());
+            role = session.getRole();
+            userRoleLabel.setText(role);
         }
 
         if (logoutBtn != null) {
@@ -69,7 +71,36 @@ public class MainLayoutController {
             logoutBtn.setGraphicTextGap(8);
         }
 
-        showDashboard();
+        applyRolePermissions(role);
+    }
+
+    private void applyRolePermissions(String role) {
+        boolean isAdmin = "Admin".equalsIgnoreCase(role);
+        boolean isManager = "Manager".equalsIgnoreCase(role);
+        boolean isPharmacist = "Pharmacist".equalsIgnoreCase(role);
+        boolean isWarehouse = "WarehouseStaff".equalsIgnoreCase(role) || "Warehouse Staff".equalsIgnoreCase(role);
+
+        setNavVisible(navDashboard, isAdmin || isManager);
+        setNavVisible(navUsers, isAdmin);
+        setNavVisible(navMedicines, isAdmin || isPharmacist);
+        setNavVisible(navCategories, isAdmin);
+        setNavVisible(navSuppliers, isAdmin || isWarehouse);
+        setNavVisible(navCustomers, isAdmin || isPharmacist);
+
+        if (isAdmin || isManager) {
+            showDashboard();
+        } else if (isPharmacist) {
+            showMedicines();
+        } else if (isWarehouse) {
+            showSuppliers();
+        } else {
+            showDashboard();
+        }
+    }
+
+    private void setNavVisible(Button btn, boolean visible) {
+        btn.setVisible(visible);
+        btn.setManaged(visible);
     }
 
     @FXML
@@ -86,7 +117,11 @@ public class MainLayoutController {
 
     private void loadView(String fxmlPath) {
         try {
-            javafx.scene.Node view = javafx.fxml.FXMLLoader.load(getClass().getResource(fxmlPath));
+            if (com.pharmio.util.DevHotReloader.isDevMode()) {
+                com.pharmio.util.DevHotReloader.registerSubView(fxmlPath, () -> loadView(fxmlPath));
+            }
+            java.net.URL url = SceneNavigator.resolveResource(fxmlPath);
+            javafx.scene.Node view = javafx.fxml.FXMLLoader.load(url);
             contentArea.getChildren().setAll(view);
         } catch (java.io.IOException e) {
             showPlaceholder("Error Loading View", "Could not load " + fxmlPath + ": " + e.getMessage());
@@ -120,7 +155,7 @@ public class MainLayoutController {
     @FXML
     private void handleLogout() {
         UserSession.clear();
-        SceneNavigator.navigateTo("/fxml/login.fxml", "Pharmio - Sign In", 900, 620, false);
+        SceneNavigator.navigateTo("/fxml/login.fxml", "Pharmio - Sign In", 900, 620, true);
     }
 
     private void setActiveNav(Button activeBtn, String pageTitle) {
@@ -129,7 +164,7 @@ public class MainLayoutController {
             boolean isActive = btn == activeBtn;
             btn.getStyleClass().removeAll("nav-button", "nav-button-active");
             btn.getStyleClass().add(isActive ? "nav-button-active" : "nav-button");
-            btn.setGraphic(LucideIcon.create(getIconForNav(btn), 20, isActive ? "#2563EB" : "#475569"));
+            btn.setGraphic(LucideIcon.create(getIconForNav(btn), 18, isActive ? "#1E40AF" : "#DBEAFE"));
             btn.setGraphicTextGap(10);
         }
     }

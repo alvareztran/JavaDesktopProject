@@ -6,8 +6,10 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
+import javafx.util.StringConverter;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -30,8 +32,6 @@ public class DashboardController {
     private ComboBox<String> categoryFilter;
     @FXML
     private Button applyFilterBtn;
-    @FXML
-    private Label sampleBadgeLbl;
 
     @FXML
     private StackPane iconMedicines;
@@ -60,11 +60,17 @@ public class DashboardController {
     private Label totalAccountsLbl;
 
     @FXML
-    private BarChart<String, Number> categoryBarChart;
+    private BarChart<Number, String> categoryBarChart;
+    @FXML
+    private NumberAxis categoryXAxis;
     @FXML
     private BarChart<String, Number> supplierBarChart;
     @FXML
+    private Label supplierEmptyLbl;
+    @FXML
     private LineChart<String, Number> customerLineChart;
+    @FXML
+    private Label customerEmptyLbl;
     @FXML
     private PieChart rolePieChart;
 
@@ -72,9 +78,23 @@ public class DashboardController {
     public void initialize() {
         fromDatePicker.setValue(LocalDate.now().minusMonths(3));
         toDatePicker.setValue(LocalDate.now());
-        categoryFilter.setItems(FXCollections.observableArrayList(
-                "All Categories", "Pain Relief", "Antibiotics", "Cardiovascular", "Vitamins & Minerals"));
+        var categories = FXCollections.observableArrayList(
+                "All Categories", "Pain Relief", "Antibiotics", "Cardiovascular", "Vitamins & Minerals");
+        com.pharmio.util.SearchableComboBox.makeSearchable(categoryFilter, categories, s -> s);
         categoryFilter.setValue("All Categories");
+
+        categoryXAxis.setTickLabelFormatter(new StringConverter<>() {
+            @Override
+            public String toString(Number object) {
+                double val = object.doubleValue();
+                return val == Math.floor(val) ? String.valueOf((int) val) : "";
+            }
+
+            @Override
+            public Number fromString(String string) {
+                return Integer.parseInt(string);
+            }
+        });
 
         setupIcons();
         loadSampleCharts();
@@ -83,8 +103,6 @@ public class DashboardController {
     private void setupIcons() {
         applyFilterBtn.setGraphic(LucideIcon.create(LucideIcon.Icon.FILTER, 16, "#FFFFFF"));
         applyFilterBtn.setGraphicTextGap(8);
-        sampleBadgeLbl.setGraphic(LucideIcon.create(LucideIcon.Icon.DATABASE, 14, "#2563EB"));
-        sampleBadgeLbl.setGraphicTextGap(6);
 
         iconMedicines.getChildren().setAll(LucideIcon.create(LucideIcon.Icon.PILL, 28, "#2563EB"));
         iconSupplements.getChildren().setAll(LucideIcon.create(LucideIcon.Icon.LEAF, 28, "#2563EB"));
@@ -108,10 +126,34 @@ public class DashboardController {
             totalSuppliersLbl.setText(String.valueOf(dao.countTable("Supplier")));
             totalCustomersLbl.setText(String.valueOf(dao.countTable("Customer")));
             totalAccountsLbl.setText(String.valueOf(dao.countTable("Account")));
+            int[] activeInactive = dao.getActiveInactiveProducts();
+            activeInactiveLbl.setText(activeInactive[0] + " / " + activeInactive[1]);
 
-            XYChart.Series<String, Number> catSeries = new XYChart.Series<>();
-            dao.getMedicinesByCategory().forEach((k, v) -> catSeries.getData().add(new XYChart.Data<>(k, v)));
+            XYChart.Series<Number, String> catSeries = new XYChart.Series<>();
+            dao.getMedicinesByCategory().forEach((k, v) -> catSeries.getData().add(new XYChart.Data<>(v, k)));
             categoryBarChart.getData().setAll(catSeries);
+
+            var supMap = dao.getProductsBySupplier();
+            if (!supMap.isEmpty()) {
+                XYChart.Series<String, Number> supSeries = new XYChart.Series<>();
+                supMap.forEach((k, v) -> supSeries.getData().add(new XYChart.Data<>(k, v)));
+                supplierBarChart.getData().setAll(supSeries);
+                supplierBarChart.setVisible(true);
+                supplierBarChart.setManaged(true);
+                supplierEmptyLbl.setVisible(false);
+                supplierEmptyLbl.setManaged(false);
+            }
+
+            var cusMap = dao.getCustomerRegistrationsByMonth();
+            if (!cusMap.isEmpty()) {
+                XYChart.Series<String, Number> cusSeries = new XYChart.Series<>();
+                cusMap.forEach((k, v) -> cusSeries.getData().add(new XYChart.Data<>(k, v)));
+                customerLineChart.getData().setAll(cusSeries);
+                customerLineChart.setVisible(true);
+                customerLineChart.setManaged(true);
+                customerEmptyLbl.setVisible(false);
+                customerEmptyLbl.setManaged(false);
+            }
 
             var roleData = FXCollections.<PieChart.Data>observableArrayList();
             dao.getAccountsByRole().forEach((k, v) -> roleData.add(new PieChart.Data(k + " (" + v + ")", v)));

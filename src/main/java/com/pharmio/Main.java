@@ -1,6 +1,7 @@
 package com.pharmio;
 
 import com.pharmio.config.DatabaseConnection;
+import com.pharmio.util.DevHotReloader;
 import com.pharmio.util.SceneNavigator;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -18,8 +19,14 @@ public class Main extends Application {
             // UI continues with mock data even if DB is not available yet
         }
 
+        DevHotReloader.startIfDev();
         SceneNavigator.setPrimaryStage(stage);
-        SceneNavigator.navigateTo("/fxml/login.fxml", "Pharmio - Sign In", 900, 620, false);
+        SceneNavigator.navigateTo("/fxml/login.fxml", "Pharmio - Sign In", 900, 620, true);
+    }
+
+    @Override
+    public void stop() {
+        DevHotReloader.stop();
     }
 
     public static void main(String[] args) {

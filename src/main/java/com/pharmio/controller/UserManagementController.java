@@ -1,7 +1,11 @@
 package com.pharmio.controller;
 
 import com.pharmio.dao.AccountDAO;
+import com.pharmio.dao.StaffDAO;
 import com.pharmio.model.UserAccount;
+import com.pharmio.model.entity.Staff;
+import com.pharmio.util.SearchableComboBox;
+import com.pharmio.util.TablePaginationHelper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -48,6 +52,8 @@ public class UserManagementController {
 
     @FXML
     private TableView<UserAccount> accountTable;
+    @FXML
+    private javafx.scene.control.Pagination pagination;
     @FXML
     private TableColumn<UserAccount, String> idCol;
     @FXML
@@ -113,7 +119,7 @@ public class UserManagementController {
         });
 
         filteredData = new FilteredList<>(masterData, p -> true);
-        accountTable.setItems(filteredData);
+        TablePaginationHelper.bind(accountTable, pagination, filteredData, TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
     private void loadMockData() {
@@ -184,68 +190,72 @@ public class UserManagementController {
 
         TextField usernameField = new TextField(isEdit ? existing.getUsername() : "");
         usernameField.setDisable(isEdit);
-        TextField fullNameField = new TextField(isEdit ? existing.getFullName() : "");
+        ComboBox<Staff> staffBox = new ComboBox<>();
+        staffBox.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(Staff item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.getStaffCode() + " - " + item.getFullName() + " (" + item.getJobTitle() + ")");
+            }
+        });
+        staffBox.setButtonCell(staffBox.getCellFactory().call(null));
+        if (!isEdit) {
+            try {
+                ObservableList<Staff> staffList = FXCollections.observableArrayList(new StaffDAO().findAllActive());
+                SearchableComboBox.makeSearchable(staffBox, staffList,
+                        s -> s.getStaffCode() + " - " + s.getFullName() + " (" + s.getJobTitle() + ")");
+                if (!staffList.isEmpty()) {
+                    staffBox.setValue(staffList.get(0));
+                }
+            } catch (Exception ignored) {
+            }
+        }
         ComboBox<String> roleBox = new ComboBox<>(
-                FXCollections.observableArrayList("Admin", "Pharmacist", "Warehouse Staff", "Manager"));
+                FXCollections.observableArrayList("Admin", "Pharmacist", "WarehouseStaff", "Manager"));
         roleBox.setValue(isEdit ? existing.getRole() : "Pharmacist");
-        TextField emailField = new TextField(isEdit ? existing.getEmail() : "");
-        TextField phoneField = new TextField(isEdit ? existing.getPhone() : "");
         ComboBox<String> statusBox = new ComboBox<>(FXCollections.observableArrayList("Active", "Inactive"));
         statusBox.setValue(isEdit ? existing.getStatus() : "Active");
+        PasswordField pwdField = new PasswordField();
+        pwdField.setPromptText("Initial password");
 
-        grid.add(new Label("Username:"), 0, 0);
-        grid.add(usernameField, 1, 0);
-        grid.add(new Label("Full Name:"), 0, 1);
-        grid.add(fullNameField, 1, 1);
-        grid.add(new Label("Role:"), 0, 2);
-        grid.add(roleBox, 1, 2);
-        grid.add(new Label("Email:"), 0, 3);
-        grid.add(emailField, 1, 3);
-        grid.add(new Label("Phone:"), 0, 4);
-        grid.add(phoneField, 1, 4);
-        grid.add(new Label("Status:"), 0, 5);
-        grid.add(statusBox, 1, 5);
-
+        int row = 0;
         if (!isEdit) {
-            PasswordField pwdField = new PasswordField();
-            pwdField.setPromptText("Initial password");
-            grid.add(new Label("Password:"), 0, 6);
-            grid.add(pwdField, 1, 6);
+            grid.add(new Label("Employee (Staff):"), 0, row);
+            grid.add(staffBox, 1, row++);
+        }
+        grid.add(new Label("Username:"), 0, row);
+        grid.add(usernameField, 1, row++);
+        grid.add(new Label("Role:"), 0, row);
+        grid.add(roleBox, 1, row++);
+        grid.add(new Label("Status:"), 0, row);
+        grid.add(statusBox, 1, row++);
+        if (!isEdit) {
+            grid.add(new Label("Password:"), 0, row);
+            grid.add(pwdField, 1, row);
         }
 
         dialog.getDialogPane().setContent(grid);
 
         dialog.setResultConverter(btn -> {
             if (btn == saveBtnType) {
-                if (isEdit) {
-                    existing.setFullName(fullNameField.getText().trim());
-                    existing.setRole(roleBox.getValue());
-                    existing.setEmail(emailField.getText().trim());
-                    existing.setPhone(phoneField.getText().trim());
-                    existing.setStatus(statusBox.getValue());
-                    return existing;
-                } else {
-                    String nextId = String.format("ACC-%03d", masterData.size() + 1);
-                    return new UserAccount(
-                            nextId,
-                            usernameField.getText().trim(),
-                            fullNameField.getText().trim(),
-                            roleBox.getValue(),
-                            emailField.getText().trim(),
-                            phoneField.getText().trim(),
-                            statusBox.getValue());
+                try {
+                    AccountDAO dao = new AccountDAO();
+                    boolean active = "Active".equals(statusBox.getValue());
+                    if (isEdit) {
+                        dao.update(Integer.parseInt(existing.getAccountId()), roleBox.getValue(), active);
+                    } else if (staffBox.getValue() != null) {
+                        dao.insert(staffBox.getValue().getStaffId(), usernameField.getText().trim(),
+                                pwdField.getText(), roleBox.getValue(), active);
+                    }
+                    loadMockData();
+                } catch (Exception e) {
+                    new Alert(Alert.AlertType.ERROR, "Database error: " + e.getMessage(), ButtonType.OK).showAndWait();
                 }
             }
             return null;
         });
 
-        Optional<UserAccount> result = dialog.showAndWait();
-        result.ifPresent(acc -> {
-            if (!isEdit) {
-                masterData.add(acc);
-            }
-            accountTable.refresh();
-        });
+        dialog.showAndWait();
     }
 
     @FXML
@@ -278,9 +288,14 @@ public class UserManagementController {
         dialog.getDialogPane().setContent(grid);
         Optional<ButtonType> res = dialog.showAndWait();
         if (res.isPresent() && res.get() == resetType) {
-            Alert info = new Alert(Alert.AlertType.INFORMATION, "Password has been reset (Mock UI).", ButtonType.OK);
-            info.setHeaderText(null);
-            info.showAndWait();
+            try {
+                new AccountDAO().resetPassword(Integer.parseInt(selected.getAccountId()), newPwd.getText());
+                Alert info = new Alert(Alert.AlertType.INFORMATION, "Password has been reset successfully.", ButtonType.OK);
+                info.setHeaderText(null);
+                info.showAndWait();
+            } catch (Exception e) {
+                new Alert(Alert.AlertType.ERROR, "Failed to reset password: " + e.getMessage(), ButtonType.OK).showAndWait();
+            }
         }
     }
 
@@ -297,9 +312,14 @@ public class UserManagementController {
         confirm.setHeaderText("Confirm Status Change");
         confirm.showAndWait().ifPresent(btn -> {
             if (btn == ButtonType.YES) {
-                selected.setStatus(nextStatus);
-                accountTable.refresh();
-                toggleStatusBtn.setText("Active".equals(nextStatus) ? "Deactivate" : "Activate");
+                try {
+                    new AccountDAO().updateStatus(Integer.parseInt(selected.getAccountId()), "Active".equals(nextStatus));
+                    selected.setStatus(nextStatus);
+                    accountTable.refresh();
+                    toggleStatusBtn.setText("Active".equals(nextStatus) ? "Deactivate" : "Activate");
+                } catch (Exception e) {
+                    new Alert(Alert.AlertType.ERROR, "Failed to update status: " + e.getMessage(), ButtonType.OK).showAndWait();
+                }
             }
         });
     }

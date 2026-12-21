@@ -51,4 +51,58 @@ public class DashboardDAO {
         }
         return map;
     }
+
+    public int[] getActiveInactiveProducts() throws SQLException {
+        String sql = """
+                SELECT
+                    (SELECT COUNT(*) FROM Medicine WHERE status = 1) + (SELECT COUNT(*) FROM DietarySupplement WHERE status = 1) AS active_cnt,
+                    (SELECT COUNT(*) FROM Medicine WHERE status = 0) + (SELECT COUNT(*) FROM DietarySupplement WHERE status = 0) AS inactive_cnt
+                """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return new int[]{rs.getInt("active_cnt"), rs.getInt("inactive_cnt")};
+            }
+        }
+        return new int[]{0, 0};
+    }
+
+    public Map<String, Integer> getProductsBySupplier() throws SQLException {
+        Map<String, Integer> map = new LinkedHashMap<>();
+        String sql = """
+                SELECT s.supplier_name, COALESCE(SUM(id.quantity_imported), 0) AS cnt
+                FROM Supplier s
+                LEFT JOIN ImportReceipt ir ON s.supplier_id = ir.supplier_id
+                LEFT JOIN ImportDetail id ON ir.import_id = id.import_id
+                GROUP BY s.supplier_name
+                ORDER BY cnt DESC
+                """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                map.put(rs.getString("supplier_name"), rs.getInt("cnt"));
+            }
+        }
+        return map;
+    }
+
+    public Map<String, Integer> getCustomerRegistrationsByMonth() throws SQLException {
+        Map<String, Integer> map = new LinkedHashMap<>();
+        String sql = """
+                SELECT FORMAT(created_at, 'yyyy-MM') AS reg_month, COUNT(*) AS cnt
+                FROM Customer
+                GROUP BY FORMAT(created_at, 'yyyy-MM')
+                ORDER BY reg_month
+                """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                map.put(rs.getString("reg_month"), rs.getInt("cnt"));
+            }
+        }
+        return map;
+    }
 }

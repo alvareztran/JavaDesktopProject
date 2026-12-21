@@ -36,7 +36,7 @@
                 </ImageView>
                 <VBox spacing="2">
                     <Label text="PHARMIO" styleClass="sidebar-brand"/>
-                    <Label text="Can Tho Pharmacy" styleClass="sidebar-subtitle"/>
+                    <Label text="Better Health. Brighter Life." styleClass="sidebar-subtitle"/>
                 </VBox>
             </HBox>
 

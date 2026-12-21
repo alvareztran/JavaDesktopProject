@@ -45,6 +45,8 @@ public class CustomerManagementController {
     @FXML
     private TableView<Customer> customerTable;
     @FXML
+    private javafx.scene.control.Pagination pagination;
+    @FXML
     private TableColumn<Customer, String> idCol;
     @FXML
     private TableColumn<Customer, String> nameCol;
@@ -83,7 +85,8 @@ public class CustomerManagementController {
         createdCol.setCellValueFactory(c -> c.getValue().createdDateProperty());
 
         filteredData = new FilteredList<>(masterData, p -> true);
-        customerTable.setItems(filteredData);
+        com.pharmio.util.TablePaginationHelper.bind(customerTable, pagination, filteredData,
+                com.pharmio.util.TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
     private void loadMockData() {

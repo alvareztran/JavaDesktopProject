@@ -68,4 +68,29 @@ public class CustomerDAO {
             ps.executeUpdate();
         }
     }
+
+    public boolean hasReferences(int customerId) throws SQLException {
+        String sql = """
+                SELECT
+                    (SELECT COUNT(*) FROM Invoice WHERE customer_id = ?)
+                    + (SELECT COUNT(*) FROM Prescription WHERE customer_id = ?) AS ref_cnt
+                """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, customerId);
+            ps.setInt(2, customerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt("ref_cnt") > 0;
+            }
+        }
+    }
+
+    public void delete(int customerId) throws SQLException {
+        String sql = "DELETE FROM Customer WHERE customer_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, customerId);
+            ps.executeUpdate();
+        }
+    }
 }

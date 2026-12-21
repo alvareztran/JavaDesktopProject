@@ -157,7 +157,7 @@ public class DashboardController {
 
             var roleData = FXCollections.<PieChart.Data>observableArrayList();
             dao.getAccountsByRole().forEach((k, v) -> roleData.add(new PieChart.Data(k + " (" + v + ")", v)));
-            rolePieChart.setData(roleData);
+            rolePieChart.getData().setAll(roleData);
         } catch (Exception ignored) {
         }
     }

@@ -41,6 +41,8 @@ public class CustomerManagementController {
     private Button historyBtn;
     @FXML
     private Button updateBtn;
+    @FXML
+    private Button deleteBtn;
 
     @FXML
     private TableView<Customer> customerTable;
@@ -112,6 +114,7 @@ public class CustomerManagementController {
             detailsBtn.setDisable(!has);
             historyBtn.setDisable(!has);
             updateBtn.setDisable(!has);
+            deleteBtn.setDisable(!has);
             selectionHintLabel.setText(has
                     ? "Selected: " + newSel.getFullName() + " (" + newSel.getPhoneNumber() + ")"
                     : "Select a customer to view details, update, or check purchase history.");
@@ -232,5 +235,39 @@ public class CustomerManagementController {
         history.setHeaderText("Purchase History - " + c.getFullName());
         history.setContentText(historyText);
         history.showAndWait();
+    }
+
+    @FXML
+    private void handleDeleteCustomer() {
+        Customer c = customerTable.getSelectionModel().getSelectedItem();
+        if (c == null) return;
+
+        try {
+            CustomerDAO dao = new CustomerDAO();
+            int id = Integer.parseInt(c.getCustomerId());
+            if (dao.hasReferences(id)) {
+                Alert warn = new Alert(Alert.AlertType.WARNING,
+                        "Cannot delete \"" + c.getFullName() + "\" because this customer is referenced by existing invoices or prescriptions.",
+                        ButtonType.OK);
+                warn.setHeaderText("Deletion Prevented");
+                warn.showAndWait();
+                return;
+            }
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Delete customer \"" + c.getFullName() + "\"?", ButtonType.YES, ButtonType.NO);
+            confirm.setHeaderText("Confirm Deletion");
+            confirm.showAndWait().ifPresent(btn -> {
+                if (btn == ButtonType.YES) {
+                    try {
+                        dao.delete(id);
+                        masterData.remove(c);
+                    } catch (Exception e) {
+                        new Alert(Alert.AlertType.ERROR, "Failed to delete customer: " + e.getMessage(), ButtonType.OK).showAndWait();
+                    }
+                }
+            });
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.ERROR, "Database error: " + e.getMessage(), ButtonType.OK).showAndWait();
+        }
     }
 }

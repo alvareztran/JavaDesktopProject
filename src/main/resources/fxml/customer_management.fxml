@@ -37,6 +37,7 @@
         <Button fx:id="detailsBtn" text="View Details" onAction="#handleViewDetails" styleClass="btn-secondary" disable="true"/>
         <Button fx:id="historyBtn" text="Purchase History" onAction="#handlePurchaseHistory" styleClass="btn-secondary" disable="true"/>
         <Button fx:id="updateBtn" text="Update" onAction="#handleUpdateCustomer" styleClass="btn-secondary" disable="true"/>
+        <Button fx:id="deleteBtn" text="Delete" onAction="#handleDeleteCustomer" styleClass="btn-danger-outline" disable="true"/>
     </HBox>
 
     <!-- Customer Table -->

@@ -6,6 +6,8 @@
 
 .badge-rx {
     -fx-background-color: #FEF3C7;
+    -fx-border-color: #FDE68A;
+    -fx-border-radius: 10px;
     -fx-text-fill: #B45309;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
@@ -14,7 +16,9 @@
 }
 
 .badge-otc {
-    -fx-background-color: #DBEAFE;
+    -fx-background-color: #EFF6FF;
+    -fx-border-color: #93C5FD;
+    -fx-border-radius: 10px;
     -fx-text-fill: #1D4ED8;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
@@ -196,4 +200,72 @@
     -fx-background-color: #F8FAFC;
     -fx-border-color: #CBD5E1;
     -fx-border-radius: 8px;
+}
+
+/* TableView crisp White & Blue styling (fixes white-on-light-blue selected row text) */
+.table-view {
+    -fx-selection-bar: #DBEAFE;
+    -fx-selection-bar-non-focused: #EFF6FF;
+    -fx-selection-bar-text: #0F172A;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: transparent #E2E8F0 #E2E8F0 transparent;
+    -fx-border-width: 0 1px 1px 0;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: #1E293B;
+    -fx-border-color: transparent #F1F5F9 #E2E8F0 transparent;
+    -fx-border-width: 0 1px 1px 0;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.table-view .table-row-cell {
+    -fx-background-color: #FFFFFF;
+}
+
+.table-view .table-row-cell:odd {
+    -fx-background-color: #F8FAFC;
+}
+
+.table-view .table-row-cell:filled:hover {
+    -fx-background-color: #EFF6FF;
+}
+
+.table-view .table-row-cell:filled:selected,
+.table-view .table-row-cell:filled:selected:focused,
+.table-view:focused .table-row-cell:filled:selected {
+    -fx-background: #DBEAFE;
+    -fx-background-color: #DBEAFE;
+    -fx-background-insets: 0;
+    -fx-table-cell-border-color: #BFDBFE;
+}
+
+.table-view .table-row-cell:filled:selected:hover {
+    -fx-background-color: #BFDBFE;
+}
+
+.table-view .table-row-cell:filled:selected .table-cell,
+.table-view:focused .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #0F172A;
+    -fx-border-color: transparent #BFDBFE #93C5FD transparent;
+}
+
+.table-view .table-row-cell:filled:selected .btn-primary {
+    -fx-text-fill: #FFFFFF;
+}
+
+.table-view .table-row-cell:filled:selected .badge-otc {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #60A5FA;
+    -fx-text-fill: #1D4ED8;
+}
+
+.table-view .table-row-cell:filled:selected .badge-rx {
+    -fx-background-color: #FEF3C7;
+    -fx-border-color: #F59E0B;
+    -fx-text-fill: #B45309;
 }

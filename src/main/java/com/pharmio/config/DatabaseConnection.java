@@ -24,7 +24,7 @@ public class DatabaseConnection {
 
                 LOGGER.info("Connecting to SQL Server database...");
                 try {
-                        Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+                        Connection conn = DriverManager.getConnection(URL, "sa", "sqladmin");
                         LOGGER.info("Connected to SQL Server database successfully.");
                         return conn;
                 } catch (SQLException e) {

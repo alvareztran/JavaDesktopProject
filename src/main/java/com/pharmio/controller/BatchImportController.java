@@ -57,6 +57,22 @@ public class BatchImportController {
     @FXML private Tab createTab;
     @FXML private Tab historyTab;
     @FXML private Tab alertsTab;
+    @FXML private Tab allBatchesTab;
+    @FXML private TextField batchSearchField;
+    @FXML private ComboBox<String> batchStatusFilter;
+    @FXML private TableView<BatchAlertView> allBatchesTable;
+    @FXML private TableColumn<BatchAlertView, Number> bIdCol;
+    @FXML private TableColumn<BatchAlertView, String> bNumberCol;
+    @FXML private TableColumn<BatchAlertView, String> bProductCol;
+    @FXML private TableColumn<BatchAlertView, String> bTypeCol;
+    @FXML private TableColumn<BatchAlertView, String> bMfgCol;
+    @FXML private TableColumn<BatchAlertView, String> bExpCol;
+    @FXML private TableColumn<BatchAlertView, Number> bQtyCol;
+    @FXML private TableColumn<BatchAlertView, String> bStatusCol;
+    @FXML private Pagination batchPagination;
+
+    private final ObservableList<BatchAlertView> allBatchesMaster = FXCollections.observableArrayList();
+    private FilteredList<BatchAlertView> allBatchesFiltered;
 
     // Tab 1: Create Import Receipt
     @FXML private Label importSourceBadge;
@@ -180,6 +196,7 @@ public class BatchImportController {
         setupCreateTab();
         setupHistoryTab();
         setupAlertsTab();
+        setupAllBatchesTab();
         loadReferenceData();
         loadHistoryData();
         loadAlertsData(false);
@@ -196,6 +213,47 @@ public class BatchImportController {
     /**
      * Allows MainLayoutController to open directly on the Stock & Expiration Alerts tab.
      */
+    private void setupAllBatchesTab() {
+        batchStatusFilter.setItems(FXCollections.observableArrayList("All Status", "Valid", "NearExpiry", "Expired", "OutOfStock"));
+        batchStatusFilter.setValue("All Status");
+
+        bIdCol.setCellValueFactory(c -> c.getValue().batchIdProperty());
+        bNumberCol.setCellValueFactory(c -> c.getValue().batchNumberProperty());
+        bProductCol.setCellValueFactory(c -> c.getValue().productNameProperty());
+        bTypeCol.setCellValueFactory(c -> c.getValue().productTypeProperty());
+        bMfgCol.setCellValueFactory(c -> c.getValue().mfgDateStrProperty());
+        bExpCol.setCellValueFactory(c -> c.getValue().expiryDateStrProperty());
+        bQtyCol.setCellValueFactory(c -> c.getValue().quantityInStockProperty());
+        bStatusCol.setCellValueFactory(c -> c.getValue().batchStatusProperty());
+
+        allBatchesFiltered = new FilteredList<>(allBatchesMaster, p -> true);
+        TablePaginationHelper.bind(allBatchesTable, batchPagination, allBatchesFiltered, TablePaginationHelper.DEFAULT_PAGE_SIZE);
+
+        batchSearchField.textProperty().addListener((obs, o, n) -> applyBatchFilters());
+        batchStatusFilter.valueProperty().addListener((obs, o, n) -> applyBatchFilters());
+        handleRefreshAllBatches();
+    }
+
+    private void applyBatchFilters() {
+        String q = batchSearchField.getText() == null ? "" : batchSearchField.getText().trim().toLowerCase();
+        String st = batchStatusFilter.getValue();
+        allBatchesFiltered.setPredicate(b -> {
+            boolean matchQ = q.isEmpty()
+                    || b.getBatchNumber().toLowerCase().contains(q)
+                    || b.getProductName().toLowerCase().contains(q);
+            boolean matchSt = "All Status".equals(st) || b.getBatchStatus().equals(st);
+            return matchQ && matchSt;
+        });
+    }
+
+    @FXML
+    private void handleRefreshAllBatches() {
+        try {
+            allBatchesMaster.setAll(service.getBatchAlerts(30));
+        } catch (Exception ignored) {
+        }
+    }
+
     public void selectAlertsTab() {
         mainTabPane.getSelectionModel().select(alertsTab);
     }

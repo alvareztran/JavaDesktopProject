@@ -18,7 +18,8 @@ public class MedicineDAO {
                 SELECT m.medicine_id, m.medicine_code, m.medicine_name, c.category_name,
                        m.brand, m.active_ingredient, m.unit, m.selling_price,
                        m.min_stock_level, m.description, m.prescription_required, m.status,
-                       ISNULL(imp.latest_import_price, 0) AS latest_import_price
+                       ISNULL(imp.latest_import_price, 0) AS latest_import_price,
+                       COALESCE((SELECT SUM(b.quantity_in_stock) FROM Batch b WHERE b.medicine_id = m.medicine_id), 0) AS stock_qty
                 FROM Medicine m
                 JOIN Category c ON m.category_id = c.category_id
                 OUTER APPLY (
@@ -35,7 +36,7 @@ public class MedicineDAO {
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                list.add(new Medicine(
+                Medicine med = new Medicine(
                         String.valueOf(rs.getInt("medicine_id")),
                         rs.getString("medicine_code"),
                         rs.getString("medicine_name"),
@@ -49,7 +50,9 @@ public class MedicineDAO {
                         rs.getString("description") != null ? rs.getString("description") : "",
                         rs.getBoolean("prescription_required"),
                         rs.getBoolean("status") ? "Active" : "Inactive"
-                ));
+                );
+                med.setStockQty(rs.getInt("stock_qty"));
+                list.add(med);
             }
         }
         return list;

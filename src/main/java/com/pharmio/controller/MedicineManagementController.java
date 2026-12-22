@@ -75,7 +75,7 @@ public class MedicineManagementController {
     @FXML
     private TableColumn<Medicine, String> unitCol;
     @FXML
-    private TableColumn<Medicine, String> importPriceCol;
+    private TableColumn<Medicine, Number> stockCol;
     @FXML
     private TableColumn<Medicine, String> sellingPriceCol;
     @FXML
@@ -132,7 +132,7 @@ public class MedicineManagementController {
         categoryCol.setCellValueFactory(c -> c.getValue().categoryProperty());
         brandCol.setCellValueFactory(c -> c.getValue().brandProperty());
         unitCol.setCellValueFactory(c -> c.getValue().unitProperty());
-        importPriceCol.setCellValueFactory(c -> new SimpleStringProperty(formatVnd(c.getValue().getImportPrice())));
+        stockCol.setCellValueFactory(c -> c.getValue().stockQtyProperty());
         sellingPriceCol.setCellValueFactory(c -> new SimpleStringProperty(formatVnd(c.getValue().getSellingPrice())));
         rxCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isPrescriptionRequired() ? "Yes" : "No"));
         statusCol.setCellValueFactory(c -> c.getValue().statusProperty());
@@ -248,7 +248,7 @@ public class MedicineManagementController {
         ComboBox<String> catBox = new ComboBox<>(FXCollections.observableArrayList(medicineCategoryMap.keySet()));
         String defaultCat = isEdit && medicineCategoryMap.containsKey(existing.getCategory())
                 ? existing.getCategory()
-                : medicineCategoryMap.keySet().iterator().next();
+                : (medicineCategoryMap.isEmpty() ? "" : medicineCategoryMap.keySet().iterator().next());
         catBox.setValue(defaultCat);
         TextField brandField = new TextField(isEdit ? existing.getBrand() : "");
         TextField ingredientsField = new TextField(isEdit ? existing.getActiveIngredients() : "");
@@ -390,7 +390,6 @@ public class MedicineManagementController {
                         + "Brand: " + m.getBrand() + "\n"
                         + "Active Ingredients: " + m.getActiveIngredients() + "\n"
                         + "Unit: " + m.getUnit() + "\n"
-                        + "Latest Import Price: " + formatVnd(m.getImportPrice()) + "\n"
                         + "Selling Price: " + formatVnd(m.getSellingPrice()) + "\n"
                         + "Min Stock Level: " + m.getMinStockLevel() + "\n"
                         + "Prescription Required: " + (m.isPrescriptionRequired() ? "Yes" : "No") + "\n"
@@ -418,11 +417,11 @@ public class MedicineManagementController {
         grid.setVgap(12);
         grid.setPadding(new Insets(20));
 
-        Label importLbl = new Label(formatVnd(m.getImportPrice()));
+        Label currentSellingLbl = new Label(formatVnd(m.getSellingPrice()));
         TextField sellingField = new TextField(String.valueOf((long) m.getSellingPrice()));
 
-        grid.add(new Label("Current Import Price:"), 0, 0);
-        grid.add(importLbl, 1, 0);
+        grid.add(new Label("Current Selling Price:"), 0, 0);
+        grid.add(currentSellingLbl, 1, 0);
         grid.add(new Label("New Selling Price (VND):"), 0, 1);
         grid.add(sellingField, 1, 1);
 

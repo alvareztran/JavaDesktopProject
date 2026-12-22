@@ -85,7 +85,7 @@ public class UserManagementController {
         statusFilter.setValue("All Status");
 
         roleFilter.setItems(
-                FXCollections.observableArrayList("All Roles", "Admin", "Pharmacist", "Warehouse Staff", "Manager"));
+                FXCollections.observableArrayList("All Roles", "Admin", "Pharmacist", "WarehouseStaff", "Manager"));
         roleFilter.setValue("All Roles");
 
         searchField.textProperty().addListener((obs, o, n) -> applyFilters());

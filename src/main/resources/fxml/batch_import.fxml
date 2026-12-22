@@ -352,5 +352,41 @@
                 </TableView>
             </VBox>
         </Tab>
+        <!-- ================================================================ -->
+        <!-- TAB 4: ALL BATCHES (Search, Filter & Pagination)                 -->
+        <!-- ================================================================ -->
+        <Tab fx:id="allBatchesTab" text="All Batches">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="card">
+                    <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                    <TextField fx:id="batchSearchField" promptText="Search by batch number or product name..." prefWidth="300"/>
+                    <ComboBox fx:id="batchStatusFilter" prefWidth="160"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Refresh" onAction="#handleRefreshAllBatches" styleClass="btn-secondary"/>
+                </HBox>
+                <TableView fx:id="allBatchesTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="bIdCol" text="ID" prefWidth="70"/>
+                        <TableColumn fx:id="bNumberCol" text="Batch Number" prefWidth="140"/>
+                        <TableColumn fx:id="bProductCol" text="Product Name" prefWidth="220"/>
+                        <TableColumn fx:id="bTypeCol" text="Type" prefWidth="130"/>
+                        <TableColumn fx:id="bMfgCol" text="MFG Date" prefWidth="110"/>
+                        <TableColumn fx:id="bExpCol" text="Expiry Date" prefWidth="110"/>
+                        <TableColumn fx:id="bQtyCol" text="In Stock" prefWidth="90"/>
+                        <TableColumn fx:id="bStatusCol" text="Status" prefWidth="110"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No batches match your search criteria." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+                <Pagination fx:id="batchPagination" maxPageIndicatorCount="5"/>
+            </VBox>
+        </Tab>
     </TabPane>
 </VBox>

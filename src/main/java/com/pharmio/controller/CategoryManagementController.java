@@ -45,6 +45,8 @@ public class CategoryManagementController {
     @FXML
     private TableView<Category> categoryTable;
     @FXML
+    private javafx.scene.control.Pagination pagination;
+    @FXML
     private TableColumn<Category, String> idCol;
     @FXML
     private TableColumn<Category, String> nameCol;
@@ -69,7 +71,7 @@ public class CategoryManagementController {
     }
 
     private void setupFilters() {
-        typeFilter.setItems(FXCollections.observableArrayList("All Product Types", "MEDICINE", "DIETARY_SUPPLEMENT"));
+        typeFilter.setItems(FXCollections.observableArrayList("All Product Types", "Medicine", "DietarySupplement"));
         typeFilter.setValue("All Product Types");
 
         searchField.textProperty().addListener((obs, o, n) -> applyFilters());
@@ -85,7 +87,8 @@ public class CategoryManagementController {
         createdCol.setCellValueFactory(c -> c.getValue().createdDateProperty());
 
         filteredData = new FilteredList<>(masterData, p -> true);
-        categoryTable.setItems(filteredData);
+        com.pharmio.util.TablePaginationHelper.bind(categoryTable, pagination, filteredData,
+                com.pharmio.util.TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
     private void loadMockData() {
@@ -149,8 +152,8 @@ public class CategoryManagementController {
         grid.setPadding(new Insets(20));
 
         TextField nameField = new TextField(isEdit ? existing.getCategoryName() : "");
-        ComboBox<String> typeBox = new ComboBox<>(FXCollections.observableArrayList("MEDICINE", "DIETARY_SUPPLEMENT"));
-        typeBox.setValue(isEdit ? existing.getProductType() : "MEDICINE");
+        ComboBox<String> typeBox = new ComboBox<>(FXCollections.observableArrayList("Medicine", "DietarySupplement"));
+        typeBox.setValue(isEdit ? existing.getProductType() : "Medicine");
         TextArea descArea = new TextArea(isEdit ? existing.getDescription() : "");
         descArea.setPrefRowCount(3);
 
@@ -226,7 +229,12 @@ public class CategoryManagementController {
         confirm.setHeaderText("Confirm Deletion");
         confirm.showAndWait().ifPresent(btn -> {
             if (btn == ButtonType.YES) {
-                masterData.remove(c);
+                try {
+                    new CategoryDAO().delete(Integer.parseInt(c.getCategoryId()));
+                    masterData.remove(c);
+                } catch (Exception e) {
+                    new Alert(Alert.AlertType.ERROR, "Failed to delete category: " + e.getMessage(), ButtonType.OK).showAndWait();
+                }
             }
         });
     }

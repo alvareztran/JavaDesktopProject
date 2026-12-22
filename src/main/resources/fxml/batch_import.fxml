@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Pagination?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.pharmio.controller.BatchImportController"
+      spacing="12" VBox.vgrow="ALWAYS">
+
+    <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" styleClass="pharmio-tabs" VBox.vgrow="ALWAYS">
+
+        <!-- ================================================================ -->
+        <!-- TAB 1: CREATE IMPORT RECEIPT (Manual Entry & Excel Import)       -->
+        <!-- ================================================================ -->
+        <Tab fx:id="createTab" text="Create Import Receipt">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+
+                <!-- Receipt Header Card -->
+                <VBox spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="14" right="18" bottom="14" left="18"/>
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Import Receipt Information" styleClass="section-title"/>
+                        <Label fx:id="importSourceBadge" text="ManualEntry" styleClass="badge-info"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="downloadTemplateBtn" text="Download Excel Template"
+                                onAction="#handleDownloadTemplate" styleClass="btn-secondary"/>
+                        <Button fx:id="importExcelBtn" text="Import Excel (.xlsx)"
+                                onAction="#handleImportExcel" styleClass="btn-secondary"/>
+                    </HBox>
+
+                    <GridPane hgap="14" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="18"/>
+                            <ColumnConstraints percentWidth="28"/>
+                            <ColumnConstraints percentWidth="18"/>
+                            <ColumnConstraints percentWidth="14"/>
+                            <ColumnConstraints percentWidth="22"/>
+                        </columnConstraints>
+
+                        <Label text="Import Code" styleClass="sub-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label text="Supplier *" styleClass="sub-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="Import Date *" styleClass="sub-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <Label text="Staff" styleClass="sub-label" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                        <Label text="Notes" styleClass="sub-label" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+
+                        <TextField fx:id="importCodeField" editable="false" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="supplierCombo" maxWidth="Infinity" promptText="Select active supplier..."
+                                  GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <DatePicker fx:id="importDatePicker" maxWidth="Infinity"
+                                    GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <TextField fx:id="staffField" editable="false" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                        <TextField fx:id="notesField" promptText="Optional delivery notes..."
+                                   GridPane.columnIndex="4" GridPane.rowIndex="1"/>
+                    </GridPane>
+                </VBox>
+
+                <!-- Add Batch Line Card -->
+                <VBox spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="14" right="18" bottom="14" left="18"/>
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Add Batch Item" styleClass="section-title"/>
+                        <Label fx:id="lineErrorLabel" styleClass="text-error" visible="false" managed="false"/>
+                    </HBox>
+
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="28"/>
+                            <ColumnConstraints percentWidth="16"/>
+                            <ColumnConstraints percentWidth="13"/>
+                            <ColumnConstraints percentWidth="13"/>
+                            <ColumnConstraints percentWidth="9"/>
+                            <ColumnConstraints percentWidth="11"/>
+                            <ColumnConstraints percentWidth="10"/>
+                        </columnConstraints>
+
+                        <Label text="Product (Medicine / Supplement) *" styleClass="sub-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label text="Batch Number *" styleClass="sub-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="Mfg Date *" styleClass="sub-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <Label text="Expiry Date *" styleClass="sub-label" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                        <Label text="Quantity *" styleClass="sub-label" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+                        <Label text="Unit Price *" styleClass="sub-label" GridPane.columnIndex="5" GridPane.rowIndex="0"/>
+                        <Label text="Action" styleClass="sub-label" GridPane.columnIndex="6" GridPane.rowIndex="0"/>
+
+                        <ComboBox fx:id="productCombo" maxWidth="Infinity" promptText="Search product..."
+                                  GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="batchNumberField" promptText="e.g. LOT-2026-01"
+                                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <DatePicker fx:id="mfgDatePicker" maxWidth="Infinity"
+                                    GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <DatePicker fx:id="expiryDatePicker" maxWidth="Infinity"
+                                    GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                        <TextField fx:id="quantityField" promptText="Qty"
+                                   GridPane.columnIndex="4" GridPane.rowIndex="1"/>
+                        <TextField fx:id="unitPriceField" promptText="VNĐ"
+                                   GridPane.columnIndex="5" GridPane.rowIndex="1"/>
+                        <Button text="+ Add Row" maxWidth="Infinity" onAction="#handleAddBatchRow"
+                                styleClass="btn-primary" GridPane.columnIndex="6" GridPane.rowIndex="1"/>
+                    </GridPane>
+                </VBox>
+
+                <!-- Staging Table -->
+                <TableView fx:id="stagingTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="stTypeCol" text="Type" prefWidth="95"/>
+                        <TableColumn fx:id="stCodeCol" text="Code" prefWidth="90"/>
+                        <TableColumn fx:id="stNameCol" text="Product Name" prefWidth="175"/>
+                        <TableColumn fx:id="stBatchCol" text="Batch No." prefWidth="120"/>
+                        <TableColumn fx:id="stMfgCol" text="Mfg Date" prefWidth="95"/>
+                        <TableColumn fx:id="stExpCol" text="Expiry Date" prefWidth="95"/>
+                        <TableColumn fx:id="stQtyCol" text="Qty" prefWidth="65"/>
+                        <TableColumn fx:id="stPriceCol" text="Unit Price" prefWidth="100"/>
+                        <TableColumn fx:id="stTotalCol" text="Line Total" prefWidth="110"/>
+                        <TableColumn fx:id="stStatusCol" text="Validation" prefWidth="150"/>
+                        <TableColumn fx:id="stActionCol" text="Remove" prefWidth="75"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No batch items added yet. Enter batch details above or import an Excel (.xlsx) file."
+                               styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+
+                <!-- Footer Summary & Save Bar -->
+                <HBox alignment="CENTER_LEFT" spacing="20" styleClass="summary-bar">
+                    <padding>
+                        <Insets top="10" right="18" bottom="10" left="18"/>
+                    </padding>
+                    <Label fx:id="stagingSummaryLabel" text="Lines: 0  |  Total Units: 0  |  Total Amount: 0 VNĐ"
+                           style="-fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
+                    <Label fx:id="stagingErrorCountLabel" styleClass="text-error" visible="false" managed="false"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Clear All" onAction="#handleClearStaging" styleClass="btn-secondary"/>
+                    <Button fx:id="saveReceiptBtn" text="Save Import Receipt" onAction="#handleSaveReceipt"
+                            styleClass="btn-primary"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- ================================================================ -->
+        <!-- TAB 2: VIEW IMPORT RECEIPTS & INVENTORY REPORTS                  -->
+        <!-- ================================================================ -->
+        <Tab fx:id="historyTab" text="Import Receipts &amp; Reports">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+
+                <!-- KPI Cards -->
+                <HBox spacing="14">
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Import Receipts" styleClass="text-secondary"/>
+                        <Label fx:id="kpiReceiptCount" text="0" styleClass="kpi-value-primary"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Total Units Imported" styleClass="text-secondary"/>
+                        <Label fx:id="kpiUnitsImported" text="0" styleClass="kpi-value"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Total Import Value (VNĐ)" styleClass="text-secondary"/>
+                        <Label fx:id="kpiImportValue" text="0" styleClass="kpi-value-success"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Current Valid Stock (Units)" styleClass="text-secondary"/>
+                        <Label fx:id="kpiCurrentStock" text="0" styleClass="kpi-value"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Filter Bar -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="12" right="16" bottom="12" left="16"/>
+                    </padding>
+                    <TextField fx:id="histSearchField" promptText="Search code, supplier, product, batch..." prefWidth="260"/>
+                    <ComboBox fx:id="histSupplierFilter" prefWidth="180" promptText="All Suppliers"/>
+                    <DatePicker fx:id="histFromDate" prefWidth="140" promptText="From date"/>
+                    <DatePicker fx:id="histToDate" prefWidth="140" promptText="To date"/>
+                    <Button text="Search" onAction="#handleSearchHistory" styleClass="btn-primary"/>
+                    <Button text="Clear" onAction="#handleClearHistoryFilters" styleClass="btn-secondary"/>
+                </HBox>
+
+                <!-- Receipts Table -->
+                <TableView fx:id="receiptTable" prefHeight="220" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="rcCodeCol" text="Import Code" prefWidth="120"/>
+                        <TableColumn fx:id="rcDateCol" text="Import Date" prefWidth="135"/>
+                        <TableColumn fx:id="rcSupplierCol" text="Supplier" prefWidth="170"/>
+                        <TableColumn fx:id="rcStaffCol" text="Staff" prefWidth="135"/>
+                        <TableColumn fx:id="rcSourceCol" text="Source" prefWidth="110"/>
+                        <TableColumn fx:id="rcLinesCol" text="Batches" prefWidth="70"/>
+                        <TableColumn fx:id="rcUnitsCol" text="Units" prefWidth="70"/>
+                        <TableColumn fx:id="rcTotalCol" text="Total Amount (VNĐ)" prefWidth="140"/>
+                        <TableColumn fx:id="rcStatusCol" text="Status" prefWidth="100"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No import receipts match the selected filters." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="selectedReceiptLabel" text="Select an import receipt above to inspect batch details."
+                           styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Pagination fx:id="receiptPagination" maxPageIndicatorCount="5"/>
+                </HBox>
+
+                <!-- Selected Receipt Details Table -->
+                <TableView fx:id="receiptDetailTable" prefHeight="190" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="rdCodeCol" text="Code" prefWidth="85"/>
+                        <TableColumn fx:id="rdNameCol" text="Product Name" prefWidth="170"/>
+                        <TableColumn fx:id="rdCategoryCol" text="Category" prefWidth="120"/>
+                        <TableColumn fx:id="rdBatchCol" text="Batch No." prefWidth="120"/>
+                        <TableColumn fx:id="rdMfgCol" text="Mfg Date" prefWidth="95"/>
+                        <TableColumn fx:id="rdExpCol" text="Expiry Date" prefWidth="95"/>
+                        <TableColumn fx:id="rdQtyCol" text="Imported" prefWidth="80"/>
+                        <TableColumn fx:id="rdStockCol" text="In Stock" prefWidth="75"/>
+                        <TableColumn fx:id="rdPriceCol" text="Unit Price" prefWidth="100"/>
+                        <TableColumn fx:id="rdLineTotalCol" text="Line Total" prefWidth="110"/>
+                        <TableColumn fx:id="rdStatusCol" text="Batch Status" prefWidth="105"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No receipt selected." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: MONITOR STOCK & EXPIRATION ALERTS                         -->
+        <!-- ================================================================ -->
+        <Tab fx:id="alertsTab" text="Stock &amp; Expiration Alerts">
+            <VBox spacing="12">
+                <padding>
+                    <Insets top="8"/>
+                </padding>
+
+                <!-- Alert KPIs -->
+                <HBox spacing="14">
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Expired Batches" styleClass="text-secondary"/>
+                        <Label fx:id="kpiExpired" text="0" styleClass="kpi-value-danger"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Near-Expiry Batches" styleClass="text-secondary"/>
+                        <Label fx:id="kpiNearExpiry" text="0" styleClass="kpi-value-warning"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Out-of-Stock Products" styleClass="text-secondary"/>
+                        <Label fx:id="kpiOutOfStock" text="0" styleClass="kpi-value-danger"/>
+                    </VBox>
+                    <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+                        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+                        <Label text="Low-Stock Products" styleClass="text-secondary"/>
+                        <Label fx:id="kpiLowStock" text="0" styleClass="kpi-value-warning"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Alert Controls -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="12" right="16" bottom="12" left="16"/>
+                    </padding>
+                    <TextField fx:id="alertSearchField" promptText="Search product, code, or batch..." prefWidth="240"/>
+                    <ComboBox fx:id="alertCategoryFilter" prefWidth="165" promptText="All Categories"/>
+                    <ComboBox fx:id="alertLevelFilter" prefWidth="150"/>
+                    <Label text="Near-Expiry (days):" styleClass="sub-label"/>
+                    <TextField fx:id="nearExpiryDaysField" prefWidth="65" text="30"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="refreshAlertsBtn" text="Refresh &amp; Sync" onAction="#handleRefreshAlerts"
+                            styleClass="btn-primary"/>
+                </HBox>
+
+                <Label text="Batch &amp; Expiration Status" styleClass="section-title"/>
+                <TableView fx:id="alertTable" prefHeight="250" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="alCodeCol" text="Code" prefWidth="85"/>
+                        <TableColumn fx:id="alNameCol" text="Product Name" prefWidth="175"/>
+                        <TableColumn fx:id="alCategoryCol" text="Category" prefWidth="120"/>
+                        <TableColumn fx:id="alBatchCol" text="Batch No." prefWidth="125"/>
+                        <TableColumn fx:id="alExpCol" text="Expiry Date" prefWidth="95"/>
+                        <TableColumn fx:id="alDaysCol" text="Days Left" prefWidth="80"/>
+                        <TableColumn fx:id="alStockCol" text="Stock" prefWidth="70"/>
+                        <TableColumn fx:id="alMinCol" text="Min Stock" prefWidth="75"/>
+                        <TableColumn fx:id="alStatusCol" text="Batch Status" prefWidth="105"/>
+                        <TableColumn fx:id="alAlertCol" text="Alert Level" prefWidth="105"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No batches match the selected alert filters." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+
+                <Label text="Restocking Report (Low / Out-of-Stock Products)" styleClass="section-title"/>
+                <TableView fx:id="restockTable" prefHeight="175" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="rsTypeCol" text="Type" prefWidth="115"/>
+                        <TableColumn fx:id="rsCodeCol" text="Code" prefWidth="90"/>
+                        <TableColumn fx:id="rsNameCol" text="Product Name" prefWidth="190"/>
+                        <TableColumn fx:id="rsCategoryCol" text="Category" prefWidth="130"/>
+                        <TableColumn fx:id="rsUnitCol" text="Unit" prefWidth="70"/>
+                        <TableColumn fx:id="rsValidStockCol" text="Valid Stock" prefWidth="90"/>
+                        <TableColumn fx:id="rsMinStockCol" text="Min Stock" prefWidth="85"/>
+                        <TableColumn fx:id="rsShortageCol" text="Shortage" prefWidth="80"/>
+                        <TableColumn fx:id="rsSupplierCol" text="Preferred Supplier" prefWidth="165"/>
+                        <TableColumn fx:id="rsStatusCol" text="Status" prefWidth="105"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="All active products are above minimum stock levels." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>

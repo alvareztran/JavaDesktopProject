@@ -1,4 +1,6 @@
-$env:DB_USERNAME="pharmio_user"
-$env:DB_PASSWORD="your_password"
+$env:sqlserver="pharmio_user"
+$env:sqlserverpw="your_password"
+
+$env:PHARMIO_DEV="true"; mvn javafx:run
 
 mvn javafx:run  

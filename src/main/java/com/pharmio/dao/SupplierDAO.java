@@ -47,4 +47,53 @@ public class SupplierDAO {
             ps.executeUpdate();
         }
     }
+
+    public void insert(String name, String contactPerson, String phone, String email, String address, boolean active) throws SQLException {
+        String sql = "INSERT INTO Supplier (supplier_name, contact_person, phone, email, address, status) VALUES (?, ?, ?, ?, ?, ?)";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, contactPerson);
+            ps.setString(3, phone);
+            ps.setString(4, email);
+            ps.setString(5, address);
+            ps.setBoolean(6, active);
+            ps.executeUpdate();
+        }
+    }
+
+    public void update(int supplierId, String name, String contactPerson, String phone, String email, String address, boolean active) throws SQLException {
+        String sql = "UPDATE Supplier SET supplier_name = ?, contact_person = ?, phone = ?, email = ?, address = ?, status = ?, updated_at = SYSDATETIME() WHERE supplier_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, contactPerson);
+            ps.setString(3, phone);
+            ps.setString(4, email);
+            ps.setString(5, address);
+            ps.setBoolean(6, active);
+            ps.setInt(7, supplierId);
+            ps.executeUpdate();
+        }
+    }
+
+    public boolean hasImportReceipts(int supplierId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM ImportReceipt WHERE supplier_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, supplierId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    public void delete(int supplierId) throws SQLException {
+        String sql = "DELETE FROM Supplier WHERE supplier_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, supplierId);
+            ps.executeUpdate();
+        }
+    }
 }

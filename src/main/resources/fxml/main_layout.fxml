@@ -36,7 +36,7 @@
                 </ImageView>
                 <VBox spacing="2">
                     <Label text="PHARMIO" styleClass="sidebar-brand"/>
-                    <Label text="Can Tho Pharmacy" styleClass="sidebar-subtitle"/>
+                    <Label text="Better Health. Brighter Life." styleClass="sidebar-subtitle"/>
                 </VBox>
             </HBox>
 
@@ -47,7 +47,7 @@
                 <padding>
                     <Insets top="12"/>
                 </padding>
-                <Button fx:id="navDashboard" text="Dashboard &amp; Reports" maxWidth="Infinity"
+                <Button fx:id="navDashboard" text="Dashboard" maxWidth="Infinity"
                         styleClass="nav-button-active" onAction="#showDashboard"/>
                 <Button fx:id="navUsers" text="User Accounts" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showUsers"/>
@@ -57,8 +57,28 @@
                         styleClass="nav-button" onAction="#showCategories"/>
                 <Button fx:id="navSuppliers" text="Suppliers" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showSuppliers"/>
+                <Button fx:id="navBatchImports" text="Batch Imports" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showBatchImports"/>
+                <Button fx:id="navStockAlerts" text="Stock &amp; Alerts" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showStockAlerts"/>
+                <Button fx:id="navStocktaking" text="Stocktaking" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showStocktaking"/>
                 <Button fx:id="navCustomers" text="Customers" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showCustomers"/>
+
+                <!-- Expandable Statistics & Reports -->
+                <Button fx:id="navReportsToggle" text="Statistics &amp; Reports  ▾" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#toggleReportsMenu"/>
+                <VBox fx:id="reportsSubMenu" spacing="2" visible="false" managed="false">
+                    <Button fx:id="navReportCategory" text="Products by Category" maxWidth="Infinity"
+                            styleClass="nav-sub-button" onAction="#showProductsByCategory"/>
+                    <Button fx:id="navReportSupplier" text="Products by Supplier" maxWidth="Infinity"
+                            styleClass="nav-sub-button" onAction="#showProductsBySupplier"/>
+                    <Button fx:id="navReportCustomers" text="New Customers Over Time" maxWidth="Infinity"
+                            styleClass="nav-sub-button" onAction="#showNewCustomersOverTime"/>
+                    <Button fx:id="navReportSalesRevenue" text="Orders &amp; Revenue" maxWidth="Infinity"
+                            styleClass="nav-sub-button" onAction="#showSalesAndRevenue"/>
+                </VBox>
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>

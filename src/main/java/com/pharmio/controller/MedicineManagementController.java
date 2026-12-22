@@ -49,9 +49,13 @@ public class MedicineManagementController {
     private Button priceBtn;
     @FXML
     private Button toggleStatusBtn;
+    @FXML
+    private Button deleteBtn;
 
     @FXML
     private TableView<Medicine> medicineTable;
+    @FXML
+    private javafx.scene.control.Pagination pagination;
     @FXML
     private TableColumn<Medicine, String> idCol;
     @FXML
@@ -86,8 +90,9 @@ public class MedicineManagementController {
     }
 
     private void setupFilters() {
-        categoryFilter.setItems(FXCollections.observableArrayList(
-                "All Categories", "Pain Relief", "Antibiotics", "Cardiovascular", "Respiratory", "Digestive"));
+        var categories = FXCollections.observableArrayList(
+                "All Categories", "Pain Relief", "Antibiotics", "Cardiovascular", "Respiratory", "Digestive");
+        com.pharmio.util.SearchableComboBox.makeSearchable(categoryFilter, categories, s -> s);
         categoryFilter.setValue("All Categories");
 
         statusFilter.setItems(FXCollections.observableArrayList("All Status", "Active", "Inactive"));
@@ -127,7 +132,8 @@ public class MedicineManagementController {
         });
 
         filteredData = new FilteredList<>(masterData, p -> true);
-        medicineTable.setItems(filteredData);
+        com.pharmio.util.TablePaginationHelper.bind(medicineTable, pagination, filteredData,
+                com.pharmio.util.TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
     private void loadMockData() {
@@ -145,6 +151,7 @@ public class MedicineManagementController {
             updateBtn.setDisable(!has);
             priceBtn.setDisable(!has);
             toggleStatusBtn.setDisable(!has);
+            deleteBtn.setDisable(!has);
             if (has) {
                 selectionHintLabel
                         .setText("Selected: " + newSel.getMedicineName() + " (" + newSel.getMedicineCode() + ")");
@@ -206,7 +213,6 @@ public class MedicineManagementController {
         TextField brandField = new TextField(isEdit ? existing.getBrand() : "");
         TextField ingredientsField = new TextField(isEdit ? existing.getActiveIngredients() : "");
         TextField unitField = new TextField(isEdit ? existing.getUnit() : "Box");
-        TextField importField = new TextField(isEdit ? String.valueOf((long) existing.getImportPrice()) : "0");
         TextField sellingField = new TextField(isEdit ? String.valueOf((long) existing.getSellingPrice()) : "0");
         TextField minStockField = new TextField(isEdit ? String.valueOf(existing.getMinStockLevel()) : "10");
         TextArea descArea = new TextArea(isEdit ? existing.getDescription() : "");
@@ -226,21 +232,18 @@ public class MedicineManagementController {
         grid.add(ingredientsField, 1, 4);
         grid.add(new Label("Unit:"), 0, 5);
         grid.add(unitField, 1, 5);
-        grid.add(new Label("Import Price (VND):"), 0, 6);
-        grid.add(importField, 1, 6);
-        grid.add(new Label("Selling Price (VND):"), 0, 7);
-        grid.add(sellingField, 1, 7);
-        grid.add(new Label("Min Stock Level:"), 0, 8);
-        grid.add(minStockField, 1, 8);
-        grid.add(new Label("Description:"), 0, 9);
-        grid.add(descArea, 1, 9);
-        grid.add(rxCheck, 1, 10);
+        grid.add(new Label("Selling Price (VND):"), 0, 6);
+        grid.add(sellingField, 1, 6);
+        grid.add(new Label("Min Stock Level:"), 0, 7);
+        grid.add(minStockField, 1, 7);
+        grid.add(new Label("Description:"), 0, 8);
+        grid.add(descArea, 1, 8);
+        grid.add(rxCheck, 1, 9);
 
         dialog.getDialogPane().setContent(grid);
 
         dialog.setResultConverter(btn -> {
             if (btn == saveBtn) {
-                double imp = parseDoubleOrZero(importField.getText());
                 double sell = parseDoubleOrZero(sellingField.getText());
                 int minStock = parseIntOrZero(minStockField.getText());
                 if (isEdit) {
@@ -250,7 +253,6 @@ public class MedicineManagementController {
                     existing.setBrand(brandField.getText().trim());
                     existing.setActiveIngredients(ingredientsField.getText().trim());
                     existing.setUnit(unitField.getText().trim());
-                    existing.setImportPrice(imp);
                     existing.setSellingPrice(sell);
                     existing.setMinStockLevel(minStock);
                     existing.setDescription(descArea.getText().trim());
@@ -260,7 +262,7 @@ public class MedicineManagementController {
                     String nextId = String.format("MED-%03d", masterData.size() + 1);
                     return new Medicine(nextId, codeField.getText().trim(), nameField.getText().trim(),
                             catBox.getValue(), brandField.getText().trim(), ingredientsField.getText().trim(),
-                            unitField.getText().trim(), imp, sell, minStock, descArea.getText().trim(),
+                            unitField.getText().trim(), 0, sell, minStock, descArea.getText().trim(),
                             rxCheck.isSelected(), "Active");
                 }
             }
@@ -327,8 +329,14 @@ public class MedicineManagementController {
         dialog.getDialogPane().setContent(grid);
         dialog.showAndWait().ifPresent(btn -> {
             if (btn == updateType) {
-                m.setSellingPrice(parseDoubleOrZero(sellingField.getText()));
-                medicineTable.refresh();
+                try {
+                    double newPrice = parseDoubleOrZero(sellingField.getText());
+                    new MedicineDAO().updateSellingPrice(Integer.parseInt(m.getMedicineId()), newPrice);
+                    m.setSellingPrice(newPrice);
+                    medicineTable.refresh();
+                } catch (Exception e) {
+                    new Alert(Alert.AlertType.ERROR, "Failed to update price: " + e.getMessage(), ButtonType.OK).showAndWait();
+                }
             }
         });
     }
@@ -346,11 +354,50 @@ public class MedicineManagementController {
         confirm.setHeaderText("Confirm Status Change");
         confirm.showAndWait().ifPresent(btn -> {
             if (btn == ButtonType.YES) {
-                m.setStatus(nextStatus);
-                medicineTable.refresh();
-                toggleStatusBtn.setText("Active".equals(nextStatus) ? "Deactivate" : "Activate");
+                try {
+                    new MedicineDAO().updateStatus(Integer.parseInt(m.getMedicineId()), "Active".equals(nextStatus));
+                    m.setStatus(nextStatus);
+                    medicineTable.refresh();
+                    toggleStatusBtn.setText("Active".equals(nextStatus) ? "Deactivate" : "Activate");
+                } catch (Exception e) {
+                    new Alert(Alert.AlertType.ERROR, "Failed to update status: " + e.getMessage(), ButtonType.OK).showAndWait();
+                }
             }
         });
+    }
+
+    @FXML
+    private void handleDeleteMedicine() {
+        Medicine m = medicineTable.getSelectionModel().getSelectedItem();
+        if (m == null) return;
+
+        try {
+            MedicineDAO dao = new MedicineDAO();
+            int id = Integer.parseInt(m.getMedicineId());
+            if (dao.hasReferences(id)) {
+                Alert warn = new Alert(Alert.AlertType.WARNING,
+                        "Cannot delete \"" + m.getMedicineName() + "\" because it is referenced by existing batches or prescriptions.",
+                        ButtonType.OK);
+                warn.setHeaderText("Deletion Prevented");
+                warn.showAndWait();
+                return;
+            }
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Delete medicine \"" + m.getMedicineName() + "\"?", ButtonType.YES, ButtonType.NO);
+            confirm.setHeaderText("Confirm Deletion");
+            confirm.showAndWait().ifPresent(btn -> {
+                if (btn == ButtonType.YES) {
+                    try {
+                        dao.delete(id);
+                        masterData.remove(m);
+                    } catch (Exception e) {
+                        new Alert(Alert.AlertType.ERROR, "Failed to delete medicine: " + e.getMessage(), ButtonType.OK).showAndWait();
+                    }
+                }
+            });
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.ERROR, "Database error: " + e.getMessage(), ButtonType.OK).showAndWait();
+        }
     }
 
     private String formatVnd(double amount) {

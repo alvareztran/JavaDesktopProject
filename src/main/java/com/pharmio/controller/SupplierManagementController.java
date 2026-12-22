@@ -41,9 +41,13 @@ public class SupplierManagementController {
     private Button updateBtn;
     @FXML
     private Button toggleStatusBtn;
+    @FXML
+    private Button deleteBtn;
 
     @FXML
     private TableView<Supplier> supplierTable;
+    @FXML
+    private javafx.scene.control.Pagination pagination;
     @FXML
     private TableColumn<Supplier, String> idCol;
     @FXML
@@ -104,7 +108,8 @@ public class SupplierManagementController {
         });
 
         filteredData = new FilteredList<>(masterData, p -> true);
-        supplierTable.setItems(filteredData);
+        com.pharmio.util.TablePaginationHelper.bind(supplierTable, pagination, filteredData,
+                com.pharmio.util.TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
     private void loadMockData() {
@@ -121,6 +126,7 @@ public class SupplierManagementController {
             detailsBtn.setDisable(!has);
             updateBtn.setDisable(!has);
             toggleStatusBtn.setDisable(!has);
+            deleteBtn.setDisable(!has);
             if (has) {
                 selectionHintLabel
                         .setText("Selected: " + newSel.getSupplierName() + " (" + newSel.getSupplierId() + ")");
@@ -259,10 +265,49 @@ public class SupplierManagementController {
         confirm.setHeaderText("Confirm Status Change");
         confirm.showAndWait().ifPresent(btn -> {
             if (btn == ButtonType.YES) {
-                s.setStatus(nextStatus);
-                supplierTable.refresh();
-                toggleStatusBtn.setText("Active".equals(nextStatus) ? "Deactivate" : "Activate");
+                try {
+                    new SupplierDAO().updateStatus(Integer.parseInt(s.getSupplierId()), "Active".equals(nextStatus));
+                    s.setStatus(nextStatus);
+                    supplierTable.refresh();
+                    toggleStatusBtn.setText("Active".equals(nextStatus) ? "Deactivate" : "Activate");
+                } catch (Exception e) {
+                    new Alert(Alert.AlertType.ERROR, "Failed to update status: " + e.getMessage(), ButtonType.OK).showAndWait();
+                }
             }
         });
+    }
+
+    @FXML
+    private void handleDeleteSupplier() {
+        Supplier s = supplierTable.getSelectionModel().getSelectedItem();
+        if (s == null) return;
+
+        try {
+            SupplierDAO dao = new SupplierDAO();
+            int id = Integer.parseInt(s.getSupplierId());
+            if (dao.hasImportReceipts(id)) {
+                Alert warn = new Alert(Alert.AlertType.WARNING,
+                        "Cannot delete \"" + s.getSupplierName() + "\" because it is referenced by existing import receipts.",
+                        ButtonType.OK);
+                warn.setHeaderText("Deletion Prevented");
+                warn.showAndWait();
+                return;
+            }
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Delete supplier \"" + s.getSupplierName() + "\"?", ButtonType.YES, ButtonType.NO);
+            confirm.setHeaderText("Confirm Deletion");
+            confirm.showAndWait().ifPresent(btn -> {
+                if (btn == ButtonType.YES) {
+                    try {
+                        dao.delete(id);
+                        masterData.remove(s);
+                    } catch (Exception e) {
+                        new Alert(Alert.AlertType.ERROR, "Failed to delete supplier: " + e.getMessage(), ButtonType.OK).showAndWait();
+                    }
+                }
+            });
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.ERROR, "Database error: " + e.getMessage(), ButtonType.OK).showAndWait();
+        }
     }
 }

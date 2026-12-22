@@ -23,6 +23,7 @@ public class Medicine {
     private final DoubleProperty importPrice = new SimpleDoubleProperty();
     private final DoubleProperty sellingPrice = new SimpleDoubleProperty();
     private final IntegerProperty minStockLevel = new SimpleIntegerProperty();
+    private final IntegerProperty stockQty = new SimpleIntegerProperty();
     private final StringProperty description = new SimpleStringProperty();
     private final BooleanProperty prescriptionRequired = new SimpleBooleanProperty();
     private final StringProperty status = new SimpleStringProperty();
@@ -200,5 +201,17 @@ public class Medicine {
 
     public StringProperty statusProperty() {
         return status;
+    }
+
+    public int getStockQty() {
+        return stockQty.get();
+    }
+
+    public void setStockQty(int v) {
+        stockQty.set(v);
+    }
+
+    public IntegerProperty stockQtyProperty() {
+        return stockQty;
     }
 }

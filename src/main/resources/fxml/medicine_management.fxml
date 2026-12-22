@@ -56,7 +56,7 @@
             <TableColumn fx:id="categoryCol" text="Category" prefWidth="140"/>
             <TableColumn fx:id="brandCol" text="Brand" prefWidth="120"/>
             <TableColumn fx:id="unitCol" text="Unit" prefWidth="80"/>
-            <TableColumn fx:id="importPriceCol" text="Import Price" prefWidth="110"/>
+            <TableColumn fx:id="stockCol" text="In Stock" prefWidth="90"/>
             <TableColumn fx:id="sellingPriceCol" text="Selling Price" prefWidth="110"/>
             <TableColumn fx:id="rxCol" text="Rx" prefWidth="60"/>
             <TableColumn fx:id="statusCol" text="Status" prefWidth="95"/>

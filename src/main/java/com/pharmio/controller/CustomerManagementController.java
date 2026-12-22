@@ -5,6 +5,7 @@ import com.pharmio.model.Customer;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
@@ -136,7 +137,15 @@ public class CustomerManagementController {
 
     private void showCustomerFormDialog(Customer existing) {
         boolean isEdit = existing != null;
-        Dialog<Customer> dialog = new Dialog<>();
+        String[] clinical = new String[]{"", ""};
+        if (isEdit) {
+            try {
+                clinical = new CustomerDAO().findClinicalInfo(Integer.parseInt(existing.getCustomerId()));
+            } catch (Exception ignored) {
+            }
+        }
+
+        Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle(isEdit ? "Update Customer" : "Create Customer");
         dialog.setHeaderText(isEdit ? "Edit " + existing.getFullName() : "Enter new customer information");
 
@@ -145,60 +154,89 @@ public class CustomerManagementController {
 
         GridPane grid = new GridPane();
         grid.setHgap(12);
-        grid.setVgap(12);
+        grid.setVgap(10);
         grid.setPadding(new Insets(20));
 
         TextField nameField = new TextField(isEdit ? existing.getFullName() : "");
         ComboBox<String> genderBox = new ComboBox<>(FXCollections.observableArrayList("Male", "Female", "Other"));
-        genderBox.setValue(isEdit ? existing.getGender() : "Female");
-        DatePicker dobPicker = new DatePicker(
-                isEdit ? LocalDate.parse(existing.getDateOfBirth()) : LocalDate.of(1995, 1, 1));
+        String initGender = isEdit && !existing.getGender().isBlank() ? existing.getGender() : "Female";
+        genderBox.setValue(initGender);
+        LocalDate initDob = LocalDate.of(1995, 1, 1);
+        if (isEdit && existing.getDateOfBirth() != null && !existing.getDateOfBirth().isBlank()) {
+            try {
+                initDob = LocalDate.parse(existing.getDateOfBirth());
+            } catch (Exception ignored) {
+                initDob = null;
+            }
+        }
+        DatePicker dobPicker = new DatePicker(initDob);
         TextField phoneField = new TextField(isEdit ? existing.getPhoneNumber() : "");
-        TextField emailField = new TextField(isEdit ? existing.getEmail() : "");
         TextField addressField = new TextField(isEdit ? existing.getAddress() : "");
+        TextField allergiesField = new TextField(clinical[0]);
+        allergiesField.setPromptText("e.g. Penicillin, Aspirin, None...");
+        TextField historyField = new TextField(clinical[1]);
+        historyField.setPromptText("e.g. Hypertension, Gastritis, None...");
 
-        grid.add(new Label("Full Name:"), 0, 0);
+        grid.add(new Label("Full Name (*):"), 0, 0);
         grid.add(nameField, 1, 0);
         grid.add(new Label("Gender:"), 0, 1);
         grid.add(genderBox, 1, 1);
         grid.add(new Label("Date of Birth:"), 0, 2);
         grid.add(dobPicker, 1, 2);
-        grid.add(new Label("Phone Number:"), 0, 3);
+        grid.add(new Label("Phone Number (*):"), 0, 3);
         grid.add(phoneField, 1, 3);
-        grid.add(new Label("Email:"), 0, 4);
-        grid.add(emailField, 1, 4);
-        grid.add(new Label("Address:"), 0, 5);
-        grid.add(addressField, 1, 5);
+        grid.add(new Label("Address:"), 0, 4);
+        grid.add(addressField, 1, 4);
+        grid.add(new Label("Allergies (Rx Safety):"), 0, 5);
+        grid.add(allergiesField, 1, 5);
+        grid.add(new Label("Medical History:"), 0, 6);
+        grid.add(historyField, 1, 6);
 
         dialog.getDialogPane().setContent(grid);
 
-        dialog.setResultConverter(btn -> {
-            if (btn == saveBtn) {
-                String dobStr = dobPicker.getValue() != null ? dobPicker.getValue().toString() : "";
-                if (isEdit) {
-                    existing.setFullName(nameField.getText().trim());
-                    existing.setGender(genderBox.getValue());
-                    existing.setDateOfBirth(dobStr);
-                    existing.setPhoneNumber(phoneField.getText().trim());
-                    existing.setEmail(emailField.getText().trim());
-                    existing.setAddress(addressField.getText().trim());
-                    return existing;
-                } else {
-                    String nextId = String.format("CUS-%03d", masterData.size() + 1);
-                    return new Customer(nextId, nameField.getText().trim(), genderBox.getValue(), dobStr,
-                            phoneField.getText().trim(), emailField.getText().trim(), addressField.getText().trim(),
-                            LocalDate.now().toString(), List.of());
-                }
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(saveBtn);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String fullName = nameField.getText() == null ? "" : nameField.getText().trim();
+            String phone = phoneField.getText() == null ? "" : phoneField.getText().trim();
+            if (fullName.isEmpty() || phone.isEmpty()) {
+                new Alert(Alert.AlertType.WARNING, "Full Name and Phone Number are required.", ButtonType.OK).showAndWait();
+                event.consume();
+                return;
             }
-            return null;
+            String dobStr = dobPicker.getValue() != null ? dobPicker.getValue().toString() : null;
+            try {
+                CustomerDAO dao = new CustomerDAO();
+                if (isEdit) {
+                    dao.update(
+                            Integer.parseInt(existing.getCustomerId()),
+                            fullName,
+                            genderBox.getValue(),
+                            dobStr,
+                            phone,
+                            addressField.getText().trim(),
+                            allergiesField.getText().trim(),
+                            historyField.getText().trim()
+                    );
+                } else {
+                    dao.insert(
+                            fullName,
+                            genderBox.getValue(),
+                            dobStr,
+                            phone,
+                            addressField.getText().trim(),
+                            allergiesField.getText().trim(),
+                            historyField.getText().trim()
+                    );
+                }
+                loadMockData();
+                customerTable.refresh();
+            } catch (Exception ex) {
+                new Alert(Alert.AlertType.ERROR, "Failed to save customer:\n" + ex.getMessage(), ButtonType.OK).showAndWait();
+                event.consume();
+            }
         });
 
-        Optional<Customer> res = dialog.showAndWait();
-        res.ifPresent(cus -> {
-            if (!isEdit)
-                masterData.add(cus);
-            customerTable.refresh();
-        });
+        dialog.showAndWait();
     }
 
     @FXML
@@ -207,15 +245,22 @@ public class CustomerManagementController {
         if (c == null)
             return;
 
+        String[] clinical = new String[]{"", ""};
+        try {
+            clinical = new CustomerDAO().findClinicalInfo(Integer.parseInt(c.getCustomerId()));
+        } catch (Exception ignored) {
+        }
+
         Alert details = new Alert(Alert.AlertType.INFORMATION);
         details.setTitle("Customer Details");
-        details.setHeaderText(c.getFullName() + " (" + c.getCustomerId() + ")");
+        details.setHeaderText(c.getFullName() + " (ID: " + c.getCustomerId() + ")");
         details.setContentText(
                 "Gender: " + c.getGender() + "\n"
                         + "Date of Birth: " + c.getDateOfBirth() + "\n"
                         + "Phone Number: " + c.getPhoneNumber() + "\n"
-                        + "Email: " + c.getEmail() + "\n"
                         + "Address: " + c.getAddress() + "\n"
+                        + "Allergies: " + (clinical[0].isBlank() ? "None" : clinical[0]) + "\n"
+                        + "Medical History: " + (clinical[1].isBlank() ? "None" : clinical[1]) + "\n"
                         + "Created Date: " + c.getCreatedDate());
         details.showAndWait();
     }
@@ -226,13 +271,21 @@ public class CustomerManagementController {
         if (c == null)
             return;
 
-        String historyText = c.getPurchaseHistory().isEmpty()
+        List<String> records = List.of();
+        try {
+            records = new CustomerDAO().findPurchaseHistory(Integer.parseInt(c.getCustomerId()));
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.ERROR, "Failed to load purchase history: " + e.getMessage(), ButtonType.OK).showAndWait();
+            return;
+        }
+
+        String historyText = records.isEmpty()
                 ? "No purchase history recorded for this customer yet."
-                : String.join("\n", c.getPurchaseHistory());
+                : String.join("\n", records);
 
         Alert history = new Alert(Alert.AlertType.INFORMATION);
         history.setTitle("Customer Purchase History");
-        history.setHeaderText("Purchase History - " + c.getFullName());
+        history.setHeaderText("Purchase History - " + c.getFullName() + " (" + records.size() + " invoice(s))");
         history.setContentText(historyText);
         history.showAndWait();
     }

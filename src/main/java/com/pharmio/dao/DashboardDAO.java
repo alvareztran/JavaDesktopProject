@@ -122,7 +122,11 @@ public class DashboardDAO {
     }
 
     public double getTodayRevenue() throws SQLException {
-        String sql = "SELECT COALESCE(SUM(total_amount), 0) FROM Invoice WHERE CAST(invoice_date AS DATE) = CAST(SYSDATETIME() AS DATE)";
+        String sql = """
+                SELECT
+                    COALESCE((SELECT SUM(total_amount) FROM Invoice WHERE CAST(invoice_date AS DATE) = CAST(SYSDATETIME() AS DATE)), 0)
+                    - COALESCE((SELECT SUM(refund_amount) FROM ReturnReceipt WHERE status <> 'Rejected' AND CAST(return_date AS DATE) = CAST(SYSDATETIME() AS DATE)), 0)
+                """;
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -235,6 +239,12 @@ public class DashboardDAO {
                            i.invoice_date AS act_time
                     FROM Invoice i
                     JOIN Staff s ON i.staff_id = s.staff_id
+                    UNION ALL
+                    SELECT 'Return ' + r.return_code + ' (' + r.status + ', -' + CAST(CAST(r.refund_amount AS BIGINT) AS VARCHAR) + ' d)' AS desc_text,
+                           s.full_name AS actor_name,
+                           r.return_date AS act_time
+                    FROM ReturnReceipt r
+                    JOIN Staff s ON r.staff_id = s.staff_id
                     UNION ALL
                     SELECT 'Import Receipt ' + ir.import_code + ' (' + ir.status + ')' AS desc_text,
                            s.full_name AS actor_name,

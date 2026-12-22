@@ -5,6 +5,7 @@ import com.pharmio.model.Category;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
@@ -139,7 +140,7 @@ public class CategoryManagementController {
 
     private void showCategoryFormDialog(Category existing) {
         boolean isEdit = existing != null;
-        Dialog<Category> dialog = new Dialog<>();
+        Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle(isEdit ? "Update Category" : "Create Category");
         dialog.setHeaderText(isEdit ? "Edit category " + existing.getCategoryName() : "Enter new category details");
 
@@ -157,37 +158,41 @@ public class CategoryManagementController {
         TextArea descArea = new TextArea(isEdit ? existing.getDescription() : "");
         descArea.setPrefRowCount(3);
 
-        grid.add(new Label("Category Name:"), 0, 0);
+        grid.add(new Label("Category Name (*):"), 0, 0);
         grid.add(nameField, 1, 0);
-        grid.add(new Label("Product Type:"), 0, 1);
+        grid.add(new Label("Product Type (*):"), 0, 1);
         grid.add(typeBox, 1, 1);
         grid.add(new Label("Description:"), 0, 2);
         grid.add(descArea, 1, 2);
 
         dialog.getDialogPane().setContent(grid);
 
-        dialog.setResultConverter(btn -> {
-            if (btn == saveBtn) {
-                if (isEdit) {
-                    existing.setCategoryName(nameField.getText().trim());
-                    existing.setProductType(typeBox.getValue());
-                    existing.setDescription(descArea.getText().trim());
-                    return existing;
-                } else {
-                    String nextId = String.format("CAT-%03d", masterData.size() + 1);
-                    return new Category(nextId, nameField.getText().trim(), typeBox.getValue(),
-                            descArea.getText().trim(), LocalDate.now().toString(), 0);
-                }
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(saveBtn);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String name = nameField.getText() == null ? "" : nameField.getText().trim();
+            String type = typeBox.getValue();
+            String desc = descArea.getText() == null ? "" : descArea.getText().trim();
+            if (name.isEmpty() || type == null) {
+                new Alert(Alert.AlertType.WARNING, "Category Name and Product Type are required.", ButtonType.OK).showAndWait();
+                event.consume();
+                return;
             }
-            return null;
+            try {
+                CategoryDAO dao = new CategoryDAO();
+                if (isEdit) {
+                    dao.update(Integer.parseInt(existing.getCategoryId()), name, type, desc);
+                } else {
+                    dao.insert(name, type, desc);
+                }
+                loadMockData();
+                categoryTable.refresh();
+            } catch (Exception ex) {
+                new Alert(Alert.AlertType.ERROR, "Failed to save category:\n" + ex.getMessage(), ButtonType.OK).showAndWait();
+                event.consume();
+            }
         });
 
-        Optional<Category> res = dialog.showAndWait();
-        res.ifPresent(cat -> {
-            if (!isEdit)
-                masterData.add(cat);
-            categoryTable.refresh();
-        });
+        dialog.showAndWait();
     }
 
     @FXML

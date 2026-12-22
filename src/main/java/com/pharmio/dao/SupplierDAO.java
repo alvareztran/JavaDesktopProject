@@ -88,6 +88,33 @@ public class SupplierDAO {
         }
     }
 
+    public List<String> findSuppliedProducts(int supplierId) throws SQLException {
+        List<String> products = new ArrayList<>();
+        String sql = """
+                SELECT DISTINCT
+                       COALESCE(m.medicine_name, ds.supplement_name) AS product_name,
+                       SUM(d.quantity_imported) AS total_imported
+                FROM ImportReceipt r
+                JOIN ImportDetail d ON r.import_id = d.import_id
+                JOIN Batch b ON d.batch_id = b.batch_id
+                LEFT JOIN Medicine m ON b.medicine_id = m.medicine_id
+                LEFT JOIN DietarySupplement ds ON b.supplement_id = ds.supplement_id
+                WHERE r.supplier_id = ?
+                GROUP BY COALESCE(m.medicine_name, ds.supplement_name)
+                ORDER BY product_name
+                """;
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, supplierId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    products.add(rs.getString("product_name") + " (" + rs.getInt("total_imported") + " units)");
+                }
+            }
+        }
+        return products;
+    }
+
     public void delete(int supplierId) throws SQLException {
         String sql = "DELETE FROM Supplier WHERE supplier_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();

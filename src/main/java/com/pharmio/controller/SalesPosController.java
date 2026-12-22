@@ -188,7 +188,12 @@ public class SalesPosController {
                     setGraphic(null);
                 } else {
                     SellableProduct p = getTableView().getItems().get(getIndex());
-                    addBtn.setDisable(p.getStockQuantity() <= 0);
+                    boolean outOfStock = p.getStockQuantity() <= 0;
+                    addBtn.setDisable(outOfStock);
+                    addBtn.setText(outOfStock ? "Hết hàng" : "+ Thêm");
+                    addBtn.setTooltip(outOfStock
+                            ? new Tooltip("Chưa có lô tồn kho. Cần Nhân viên kho nhập lô (Batch Import) trước khi bán.")
+                            : new Tooltip("Thêm vào giỏ hàng"));
                     setGraphic(addBtn);
                     setAlignment(Pos.CENTER);
                 }
@@ -711,7 +716,11 @@ public class SalesPosController {
         selectedProductTitle.setText(p.getCode() + " — " + p.getName() + " (" + p.getBrand() + ")");
         StringBuilder info = new StringBuilder();
         info.append("Hoạt chất: ").append(p.getActiveIngredient().isBlank() ? "—" : p.getActiveIngredient());
-        info.append("  •  Hạn lô gần nhất (FEFO): ").append(SalesFormatUtil.formatDate(p.getNearestExpiryDate()));
+        if (p.getStockQuantity() <= 0) {
+            info.append("  •  Trạng thái kho: Chưa có lô tồn kho (cần Nhân viên kho nhập lô ở Batch Import mới bán được)");
+        } else {
+            info.append("  •  Hạn lô gần nhất (FEFO): ").append(SalesFormatUtil.formatDate(p.getNearestExpiryDate()));
+        }
         if (!p.getContraindications().isBlank()) {
             info.append("\nChống chỉ định: ").append(p.getContraindications());
         }

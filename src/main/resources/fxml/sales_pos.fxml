@@ -38,7 +38,7 @@
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <ComboBox fx:id="categoryFilter" prefWidth="200"/>
                 <ComboBox fx:id="typeFilter" prefWidth="200"/>
-                <CheckBox fx:id="inStockOnlyCheck" text="Chỉ hiện còn hàng" selected="true"/>
+                <CheckBox fx:id="inStockOnlyCheck" text="Chỉ hiện còn hàng" selected="false"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="productCountLabel" text="0 sản phẩm" styleClass="text-secondary"/>
             </HBox>

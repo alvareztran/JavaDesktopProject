@@ -5,6 +5,7 @@ import com.pharmio.model.Supplier;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
@@ -166,7 +167,7 @@ public class SupplierManagementController {
 
     private void showSupplierFormDialog(Supplier existing) {
         boolean isEdit = existing != null;
-        Dialog<Supplier> dialog = new Dialog<>();
+        Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle(isEdit ? "Update Supplier" : "Create Supplier");
         dialog.setHeaderText(isEdit ? "Edit " + existing.getSupplierName() : "Enter new supplier details");
 
@@ -186,11 +187,11 @@ public class SupplierManagementController {
         ComboBox<String> statusBox = new ComboBox<>(FXCollections.observableArrayList("Active", "Inactive"));
         statusBox.setValue(isEdit ? existing.getStatus() : "Active");
 
-        grid.add(new Label("Supplier Name:"), 0, 0);
+        grid.add(new Label("Supplier Name (*):"), 0, 0);
         grid.add(nameField, 1, 0);
         grid.add(new Label("Contact Person:"), 0, 1);
         grid.add(contactField, 1, 1);
-        grid.add(new Label("Phone Number:"), 0, 2);
+        grid.add(new Label("Phone Number (*):"), 0, 2);
         grid.add(phoneField, 1, 2);
         grid.add(new Label("Email:"), 0, 3);
         grid.add(emailField, 1, 3);
@@ -201,32 +202,47 @@ public class SupplierManagementController {
 
         dialog.getDialogPane().setContent(grid);
 
-        dialog.setResultConverter(btn -> {
-            if (btn == saveBtn) {
-                if (isEdit) {
-                    existing.setSupplierName(nameField.getText().trim());
-                    existing.setContactPerson(contactField.getText().trim());
-                    existing.setPhoneNumber(phoneField.getText().trim());
-                    existing.setEmail(emailField.getText().trim());
-                    existing.setAddress(addressField.getText().trim());
-                    existing.setStatus(statusBox.getValue());
-                    return existing;
-                } else {
-                    String nextId = String.format("SUP-%03d", masterData.size() + 1);
-                    return new Supplier(nextId, nameField.getText().trim(), contactField.getText().trim(),
-                            phoneField.getText().trim(), emailField.getText().trim(), addressField.getText().trim(),
-                            statusBox.getValue(), List.of());
-                }
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(saveBtn);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String name = nameField.getText() == null ? "" : nameField.getText().trim();
+            String phone = phoneField.getText() == null ? "" : phoneField.getText().trim();
+            if (name.isEmpty() || phone.isEmpty()) {
+                new Alert(Alert.AlertType.WARNING, "Supplier Name and Phone Number are required.", ButtonType.OK).showAndWait();
+                event.consume();
+                return;
             }
-            return null;
+            boolean active = "Active".equals(statusBox.getValue());
+            try {
+                SupplierDAO dao = new SupplierDAO();
+                if (isEdit) {
+                    dao.update(
+                            Integer.parseInt(existing.getSupplierId()),
+                            name,
+                            contactField.getText().trim(),
+                            phone,
+                            emailField.getText().trim(),
+                            addressField.getText().trim(),
+                            active
+                    );
+                } else {
+                    dao.insert(
+                            name,
+                            contactField.getText().trim(),
+                            phone,
+                            emailField.getText().trim(),
+                            addressField.getText().trim(),
+                            active
+                    );
+                }
+                loadMockData();
+                supplierTable.refresh();
+            } catch (Exception ex) {
+                new Alert(Alert.AlertType.ERROR, "Failed to save supplier:\n" + ex.getMessage(), ButtonType.OK).showAndWait();
+                event.consume();
+            }
         });
 
-        Optional<Supplier> res = dialog.showAndWait();
-        res.ifPresent(sup -> {
-            if (!isEdit)
-                masterData.add(sup);
-            supplierTable.refresh();
-        });
+        dialog.showAndWait();
     }
 
     @FXML
@@ -235,20 +251,28 @@ public class SupplierManagementController {
         if (s == null)
             return;
 
-        String productsText = s.getSuppliedProducts().isEmpty()
+        List<String> supplied = List.of();
+        try {
+            supplied = new SupplierDAO().findSuppliedProducts(Integer.parseInt(s.getSupplierId()));
+        } catch (Exception ignored) {
+        }
+        String productsText = supplied.isEmpty()
                 ? "No import history recorded yet."
-                : String.join(", ", s.getSuppliedProducts());
+                : String.join("\n• ", supplied);
+        if (!supplied.isEmpty()) {
+            productsText = "• " + productsText;
+        }
 
         Alert details = new Alert(Alert.AlertType.INFORMATION);
         details.setTitle("Supplier Details");
-        details.setHeaderText(s.getSupplierName() + " (" + s.getSupplierId() + ")");
+        details.setHeaderText(s.getSupplierName() + " (ID: " + s.getSupplierId() + ")");
         details.setContentText(
                 "Contact Person: " + s.getContactPerson() + "\n"
                         + "Phone Number: " + s.getPhoneNumber() + "\n"
                         + "Email: " + s.getEmail() + "\n"
                         + "Address: " + s.getAddress() + "\n"
                         + "Status: " + s.getStatus() + "\n\n"
-                        + "Supplied Products (from Import History):\n" + productsText);
+                        + "Supplied Products (from Warehouse Imports):\n" + productsText);
         details.showAndWait();
     }
 

@@ -1,11 +1,14 @@
 package com.pharmio.controller;
 
+import com.pharmio.dao.CategoryDAO;
 import com.pharmio.dao.MedicineDAO;
+import com.pharmio.model.Category;
 import com.pharmio.model.Medicine;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
@@ -24,8 +27,11 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
+import java.util.Map;
 
 /**
  * Controller for Medicine Management (UI-first stage with mock data).
@@ -80,6 +86,7 @@ public class MedicineManagementController {
     private final ObservableList<Medicine> masterData = FXCollections.observableArrayList();
     private FilteredList<Medicine> filteredData;
     private final NumberFormat currencyFormat = NumberFormat.getNumberInstance(Locale.US);
+    private final Map<String, Integer> medicineCategoryMap = new LinkedHashMap<>();
 
     @FXML
     public void initialize() {
@@ -89,9 +96,24 @@ public class MedicineManagementController {
         setupSelectionListener();
     }
 
+    private void loadMedicineCategories() {
+        medicineCategoryMap.clear();
+        try {
+            for (Category c : new CategoryDAO().findAll()) {
+                if ("Medicine".equalsIgnoreCase(c.getProductType())) {
+                    medicineCategoryMap.put(c.getCategoryName(), Integer.parseInt(c.getCategoryId()));
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     private void setupFilters() {
-        var categories = FXCollections.observableArrayList(
-                "All Categories", "Pain Relief", "Antibiotics", "Cardiovascular", "Respiratory", "Digestive");
+        loadMedicineCategories();
+        List<String> catNames = new ArrayList<>();
+        catNames.add("All Categories");
+        catNames.addAll(medicineCategoryMap.keySet());
+        var categories = FXCollections.observableArrayList(catNames);
         com.pharmio.util.SearchableComboBox.makeSearchable(categoryFilter, categories, s -> s);
         categoryFilter.setValue("All Categories");
 
@@ -193,7 +215,23 @@ public class MedicineManagementController {
 
     private void showMedicineFormDialog(Medicine existing) {
         boolean isEdit = existing != null;
-        Dialog<Medicine> dialog = new Dialog<>();
+        loadMedicineCategories();
+        if (medicineCategoryMap.isEmpty()) {
+            new Alert(Alert.AlertType.WARNING,
+                    "No Medicine categories found in database. Please create a Medicine category first.",
+                    ButtonType.OK).showAndWait();
+            return;
+        }
+
+        String[] existingSafety = new String[]{"", ""};
+        if (isEdit) {
+            try {
+                existingSafety = new MedicineDAO().findSafetyNotes(Integer.parseInt(existing.getMedicineId()));
+            } catch (Exception ignored) {
+            }
+        }
+
+        Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle(isEdit ? "Update Medicine" : "Create Medicine");
         dialog.setHeaderText(isEdit ? "Edit " + existing.getMedicineName() : "Enter new medicine information");
 
@@ -207,9 +245,11 @@ public class MedicineManagementController {
 
         TextField codeField = new TextField(isEdit ? existing.getMedicineCode() : "");
         TextField nameField = new TextField(isEdit ? existing.getMedicineName() : "");
-        ComboBox<String> catBox = new ComboBox<>(FXCollections.observableArrayList(
-                "Pain Relief", "Antibiotics", "Cardiovascular", "Respiratory", "Digestive"));
-        catBox.setValue(isEdit ? existing.getCategory() : "Pain Relief");
+        ComboBox<String> catBox = new ComboBox<>(FXCollections.observableArrayList(medicineCategoryMap.keySet()));
+        String defaultCat = isEdit && medicineCategoryMap.containsKey(existing.getCategory())
+                ? existing.getCategory()
+                : medicineCategoryMap.keySet().iterator().next();
+        catBox.setValue(defaultCat);
         TextField brandField = new TextField(isEdit ? existing.getBrand() : "");
         TextField ingredientsField = new TextField(isEdit ? existing.getActiveIngredients() : "");
         TextField unitField = new TextField(isEdit ? existing.getUnit() : "Box");
@@ -217,64 +257,116 @@ public class MedicineManagementController {
         TextField minStockField = new TextField(isEdit ? String.valueOf(existing.getMinStockLevel()) : "10");
         TextArea descArea = new TextArea(isEdit ? existing.getDescription() : "");
         descArea.setPrefRowCount(2);
-        CheckBox rxCheck = new CheckBox("Prescription Required");
+        TextField contraField = new TextField(existingSafety[0]);
+        contraField.setPromptText("e.g. Gastritis, Liver failure, Penicillin allergy...");
+        TextField interactField = new TextField(existingSafety[1]);
+        interactField.setPromptText("e.g. Warfarin, Aspirin, Simvastatin...");
+        CheckBox rxCheck = new CheckBox("Prescription Required (Rx)");
         rxCheck.setSelected(isEdit && existing.isPrescriptionRequired());
 
-        grid.add(new Label("Medicine Code:"), 0, 0);
+        grid.add(new Label("Medicine Code (*):"), 0, 0);
         grid.add(codeField, 1, 0);
-        grid.add(new Label("Medicine Name:"), 0, 1);
+        grid.add(new Label("Medicine Name (*):"), 0, 1);
         grid.add(nameField, 1, 1);
-        grid.add(new Label("Category:"), 0, 2);
+        grid.add(new Label("Category (*):"), 0, 2);
         grid.add(catBox, 1, 2);
         grid.add(new Label("Brand:"), 0, 3);
         grid.add(brandField, 1, 3);
         grid.add(new Label("Active Ingredients:"), 0, 4);
         grid.add(ingredientsField, 1, 4);
-        grid.add(new Label("Unit:"), 0, 5);
+        grid.add(new Label("Unit (*):"), 0, 5);
         grid.add(unitField, 1, 5);
-        grid.add(new Label("Selling Price (VND):"), 0, 6);
+        grid.add(new Label("Selling Price (VND) (*):"), 0, 6);
         grid.add(sellingField, 1, 6);
         grid.add(new Label("Min Stock Level:"), 0, 7);
         grid.add(minStockField, 1, 7);
-        grid.add(new Label("Description:"), 0, 8);
-        grid.add(descArea, 1, 8);
-        grid.add(rxCheck, 1, 9);
+        grid.add(new Label("Contraindications:"), 0, 8);
+        grid.add(contraField, 1, 8);
+        grid.add(new Label("Drug Interactions:"), 0, 9);
+        grid.add(interactField, 1, 9);
+        grid.add(new Label("Description:"), 0, 10);
+        grid.add(descArea, 1, 10);
+        grid.add(rxCheck, 1, 11);
 
         dialog.getDialogPane().setContent(grid);
 
-        dialog.setResultConverter(btn -> {
-            if (btn == saveBtn) {
-                double sell = parseDoubleOrZero(sellingField.getText());
-                int minStock = parseIntOrZero(minStockField.getText());
-                if (isEdit) {
-                    existing.setMedicineCode(codeField.getText().trim());
-                    existing.setMedicineName(nameField.getText().trim());
-                    existing.setCategory(catBox.getValue());
-                    existing.setBrand(brandField.getText().trim());
-                    existing.setActiveIngredients(ingredientsField.getText().trim());
-                    existing.setUnit(unitField.getText().trim());
-                    existing.setSellingPrice(sell);
-                    existing.setMinStockLevel(minStock);
-                    existing.setDescription(descArea.getText().trim());
-                    existing.setPrescriptionRequired(rxCheck.isSelected());
-                    return existing;
-                } else {
-                    String nextId = String.format("MED-%03d", masterData.size() + 1);
-                    return new Medicine(nextId, codeField.getText().trim(), nameField.getText().trim(),
-                            catBox.getValue(), brandField.getText().trim(), ingredientsField.getText().trim(),
-                            unitField.getText().trim(), 0, sell, minStock, descArea.getText().trim(),
-                            rxCheck.isSelected(), "Active");
-                }
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(saveBtn);
+        okButton.addEventFilter(ActionEvent.ACTION, event -> {
+            String code = codeField.getText() == null ? "" : codeField.getText().trim();
+            String name = nameField.getText() == null ? "" : nameField.getText().trim();
+            String unit = unitField.getText() == null ? "" : unitField.getText().trim();
+            String selectedCat = catBox.getValue();
+
+            if (code.isEmpty() || name.isEmpty() || unit.isEmpty() || selectedCat == null) {
+                new Alert(Alert.AlertType.WARNING,
+                        "Please fill in all required fields: Medicine Code, Medicine Name, Category, and Unit.",
+                        ButtonType.OK).showAndWait();
+                event.consume();
+                return;
             }
-            return null;
+
+            double sell;
+            int minStock;
+            try {
+                sell = Double.parseDouble(sellingField.getText().trim());
+                minStock = Integer.parseInt(minStockField.getText().trim());
+                if (sell < 0 || minStock < 0) {
+                    throw new NumberFormatException();
+                }
+            } catch (Exception ex) {
+                new Alert(Alert.AlertType.WARNING,
+                        "Selling Price and Min Stock Level must be valid non-negative numbers.",
+                        ButtonType.OK).showAndWait();
+                event.consume();
+                return;
+            }
+
+            int categoryId = medicineCategoryMap.get(selectedCat);
+            try {
+                MedicineDAO dao = new MedicineDAO();
+                if (isEdit) {
+                    dao.update(
+                            Integer.parseInt(existing.getMedicineId()),
+                            categoryId,
+                            code,
+                            name,
+                            brandField.getText().trim(),
+                            ingredientsField.getText().trim(),
+                            unit,
+                            sell,
+                            minStock,
+                            descArea.getText().trim(),
+                            rxCheck.isSelected(),
+                            contraField.getText().trim(),
+                            interactField.getText().trim()
+                    );
+                } else {
+                    dao.insert(
+                            categoryId,
+                            code,
+                            name,
+                            brandField.getText().trim(),
+                            ingredientsField.getText().trim(),
+                            unit,
+                            sell,
+                            minStock,
+                            descArea.getText().trim(),
+                            rxCheck.isSelected(),
+                            contraField.getText().trim(),
+                            interactField.getText().trim()
+                    );
+                }
+                loadMockData();
+                medicineTable.refresh();
+            } catch (Exception ex) {
+                new Alert(Alert.AlertType.ERROR,
+                        "Failed to save medicine to database:\n" + ex.getMessage(),
+                        ButtonType.OK).showAndWait();
+                event.consume();
+            }
         });
 
-        Optional<Medicine> res = dialog.showAndWait();
-        res.ifPresent(med -> {
-            if (!isEdit)
-                masterData.add(med);
-            medicineTable.refresh();
-        });
+        dialog.showAndWait();
     }
 
     @FXML
@@ -282,6 +374,12 @@ public class MedicineManagementController {
         Medicine m = medicineTable.getSelectionModel().getSelectedItem();
         if (m == null)
             return;
+
+        String[] safety = new String[]{"", ""};
+        try {
+            safety = new MedicineDAO().findSafetyNotes(Integer.parseInt(m.getMedicineId()));
+        } catch (Exception ignored) {
+        }
 
         Alert details = new Alert(Alert.AlertType.INFORMATION);
         details.setTitle("Medicine Details");
@@ -292,10 +390,12 @@ public class MedicineManagementController {
                         + "Brand: " + m.getBrand() + "\n"
                         + "Active Ingredients: " + m.getActiveIngredients() + "\n"
                         + "Unit: " + m.getUnit() + "\n"
-                        + "Import Price: " + formatVnd(m.getImportPrice()) + "\n"
+                        + "Latest Import Price: " + formatVnd(m.getImportPrice()) + "\n"
                         + "Selling Price: " + formatVnd(m.getSellingPrice()) + "\n"
                         + "Min Stock Level: " + m.getMinStockLevel() + "\n"
                         + "Prescription Required: " + (m.isPrescriptionRequired() ? "Yes" : "No") + "\n"
+                        + "Contraindications: " + (safety[0].isBlank() ? "None" : safety[0]) + "\n"
+                        + "Drug Interactions: " + (safety[1].isBlank() ? "None" : safety[1]) + "\n"
                         + "Status: " + m.getStatus() + "\n"
                         + "Description: " + m.getDescription());
         details.showAndWait();

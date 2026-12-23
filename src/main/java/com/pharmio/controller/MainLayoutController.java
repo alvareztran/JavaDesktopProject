@@ -65,6 +65,8 @@ public class MainLayoutController {
         }
 
         applyRolePermissions(role);
+        com.pharmio.util.AttendanceNav.install(role, navDashboard, navReportsToggle, reportsSubMenu,
+                pageTitleLabel, contentArea, title -> setActiveNav(null, title));
     }
 
     private void applyRolePermissions(String role) {

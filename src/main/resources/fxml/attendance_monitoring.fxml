@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.pharmio.controller.AttendanceMonitoringController" spacing="14">
+    <FlowPane hgap="10" vgap="10" styleClass="card" style="-fx-padding: 14;">
+        <Label text="From"/>
+        <DatePicker fx:id="fromPicker" />
+        <Label text="To"/>
+        <DatePicker fx:id="toPicker" />
+        <Button text="Refresh" onAction="#load" styleClass="btn-primary"/>
+    </FlowPane>
+    <HBox spacing="14" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" styleClass="card" style="-fx-padding: 10;" minWidth="220" prefWidth="220">
+            <Label text="Staff List" styleClass="section-title"/>
+            <ListView fx:id="staffList" VBox.vgrow="ALWAYS" style="-fx-selection-bar: #DBEAFE; -fx-selection-bar-non-focused: #DBEAFE; -fx-focused-text-base-color: #1E293B;"/>
+        </VBox>
+        <TableView fx:id="table" HBox.hgrow="ALWAYS"/>
+    </HBox>
+    <FlowPane hgap="10" vgap="10" styleClass="card" style="-fx-padding: 14;">
+        <TextField fx:id="noteField" promptText="Note for the selected employee (max 255)" prefWidth="520"/>
+        <Button text="Save Note" onAction="#handleSaveNote" styleClass="btn-primary"/>
+    </FlowPane>
+</VBox>

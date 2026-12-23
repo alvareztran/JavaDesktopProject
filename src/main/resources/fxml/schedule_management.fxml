@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.pharmio.controller.ScheduleManagementController" spacing="14">
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent; -fx-background: #F8FAFC;">
+        <VBox spacing="14">
+            <HBox alignment="CENTER" spacing="16" style="-fx-background-color: #1E40AF; -fx-background-radius: 4; -fx-padding: 10;">
+    <Button text="&lt;" onAction="#previousMonth" styleClass="btn-secondary"/>
+    <Label fx:id="monthLabel" styleClass="page-title" style="-fx-text-fill: #FFFFFF;"/>
+    <Button text="&gt;" onAction="#nextMonth" styleClass="btn-secondary"/>
+</HBox>
+            <VBox fx:id="weeksBox" spacing="14"/>
+            <VBox spacing="12" styleClass="card" style="-fx-padding: 16;">
+                <Label text="Create Work Schedule" styleClass="section-title"/>
+                <FlowPane hgap="10" vgap="10">
+                    <ComboBox fx:id="monthBox" prefWidth="170"/>
+                    <ComboBox fx:id="weekBox" prefWidth="270"/>
+                    <ComboBox fx:id="dayBox" prefWidth="140"/>
+                    <ComboBox fx:id="shiftBox" promptText="Shift" prefWidth="220"/>
+                    <ComboBox fx:id="employeeBox" promptText="Staff" prefWidth="300"/>
+                    <TextField fx:id="noteField" promptText="Note (optional)" prefWidth="260"/>
+                    <Button text="Create Schedule" onAction="#handleCreate" styleClass="btn-primary"/>
+                </FlowPane>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

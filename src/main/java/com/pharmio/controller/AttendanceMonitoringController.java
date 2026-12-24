@@ -3,7 +3,6 @@ package com.pharmio.controller;
 import com.pharmio.dao.AttendanceDAO;
 import com.pharmio.dao.ScheduleDAO;
 import com.pharmio.model.AttendanceRecord;
-import com.pharmio.model.UserSession;
 import com.pharmio.util.FxUtil;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -71,7 +70,7 @@ public class AttendanceMonitoringController {
             return;
         }
         FxUtil.run(() -> {
-            dao.saveNote(r.scheduleId(), note, UserSession.getInstance().getStaffId());
+            dao.saveNote(r.scheduleId(), note);
             load();
             FxUtil.info("Saved. The staff member can see this note.");
         });

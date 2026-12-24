@@ -87,6 +87,7 @@ public class MyScheduleController {
             box.getChildren().add(checkOut);
         } else if ("SCHEDULED".equals(status) && date.equals(LocalDate.now())) {
             box.getChildren().add(button("Check-in", "btn-success", () -> {
+                if (!FxUtil.confirm("Do you want to check in to " + r.shiftTime() + "?")) return;
                 FxUtil.run(() -> dao.checkIn(r.scheduleId(), session.getStaffId(), session.getUsername()));
                 refresh();
             }));
@@ -125,6 +126,7 @@ public class MyScheduleController {
     }
 
     private void handleCheckOut() {
+        if (!FxUtil.confirm("Do you want to check out now?\nYou cannot check in to this shift again.")) return;
         FxUtil.run(() -> dao.checkOut(session.getStaffId(), session.getUsername()));
         refresh();
     }

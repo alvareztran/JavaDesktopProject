@@ -3,7 +3,6 @@ package com.pharmio.controller;
 import com.pharmio.dao.AttendanceDAO;
 import com.pharmio.dao.ScheduleDAO;
 import com.pharmio.model.AttendanceRecord;
-import com.pharmio.model.UserSession;
 import com.pharmio.util.AttendanceNav;
 import com.pharmio.util.FxUtil;
 import com.pharmio.util.ScheduleGrid;
@@ -186,8 +185,7 @@ public class ScheduleManagementController {
                 save(List.of(r.workDate()), shift, chosen.id(), true, null);
             }
         } else if (answer == remove && FxUtil.confirm("Remove " + r.fullName() + " from this shift?")) {
-            FxUtil.run(() -> dao.cancel(r.scheduleId(), "Removed by manager",
-                    UserSession.getInstance().getStaffId()));
+            FxUtil.run(() -> dao.cancel(r.scheduleId(), "Removed by manager"));
             render();
         }
     }
@@ -246,7 +244,7 @@ public class ScheduleManagementController {
 
     private void save(List<LocalDate> dates, ScheduleDAO.Shift shift, int staffId, boolean replace, String note) {
         FxUtil.run(() -> {
-            var result = dao.assign(dates, shift, staffId, replace, note, UserSession.getInstance().getStaffId());
+            var result = dao.assign(dates, shift, staffId, replace, note);
             FxUtil.info("Saved " + result.saved() + " shift(s)."
                     + (result.skipped().isEmpty() ? "" : "\nSkipped:\n" + String.join("\n", result.skipped())));
         });

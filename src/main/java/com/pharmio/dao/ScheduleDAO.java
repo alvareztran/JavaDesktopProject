@@ -80,14 +80,14 @@ public class ScheduleDAO {
 
     /** Saves all dates in one transaction. replace is true only after confirmation. */
     public Result assign(List<LocalDate> dates, Shift shift, int staffId, boolean replace,
-            String note, int managerId) throws SQLException {
+            String note) throws SQLException {
         int saved = 0;
         List<String> skipped = new ArrayList<>();
         try (Connection c = DatabaseConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
                 for (LocalDate date : dates) {
-                    String reason = assignOne(c, date, shift, staffId, replace, note, managerId);
+                    String reason = assignOne(c, date, shift, staffId, replace, note);
                     if (reason == null) saved++;
                     else skipped.add(DATE.format(date) + ": " + reason);
                 }
@@ -101,7 +101,7 @@ public class ScheduleDAO {
     }
 
     private String assignOne(Connection c, LocalDate date, Shift shift, int staffId, boolean replace,
-            String note, int managerId) throws SQLException {
+            String note) throws SQLException {
         // One person cannot hold two overlapping shifts
         String overlap = """
                 SELECT 1 FROM WorkSchedule ws JOIN WorkShift sh ON sh.shift_id = ws.shift_id
@@ -143,29 +143,28 @@ public class ScheduleDAO {
         if (others.stream().anyMatch(Row::locked)) return "the current session has attendance or invoices and cannot be replaced";
 
         if (own != null) { // reactivate the cancelled row (UNIQUE constraint)
-            run(c, "UPDATE WorkSchedule SET schedule_status = 'Planned', notes = ?, updated_by = ?, "
-                    + "updated_at = SYSDATETIME() WHERE schedule_id = ?", note, managerId, own.id());
+            run(c, "UPDATE WorkSchedule SET schedule_status = 'Planned', notes = ? WHERE schedule_id = ?",
+                    note, own.id());
         } else if (!others.isEmpty()) { // replace: move the row to the new staff member
-            run(c, "UPDATE WorkSchedule SET staff_id = ?, notes = ?, updated_by = ?, updated_at = SYSDATETIME() "
-                    + "WHERE schedule_id = ?", staffId, note, managerId, others.remove(0).id());
+            run(c, "UPDATE WorkSchedule SET staff_id = ?, notes = ? WHERE schedule_id = ?",
+                    staffId, note, others.remove(0).id());
         } else {
-            run(c, "INSERT INTO WorkSchedule (staff_id, shift_id, work_date, notes, updated_by, updated_at) "
-                    + "VALUES (?, ?, ?, ?, ?, SYSDATETIME())", staffId, shift.id(), date, note, managerId);
+            run(c, "INSERT INTO WorkSchedule (staff_id, shift_id, work_date, notes) VALUES (?, ?, ?, ?)",
+                    staffId, shift.id(), date, note);
         }
         for (Row old : others) {
-            run(c, "UPDATE WorkSchedule SET schedule_status = 'Cancelled', updated_by = ?, "
-                    + "updated_at = SYSDATETIME() WHERE schedule_id = ?", managerId, old.id());
+            run(c, "UPDATE WorkSchedule SET schedule_status = 'Cancelled' WHERE schedule_id = ?", old.id());
         }
         return null;
     }
 
-    public void cancel(int scheduleId, String reason, int managerId) throws SQLException {
+    public void cancel(int scheduleId, String reason) throws SQLException {
         String sql = """
-                UPDATE WorkSchedule SET schedule_status = 'Cancelled', notes = ?, updated_by = ?, updated_at = SYSDATETIME()
+                UPDATE WorkSchedule SET schedule_status = 'Cancelled', notes = ?
                 WHERE schedule_id = ? AND check_in_time IS NULL
                   AND NOT EXISTS (SELECT 1 FROM Invoice i WHERE i.schedule_id = WorkSchedule.schedule_id)""";
         try (Connection c = DatabaseConnection.getConnection()) {
-            if (run(c, sql, reason, managerId, scheduleId) == 0) {
+            if (run(c, sql, reason, scheduleId) == 0) {
                 throw new SQLException("This shift has attendance or invoices and cannot be removed.");
             }
         }

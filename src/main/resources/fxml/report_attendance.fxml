@@ -17,6 +17,6 @@
         <Button text="View Report" onAction="#load" styleClass="btn-primary"/>
     </FlowPane>
     <FlowPane fx:id="statsPane" hgap="10" vgap="10" minHeight="-Infinity"/>
-    <Label text="Sessions with issues (click a row to add a note)" styleClass="section-title"/>
+    <Label text="Attendance sessions (click a row to add a note)" styleClass="section-title"/>
     <TableView fx:id="issueTable" VBox.vgrow="ALWAYS" minHeight="180"/>
 </VBox>

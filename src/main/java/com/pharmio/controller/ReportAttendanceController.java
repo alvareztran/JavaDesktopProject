@@ -23,7 +23,7 @@ public class ReportAttendanceController {
     @FXML private TableView<AttendanceRecord> issueTable;
 
     private static final String ALL_STAFF = "All staff", ALL_ROLES = "All roles",
-            ALL_SHIFTS = "All shifts", ALL_ISSUES = "All issues";
+            ALL_SHIFTS = "All shifts", ALL_ISSUES = "All results";
 
     private Map<String, String> roleByStaff = Map.of();
 
@@ -32,7 +32,7 @@ public class ReportAttendanceController {
         fromPicker.setValue(LocalDate.now().withDayOfMonth(1));
         toPicker.setValue(LocalDate.now());
         fill(roleBox, ALL_ROLES, List.of("Pharmacist", "WarehouseStaff"));
-        fill(issueBox, ALL_ISSUES, List.of("Late", "Early leave", "Absent", "Missing check-out"));
+        fill(issueBox, ALL_ISSUES, List.of("Completed", "Late", "Early leave", "Absent", "Missing check-out", "Cancelled"));
         FxUtil.run(() -> {
             fill(shiftBox, ALL_SHIFTS, new ScheduleDAO().shifts().stream().map(ScheduleDAO.Shift::name).toList());
             List<ScheduleDAO.Employee> staff = new ScheduleDAO().employees();
@@ -46,9 +46,10 @@ public class ReportAttendanceController {
         FxUtil.column(issueTable, "Shift", AttendanceRecord::shiftTime);
         FxUtil.column(issueTable, "Check-in", AttendanceRecord::checkInText);
         FxUtil.column(issueTable, "Check-out", AttendanceRecord::checkOutText);
-        FxUtil.column(issueTable, "Issue", r -> String.join(", ", r.issues()));
+        FxUtil.column(issueTable, "Result", AttendanceRecord::resultText);
+        colorResultColumn();
         FxUtil.column(issueTable, "Note", AttendanceRecord::notes);
-        issueTable.setPlaceholder(new Label("No attendance issues in this period."));
+        issueTable.setPlaceholder(new Label("No attendance sessions in this period."));
         issueTable.setRowFactory(t -> {
             TableRow<AttendanceRecord> row = new TableRow<>();
             row.setOnMouseClicked(e -> {
@@ -66,6 +67,23 @@ public class ReportAttendanceController {
             load();
         });
         load();
+    }
+
+    /** Green for a good session, red for a problem. */
+    @SuppressWarnings("unchecked")
+    private void colorResultColumn() {
+        TableColumn<AttendanceRecord, String> result = (TableColumn<AttendanceRecord, String>)
+                issueTable.getColumns().get(issueTable.getColumns().size() - 1);
+        result.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : item);
+                String color = "Completed".equals(item) ? "#16A34A"
+                        : "Cancelled".equals(item) || "Checked in".equals(item) ? "#64748B" : "#DC2626";
+                setStyle(empty || item == null ? "" : "-fx-text-fill: " + color + "; -fx-font-weight: bold;");
+            }
+        });
     }
 
     private void fill(ComboBox<String> box, String all, List<String> values) {
@@ -97,6 +115,8 @@ public class ReportAttendanceController {
                     : rows.stream().mapToLong(AttendanceRecord::workedMinutes).sum();
             statsPane.getChildren().setAll(
                     card("Completed sessions", count(rows, "COMPLETED"), "kpi-value-success"),
+                    card("Completed well", rows.stream().filter(r -> "Completed".equals(r.resultText())).count(),
+                            "kpi-value-success"),
                     card("Total hours", String.format("%.1f", minutes / 60.0), "kpi-value-primary"),
                     card("Total minutes", minutes, "kpi-value-primary"),
                     card("Days attended", rows.stream().filter(r -> r.checkIn() != null)
@@ -107,8 +127,10 @@ public class ReportAttendanceController {
                     card("Early leave", issues(rows, "Early leave"), "kpi-value-warning"),
                     card("Absent", issues(rows, "Absent"), "kpi-value-danger"),
                     card("Missing check-out", issues(rows, "Missing check-out"), "kpi-value-danger"));
-            issueTable.getItems().setAll(rows.stream().filter(r -> !r.issues().isEmpty())
-                    .filter(r -> ALL_ISSUES.equals(issueBox.getValue()) || r.issues().contains(issueBox.getValue()))
+            // Upcoming shifts that have not been attended yet are left out
+            issueTable.getItems().setAll(rows.stream().filter(r -> !"SCHEDULED".equals(r.sessionStatus()))
+                    .filter(r -> ALL_ISSUES.equals(issueBox.getValue()) || r.issues().contains(issueBox.getValue())
+                            || r.resultText().equals(issueBox.getValue()))
                     .toList());
         });
     }

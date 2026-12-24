@@ -16,7 +16,7 @@ import java.util.List;
 public class AttendanceDAO {
 
     /** Grace period in minutes before a check-in counts as late. */
-    private static final int LATE_GRACE_MINUTES = 5;
+    private static final int LATE_GRACE_MINUTES = 10;
 
     /** A null staffId returns all staff. */
     public List<AttendanceRecord> find(LocalDate from, LocalDate to, Integer staffId) throws SQLException {
@@ -67,18 +67,16 @@ public class AttendanceDAO {
                 }
                 String sql = """
                         UPDATE ws SET check_in_time = SYSDATETIME(), schedule_status = 'Confirmed',
-                               attendance_status = CASE WHEN CAST(SYSDATETIME() AS TIME) > DATEADD(MINUTE, ?, sh.start_time)
-                                                        THEN 'Late' ELSE 'OnTime' END,
-                               updated_by = ?, updated_at = SYSDATETIME()
+                               attendance_status = CASE WHEN DATEDIFF(MINUTE, sh.start_time, CAST(SYSDATETIME() AS TIME)) > ?
+                                                        THEN 'Late' ELSE 'OnTime' END
                         FROM WorkSchedule ws JOIN WorkShift sh ON sh.shift_id = ws.shift_id
                         WHERE ws.schedule_id = ? AND ws.staff_id = ? AND ws.check_in_time IS NULL
                           AND ws.schedule_status <> 'Cancelled'
                           AND ws.work_date = CAST(SYSDATETIME() AS DATE)""";
                 try (PreparedStatement ps = c.prepareStatement(sql)) {
                     ps.setInt(1, LATE_GRACE_MINUTES);
-                    ps.setInt(2, staffId);
-                    ps.setInt(3, scheduleId);
-                    ps.setInt(4, staffId);
+                    ps.setInt(2, scheduleId);
+                    ps.setInt(3, staffId);
                     if (ps.executeUpdate() == 0) {
                         throw new SQLException("You can only check in to a shift assigned to you today.");
                     }
@@ -97,8 +95,7 @@ public class AttendanceDAO {
                        attendance_status = CASE WHEN ws.attendance_status = 'OnTime'
                             AND SYSDATETIME() < DATEADD(SECOND, DATEDIFF(SECOND, CAST('00:00' AS TIME), sh.end_time),
                                                         CAST(ws.work_date AS DATETIME2))
-                            THEN 'EarlyLeave' ELSE ws.attendance_status END,
-                       updated_by = ?, updated_at = SYSDATETIME()
+                            THEN 'EarlyLeave' ELSE ws.attendance_status END
                 FROM WorkSchedule ws JOIN WorkShift sh ON sh.shift_id = ws.shift_id
                 WHERE ws.staff_id = ? AND ws.check_in_time IS NOT NULL AND ws.check_out_time IS NULL
                   AND ws.work_date = CAST(SYSDATETIME() AS DATE)
@@ -107,19 +104,17 @@ public class AttendanceDAO {
             requireActive(c, staffId, username);
             try (PreparedStatement ps = c.prepareStatement(sql)) {
                 ps.setInt(1, staffId);
-                ps.setInt(2, staffId);
                 if (ps.executeUpdate() == 0) throw new SQLException("There is no open session.");
             }
         }
     }
 
-    public void saveNote(int scheduleId, String note, int managerId) throws SQLException {
+    public void saveNote(int scheduleId, String note) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(
-                     "UPDATE WorkSchedule SET notes = ?, updated_by = ?, updated_at = SYSDATETIME() WHERE schedule_id = ?")) {
+                     "UPDATE WorkSchedule SET notes = ? WHERE schedule_id = ?")) {
             ps.setString(1, note);
-            ps.setInt(2, managerId);
-            ps.setInt(3, scheduleId);
+            ps.setInt(2, scheduleId);
             ps.executeUpdate();
         }
     }

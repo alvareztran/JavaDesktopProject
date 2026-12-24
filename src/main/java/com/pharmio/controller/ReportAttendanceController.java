@@ -84,6 +84,8 @@ public class ReportAttendanceController {
                 setText(empty ? null : item);
                 String color = "Completed".equals(item) ? "#16A34A"
                         : "Cancelled".equals(item) || "Checked in".equals(item) ? "#64748B" : "#DC2626";
+                AttendanceRecord row = empty || getTableRow() == null ? null : getTableRow().getItem();
+                if (row != null && row.needsCheck()) color = row.checkColor();
                 setStyle(empty || item == null ? "" : "-fx-text-fill: " + color + "; -fx-font-weight: bold;");
             }
         });

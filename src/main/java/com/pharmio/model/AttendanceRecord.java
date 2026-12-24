@@ -12,7 +12,7 @@ import java.util.List;
 public record AttendanceRecord(int scheduleId, int staffId, String staffCode, String fullName, String role,
         String shiftName, LocalTime start, LocalTime end, LocalDate workDate, String scheduleStatus,
         LocalDateTime checkIn, LocalDateTime checkOut, String attendanceStatus, String notes,
-        boolean workedInShift) {
+        boolean workedInShift, boolean workedThatDay) {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("dd/MM HH:mm");
 
@@ -24,6 +24,17 @@ public record AttendanceRecord(int scheduleId, int staffId, String staffCode, St
             return workedInShift ? "NOT_RECORDED" : "ABSENT";
         }
         return checkOut == null ? "OPEN" : "COMPLETED";
+    }
+
+    /** Text color when needsCheck(): yellow for Absent, orange for Forgot attendance. */
+    public String checkColor() {
+        return "ABSENT".equals(sessionStatus()) ? "#CA8A04" : "#EA580C";
+    }
+
+    /** Highlighted: there is evidence of work, so the manager should check this session. */
+    public boolean needsCheck() {
+        String session = sessionStatus();
+        return "NOT_RECORDED".equals(session) || "ABSENT".equals(session) && workedThatDay;
     }
 
     public boolean shiftEnded() {

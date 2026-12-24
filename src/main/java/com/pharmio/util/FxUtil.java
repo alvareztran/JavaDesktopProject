@@ -4,6 +4,7 @@ import com.pharmio.model.AttendanceRecord;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
@@ -38,8 +39,24 @@ public final class FxUtil {
         column(t, "Check-out", AttendanceRecord::checkOutText);
         column(t, "Worked", AttendanceRecord::workedText);
         column(t, "Session", AttendanceRecord::sessionStatus);
+        orangeWhenNeedsCheck(t, t.getColumns().size() - 1);
         column(t, "Attendance", AttendanceRecord::attendanceStatus);
         column(t, "Note", AttendanceRecord::notes);
+    }
+
+    /** Colored text for "forgot attendance" and for absences that still have work recorded that day. */
+    @SuppressWarnings("unchecked")
+    public static void orangeWhenNeedsCheck(TableView<AttendanceRecord> t, int index) {
+        TableColumn<AttendanceRecord, String> column = (TableColumn<AttendanceRecord, String>) t.getColumns().get(index);
+        column.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : item);
+                AttendanceRecord r = empty || getTableRow() == null ? null : getTableRow().getItem();
+                setStyle(r != null && r.needsCheck() ? "-fx-text-fill: " + r.checkColor() + "; -fx-font-weight: bold;" : "");
+            }
+        });
     }
 
     public static void run(Task task) {

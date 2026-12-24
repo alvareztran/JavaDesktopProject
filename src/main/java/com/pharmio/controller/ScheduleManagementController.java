@@ -131,7 +131,7 @@ public class ScheduleManagementController {
         boolean problem = !r.issues().isEmpty();
         boolean done = "COMPLETED".equals(r.sessionStatus());
         String mark = problem ? "! " : done ? "\u2714 " : "";
-        String color = problem ? "#DC2626" : done ? "#16A34A" : "#1E40AF";
+        String color = r.needsCheck() ? r.checkColor() : problem ? "#DC2626" : done ? "#16A34A" : "#1E40AF";
         Label label = new Label(mark + r.resultText());
         label.setWrapText(true);
         label.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: " + color + ";");

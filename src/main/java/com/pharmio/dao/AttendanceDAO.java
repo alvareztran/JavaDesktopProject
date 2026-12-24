@@ -21,16 +21,21 @@ public class AttendanceDAO {
     /** A null staffId returns all staff. */
     public List<AttendanceRecord> find(LocalDate from, LocalDate to, Integer staffId) throws SQLException {
         String sql = """
+                WITH activity AS (
+                    SELECT staff_id, 'Pharmacist' AS role, invoice_date AS done_at FROM Invoice
+                    UNION ALL
+                    SELECT staff_id, 'WarehouseStaff', import_date FROM ImportReceipt WHERE status <> 'Cancelled'
+                    UNION ALL
+                    SELECT staff_id, 'WarehouseStaff', stocktake_date FROM Stocktake WHERE status <> 'Cancelled'
+                )
                 SELECT ws.schedule_id, ws.staff_id, s.staff_code, s.full_name, a.role,
                        sh.shift_name, sh.start_time, sh.end_time, ws.work_date, ws.schedule_status,
                        ws.check_in_time, ws.check_out_time, ws.attendance_status, ws.notes,
-                       CASE WHEN a.role = 'Pharmacist' AND EXISTS (SELECT 1 FROM Invoice i
-                                 WHERE i.staff_id = ws.staff_id AND i.invoice_date BETWEEN t.starts AND t.ends)
-                              OR a.role = 'WarehouseStaff' AND (
-                                 EXISTS (SELECT 1 FROM ImportReceipt ir WHERE ir.staff_id = ws.staff_id
-                                         AND ir.status <> 'Cancelled' AND ir.import_date BETWEEN t.starts AND t.ends)
-                                 OR EXISTS (SELECT 1 FROM Stocktake st WHERE st.staff_id = ws.staff_id
-                                         AND st.status <> 'Cancelled' AND st.stocktake_date BETWEEN t.starts AND t.ends))
+                       CASE WHEN EXISTS (SELECT 1 FROM activity x WHERE x.staff_id = ws.staff_id
+                                 AND x.role = a.role AND x.done_at BETWEEN t.starts AND t.ends)
+                            THEN 1 ELSE 0 END,
+                       CASE WHEN EXISTS (SELECT 1 FROM activity x WHERE x.staff_id = ws.staff_id
+                                 AND x.role = a.role AND CAST(x.done_at AS DATE) = ws.work_date)
                             THEN 1 ELSE 0 END
                 FROM WorkSchedule ws
                 JOIN Staff s ON s.staff_id = ws.staff_id
@@ -57,7 +62,7 @@ public class AttendanceDAO {
                             r.getObject(7, LocalTime.class), r.getObject(8, LocalTime.class),
                             r.getObject(9, LocalDate.class), r.getString(10),
                             r.getObject(11, LocalDateTime.class), r.getObject(12, LocalDateTime.class),
-                            r.getString(13), r.getString(14), r.getBoolean(15)));
+                            r.getString(13), r.getString(14), r.getBoolean(15), r.getBoolean(16)));
                 }
             }
         }

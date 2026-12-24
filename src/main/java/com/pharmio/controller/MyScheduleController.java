@@ -39,6 +39,7 @@ public class MyScheduleController {
         FxUtil.column(historyTable, "Check-out", AttendanceRecord::checkOutText);
         FxUtil.column(historyTable, "Worked", AttendanceRecord::workedText);
         FxUtil.column(historyTable, "Status", AttendanceRecord::resultText);
+        FxUtil.orangeWhenNeedsCheck(historyTable, historyTable.getColumns().size() - 1);
         FxUtil.column(historyTable, "Manager note", AttendanceRecord::notes);
         historyTable.setPlaceholder(new Label("No attendance history in this period."));
         fromPicker.setValue(LocalDate.now().minusMonths(3));
@@ -99,6 +100,7 @@ public class MyScheduleController {
             };
             Label badge = new Label(r.resultText());
             badge.getStyleClass().add(style);
+            if (r.needsCheck()) badge.setStyle("-fx-text-fill: " + r.checkColor() + ";");
             badge.setWrapText(true);
             box.getChildren().add(badge);
         }

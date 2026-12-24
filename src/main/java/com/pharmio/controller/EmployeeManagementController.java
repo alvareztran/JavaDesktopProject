@@ -1,6 +1,6 @@
 package com.pharmio.controller;
 
-import com.pharmio.dao.EmployeeDAO;
+import com.pharmio.service.EmployeeService;
 import com.pharmio.dao.EmployeeDAO.Employee;
 import com.pharmio.util.FxUtil;
 import javafx.collections.FXCollections;
@@ -18,7 +18,7 @@ public class EmployeeManagementController {
     @FXML private TextField searchField;
     @FXML private TableView<Employee> table;
 
-    private final EmployeeDAO dao = new EmployeeDAO();
+    private final EmployeeService service = new EmployeeService();
     private final ObservableList<Employee> data = FXCollections.observableArrayList();
 
     @FXML
@@ -57,7 +57,7 @@ public class EmployeeManagementController {
     }
 
     private void load() {
-        FxUtil.run(() -> data.setAll(dao.findAll()));
+        FxUtil.run(() -> data.setAll(service.findAll()));
     }
 
     private Employee selected() {
@@ -87,7 +87,7 @@ public class EmployeeManagementController {
         TextField email = new TextField(edit ? old.email() : "");
         TextField address = new TextField(edit ? old.address() : "");
         DatePicker hired = new DatePicker(edit ? old.dateHired() : LocalDate.now());
-        ComboBox<String> role = new ComboBox<>(FXCollections.observableArrayList(EmployeeDAO.ROLES));
+        ComboBox<String> role = new ComboBox<>(FXCollections.observableArrayList(EmployeeService.ROLES));
         role.setValue(edit ? old.role() : "Pharmacist");
         TextField username = new TextField(edit ? old.username() : "");
         username.setDisable(edit);
@@ -110,19 +110,12 @@ public class EmployeeManagementController {
         // Keep the dialog open when input is invalid or saving fails
         dialog.getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, event -> {
             try {
-                if (name.getText().isBlank() || hired.getValue() == null || username.getText().isBlank()
-                        || !phone.getText().trim().matches("0\\d{9}")) {
-                    throw new IllegalArgumentException("Fill in all * fields. Phone must be 10 digits starting with 0.");
-                }
-                if (!edit && password.getText().length() < 6) {
-                    throw new IllegalArgumentException("Password must be at least 6 characters.");
-                }
                 Employee e = new Employee(edit ? old.accountId() : 0, edit ? old.staffId() : 0,
-                        edit ? old.code() : null, username.getText().trim(), name.getText().trim(),
-                        role.getValue(), gender.getValue(), dob.getValue(), phone.getText().trim(),
+                        edit ? old.code() : null, blankToNull(username.getText()), blankToNull(name.getText()),
+                        role.getValue(), gender.getValue(), dob.getValue(), blankToNull(phone.getText()),
                         blankToNull(email.getText()), blankToNull(address.getText()), hired.getValue(), true);
-                if (edit) dao.update(e);
-                else dao.create(e, password.getText());
+                if (edit) service.update(e);
+                else service.create(e, password.getText());
             } catch (Exception ex) {
                 FxUtil.error(ex.getMessage());
                 event.consume();
@@ -143,8 +136,7 @@ public class EmployeeManagementController {
         TextInputDialog dialog = new TextInputDialog();
         dialog.setHeaderText("New password for " + e.username() + " (at least 6 characters)");
         dialog.showAndWait().ifPresent(pwd -> FxUtil.run(() -> {
-            if (pwd.length() < 6) throw new IllegalArgumentException("Password must be at least 6 characters.");
-            dao.resetPassword(e, pwd);
+            service.resetPassword(e, pwd);
             FxUtil.info("Password updated.");
         }));
     }
@@ -153,7 +145,7 @@ public class EmployeeManagementController {
     private void handleToggle() {
         Employee e = selected();
         if (e != null && FxUtil.confirm((e.active() ? "Deactivate " : "Activate ") + e.fullName() + "?")) {
-            FxUtil.run(() -> dao.setActive(e, !e.active()));
+            FxUtil.run(() -> service.setActive(e, !e.active()));
             load();
         }
     }

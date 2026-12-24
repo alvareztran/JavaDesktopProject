@@ -1,6 +1,7 @@
 package com.pharmio.controller;
 
-import com.pharmio.dao.AttendanceDAO;
+import com.pharmio.service.AttendanceService;
+import com.pharmio.service.ScheduleService;
 import com.pharmio.dao.ScheduleDAO;
 import com.pharmio.model.AttendanceRecord;
 import com.pharmio.model.UserSession;
@@ -14,7 +15,6 @@ import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.Comparator;
 import java.util.List;
 
 /** Personal schedule and attendance history of the signed-in staff member. */
@@ -25,14 +25,14 @@ public class MyScheduleController {
     @FXML private DatePicker fromPicker, toPicker;
     @FXML private TableView<AttendanceRecord> historyTable;
 
-    private final AttendanceDAO dao = new AttendanceDAO();
+    private final AttendanceService service = new AttendanceService();
     private final UserSession session = UserSession.getInstance();
     private List<ScheduleDAO.Shift> shifts = List.of();
     private YearMonth shown = YearMonth.now();
 
     @FXML
     public void initialize() {
-        FxUtil.run(() -> shifts = new ScheduleDAO().shifts());
+        FxUtil.run(() -> shifts = new ScheduleService().shifts());
         FxUtil.column(historyTable, "Date", r -> FxUtil.DATE.format(r.workDate()));
         FxUtil.column(historyTable, "Shift", AttendanceRecord::shiftTime);
         FxUtil.column(historyTable, "Check-in", AttendanceRecord::checkInText);
@@ -51,9 +51,8 @@ public class MyScheduleController {
         monthLabel.setText(ScheduleGrid.MONTH.format(shown) + " - My Schedule");
         FxUtil.run(() -> {
             List<LocalDate> weeks = ScheduleGrid.weeks(shown);
-            List<AttendanceRecord> records = dao
-                    .find(weeks.get(0), weeks.get(weeks.size() - 1).plusDays(6), session.getStaffId())
-                    .stream().filter(r -> !"CANCELLED".equals(r.sessionStatus())).toList();
+            List<AttendanceRecord> records = service.mySchedule(weeks.get(0),
+                    weeks.get(weeks.size() - 1).plusDays(6), session.getStaffId());
             weeksBox.getChildren().clear();
             for (int i = 0; i < weeks.size(); i++) {
                 LocalDate monday = weeks.get(i);
@@ -88,7 +87,7 @@ public class MyScheduleController {
         } else if ("SCHEDULED".equals(status) && date.equals(LocalDate.now())) {
             box.getChildren().add(button("Check-in", "btn-success", () -> {
                 if (!FxUtil.confirm("Do you want to check in to " + r.shiftTime() + "?")) return;
-                FxUtil.run(() -> dao.checkIn(r.scheduleId(), session.getStaffId(), session.getUsername()));
+                FxUtil.run(() -> service.checkIn(r.scheduleId(), session.getStaffId(), session.getUsername()));
                 refresh();
             }));
         } else {
@@ -127,7 +126,7 @@ public class MyScheduleController {
 
     private void handleCheckOut() {
         if (!FxUtil.confirm("Do you want to check out now?\nYou cannot check in to this shift again.")) return;
-        FxUtil.run(() -> dao.checkOut(session.getStaffId(), session.getUsername()));
+        FxUtil.run(() -> service.checkOut(session.getStaffId(), session.getUsername()));
         refresh();
     }
 
@@ -135,10 +134,7 @@ public class MyScheduleController {
     private void loadHistory() {
         if (fromPicker.getValue() == null || toPicker.getValue() == null) return;
         FxUtil.run(() -> historyTable.getItems().setAll(
-                dao.find(fromPicker.getValue(), toPicker.getValue(), session.getStaffId()).stream()
-                        .filter(r -> r.checkIn() != null || "ABSENT".equals(r.sessionStatus()))
-                        .sorted(Comparator.comparing(AttendanceRecord::workDate).reversed())
-                        .toList()));
+                service.history(fromPicker.getValue(), toPicker.getValue(), session.getStaffId())));
     }
 
     @FXML

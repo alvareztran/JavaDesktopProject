@@ -1,7 +1,6 @@
 package com.pharmio.dao;
 
 import com.pharmio.config.DatabaseConnection;
-import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,10 +11,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Managers can only work with Pharmacist and WarehouseStaff accounts. */
+/** SQL for Pharmacist and WarehouseStaff accounts; business rules are in EmployeeService. */
 public class EmployeeDAO {
-
-    public static final List<String> ROLES = List.of("Pharmacist", "WarehouseStaff");
 
     public record Employee(int accountId, int staffId, String code, String username, String fullName,
             String role, String gender, LocalDate dob, String phone, String email, String address,
@@ -42,8 +39,7 @@ public class EmployeeDAO {
         return list;
     }
 
-    public void create(Employee e, String password) throws SQLException {
-        requireRole(e.role());
+    public void create(Employee e, String passwordHash, String jobTitle) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
@@ -60,7 +56,7 @@ public class EmployeeDAO {
                         "INSERT INTO Staff (staff_code, full_name, gender, dob, phone, email, address, job_title, date_hired) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS)) {
                     Object[] v = {code, e.fullName(), e.gender(), e.dob(), e.phone(), e.email(), e.address(),
-                            jobTitle(e.role()), e.dateHired()};
+                            jobTitle, e.dateHired()};
                     for (int i = 0; i < v.length; i++) {
                         if (v[i] == null) ps.setNull(i + 1, java.sql.Types.NVARCHAR);
                         else ps.setObject(i + 1, v[i]);
@@ -72,7 +68,7 @@ public class EmployeeDAO {
                     }
                 }
                 run(c, "INSERT INTO Account (staff_id, username, password_hash, role) VALUES (?, ?, ?, ?)",
-                        staffId, e.username(), BCrypt.hashpw(password, BCrypt.gensalt()), e.role());
+                        staffId, e.username(), passwordHash, e.role());
                 c.commit();
             } catch (SQLException ex) {
                 c.rollback();
@@ -81,8 +77,7 @@ public class EmployeeDAO {
         }
     }
 
-    public void update(Employee e) throws SQLException {
-        requireRole(e.role());
+    public void update(Employee e, String jobTitle) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
@@ -96,7 +91,7 @@ public class EmployeeDAO {
                 }
                 run(c, "UPDATE Staff SET full_name = ?, gender = ?, dob = ?, phone = ?, email = ?, address = ?, "
                         + "job_title = ?, date_hired = ? WHERE staff_id = ?", e.fullName(), e.gender(), e.dob(),
-                        e.phone(), e.email(), e.address(), jobTitle(e.role()), e.dateHired(), e.staffId());
+                        e.phone(), e.email(), e.address(), jobTitle, e.dateHired(), e.staffId());
                 c.commit();
             } catch (SQLException ex) {
                 c.rollback();
@@ -106,7 +101,6 @@ public class EmployeeDAO {
     }
 
     public void setActive(Employee e, boolean active) throws SQLException {
-        requireRole(e.role());
         try (Connection c = DatabaseConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
@@ -122,11 +116,10 @@ public class EmployeeDAO {
         }
     }
 
-    public void resetPassword(Employee e, String password) throws SQLException {
-        requireRole(e.role());
+    public void resetPassword(Employee e, String passwordHash) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection()) {
             run(c, "UPDATE Account SET password_hash = ? WHERE account_id = ? AND role IN ('Pharmacist', 'WarehouseStaff')",
-                    BCrypt.hashpw(password, BCrypt.gensalt()), e.accountId());
+                    passwordHash, e.accountId());
         }
     }
 
@@ -138,14 +131,6 @@ public class EmployeeDAO {
                 return r.next();
             }
         }
-    }
-
-    private static String jobTitle(String role) {
-        return "Pharmacist".equals(role) ? "Pharmacist" : "Warehouse Staff";
-    }
-
-    private static void requireRole(String role) throws SQLException {
-        if (!ROLES.contains(role)) throw new SQLException("Only Pharmacist and Warehouse Staff accounts can be managed.");
     }
 
     private int run(Connection c, String sql, Object... args) throws SQLException {

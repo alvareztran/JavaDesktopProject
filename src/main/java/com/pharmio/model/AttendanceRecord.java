@@ -11,14 +11,23 @@ import java.util.List;
 /** One WorkSchedule row: both the planned shift and its attendance session. */
 public record AttendanceRecord(int scheduleId, int staffId, String staffCode, String fullName, String role,
         String shiftName, LocalTime start, LocalTime end, LocalDate workDate, String scheduleStatus,
-        LocalDateTime checkIn, LocalDateTime checkOut, String attendanceStatus, String notes) {
+        LocalDateTime checkIn, LocalDateTime checkOut, String attendanceStatus, String notes,
+        boolean workedInShift) {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("dd/MM HH:mm");
 
     public String sessionStatus() {
         if ("Cancelled".equals(scheduleStatus)) return "CANCELLED";
-        if (checkIn == null) return dayPassed() ? "ABSENT" : "SCHEDULED";
+        if (checkIn == null) {
+            if (!shiftEnded()) return "SCHEDULED";
+            // Invoices or warehouse documents made during the shift: the staff member forgot to check in
+            return workedInShift ? "NOT_RECORDED" : "ABSENT";
+        }
         return checkOut == null ? "OPEN" : "COMPLETED";
+    }
+
+    public boolean shiftEnded() {
+        return LocalDateTime.now().isAfter(workDate.atTime(end));
     }
 
     public boolean dayPassed() {
@@ -31,6 +40,7 @@ public record AttendanceRecord(int scheduleId, int staffId, String staffCode, St
         String session = sessionStatus();
         if ("CANCELLED".equals(session) || "SCHEDULED".equals(session)) return list;
         if ("ABSENT".equals(session)) return List.of("Absent");
+        if ("NOT_RECORDED".equals(session)) return List.of("Forgot attendance");
         if ("Late".equals(attendanceStatus)) list.add("Late");
         if ("COMPLETED".equals(session) && checkOut.isBefore(workDate.atTime(end))) list.add("Early leave");
         if ("OPEN".equals(session) && dayPassed()) list.add("Missing check-out");

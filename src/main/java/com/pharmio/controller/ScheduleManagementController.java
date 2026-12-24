@@ -1,6 +1,7 @@
 package com.pharmio.controller;
 
-import com.pharmio.dao.AttendanceDAO;
+import com.pharmio.service.AttendanceService;
+import com.pharmio.service.ScheduleService;
 import com.pharmio.dao.ScheduleDAO;
 import com.pharmio.model.AttendanceRecord;
 import com.pharmio.util.AttendanceNav;
@@ -12,7 +13,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -30,7 +30,8 @@ public class ScheduleManagementController {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE dd/MM", Locale.ENGLISH);
 
-    private final ScheduleDAO dao = new ScheduleDAO();
+    private final ScheduleService service = new ScheduleService();
+    private final AttendanceService attendance = new AttendanceService();
     private final List<YearMonth> months = new ArrayList<>();
     private final List<LocalDate> weekStarts = new ArrayList<>();
     private final List<LocalDate> dayDates = new ArrayList<>();
@@ -41,8 +42,8 @@ public class ScheduleManagementController {
     @FXML
     public void initialize() {
         FxUtil.run(() -> {
-            shifts = dao.shifts();
-            staff = dao.employees();
+            shifts = service.shifts();
+            staff = service.employees();
         });
         shiftBox.getItems().setAll(shifts);
         employeeBox.getItems().setAll(staff);
@@ -90,7 +91,7 @@ public class ScheduleManagementController {
         monthLabel.setText(ScheduleGrid.MONTH.format(shown) + " - Work Schedules");
         FxUtil.run(() -> {
             List<LocalDate> weeks = ScheduleGrid.weeks(shown);
-            List<AttendanceRecord> records = new AttendanceDAO()
+            List<AttendanceRecord> records = attendance
                     .find(weeks.get(0), weeks.get(weeks.size() - 1).plusDays(6), null);
             weeksBox.getChildren().clear();
             for (int i = 0; i < weeks.size(); i++) {
@@ -112,9 +113,9 @@ public class ScheduleManagementController {
             name.setTooltip(new Tooltip(r.role() + " - " + r.resultText()));
             name.setOnAction(e -> editCell(r, shift));
             box.getChildren().add(name);
-            if (finished(date, shift) || r.checkIn() != null) box.getChildren().add(status(r));
+            if (service.isFinished(date, shift) || r.checkIn() != null) box.getChildren().add(status(r));
         }
-        if (box.getChildren().isEmpty() && !finished(date, shift)) {
+        if (box.getChildren().isEmpty() && !service.isFinished(date, shift)) {
             Button add = new Button("+");
             add.setStyle("-fx-background-color: transparent; -fx-text-fill: #94A3B8; -fx-cursor: hand;");
             add.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
@@ -137,13 +138,8 @@ public class ScheduleManagementController {
         return label;
     }
 
-    private boolean finished(LocalDate date, ScheduleDAO.Shift shift) {
-        return date.isBefore(LocalDate.now())
-                || date.equals(LocalDate.now()) && LocalTime.now().isAfter(shift.end());
-    }
-
     private ScheduleDAO.Employee chooseStaff(String header, int excludedId) {
-        List<ScheduleDAO.Employee> options = staff.stream().filter(s -> s.id() != excludedId).toList();
+        List<ScheduleDAO.Employee> options = service.availableStaff(staff, excludedId);
         if (options.isEmpty()) {
             FxUtil.info("No active staff available.");
             return null;
@@ -167,7 +163,7 @@ public class ScheduleManagementController {
     }
 
     private void editCell(AttendanceRecord r, ScheduleDAO.Shift shift) {
-        if (finished(r.workDate(), shift) || r.checkIn() != null) {
+        if (!service.canEdit(r, shift)) {
             if (FxUtil.confirm(r.fullName() + "\n" + describe(shift, r.workDate()) + "\nStatus: " + r.resultText()
                     + "\n\nGo to the attendance details of this shift?")) {
                 AttendanceNav.openAttendance(r);
@@ -185,7 +181,7 @@ public class ScheduleManagementController {
                 save(List.of(r.workDate()), shift, chosen.id(), true, null);
             }
         } else if (answer == remove && FxUtil.confirm("Remove " + r.fullName() + " from this shift?")) {
-            FxUtil.run(() -> dao.cancel(r.scheduleId(), "Removed by manager"));
+            FxUtil.run(() -> service.remove(r.scheduleId()));
             render();
         }
     }
@@ -198,29 +194,24 @@ public class ScheduleManagementController {
             FxUtil.info("Select a shift and a staff member.");
             return;
         }
-        String note = noteField.getText() == null || noteField.getText().isBlank() ? null : noteField.getText().trim();
-        if (note != null && note.length() > 255) {
-            FxUtil.info("Note can be at most 255 characters.");
+        String note;
+        try {
+            note = service.validateNote(noteField.getText());
+        } catch (IllegalArgumentException ex) {
+            FxUtil.info(ex.getMessage());
             return;
         }
         YearMonth month = months.get(monthBox.getSelectionModel().getSelectedIndex());
         int week = weekBox.getSelectionModel().getSelectedIndex();
         int day = dayBox.getSelectionModel().getSelectedIndex();
-        List<LocalDate> dates = new ArrayList<>();
-        if (week > 0 && day > 0) {
-            dates.add(dayDates.get(day - 1));
-        } else {
-            for (LocalDate monday : week > 0 ? List.of(weekStarts.get(week - 1)) : weekStarts) {
-                for (int d = 0; d < 7; d++) dates.add(monday.plusDays(d));
-            }
-        }
-        dates.removeIf(date -> finished(date, shift));
+        List<LocalDate> dates = service.buildDates(week > 0 ? List.of(weekStarts.get(week - 1)) : weekStarts,
+                week > 0 && day > 0 ? dayDates.get(day - 1) : null, shift);
         if (dates.isEmpty()) {
             FxUtil.info("There are no upcoming dates in this selection.");
             return;
         }
         FxUtil.run(() -> {
-            List<String> conflicts = dao.conflicts(dates, shift.id(), employee.id());
+            List<String> conflicts = service.conflicts(dates, shift, employee.id());
             boolean replace = false;
             if (!conflicts.isEmpty()) {
                 ButtonType yes = new ButtonType("Replace", ButtonBar.ButtonData.YES);
@@ -244,7 +235,7 @@ public class ScheduleManagementController {
 
     private void save(List<LocalDate> dates, ScheduleDAO.Shift shift, int staffId, boolean replace, String note) {
         FxUtil.run(() -> {
-            var result = dao.assign(dates, shift, staffId, replace, note);
+            var result = service.assign(dates, shift, staffId, replace, note);
             FxUtil.info("Saved " + result.saved() + " shift(s)."
                     + (result.skipped().isEmpty() ? "" : "\nSkipped:\n" + String.join("\n", result.skipped())));
         });

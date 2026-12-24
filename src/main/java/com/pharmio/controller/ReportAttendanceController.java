@@ -1,6 +1,7 @@
 package com.pharmio.controller;
 
-import com.pharmio.dao.AttendanceDAO;
+import com.pharmio.service.AttendanceService;
+import com.pharmio.service.ScheduleService;
 import com.pharmio.dao.ScheduleDAO;
 import com.pharmio.model.AttendanceRecord;
 import com.pharmio.util.AttendanceNav;
@@ -25,6 +26,7 @@ public class ReportAttendanceController {
     private static final String ALL_STAFF = "All staff", ALL_ROLES = "All roles",
             ALL_SHIFTS = "All shifts", ALL_ISSUES = "All results";
 
+    private final AttendanceService service = new AttendanceService();
     private Map<String, String> roleByStaff = Map.of();
 
     @FXML
@@ -32,13 +34,14 @@ public class ReportAttendanceController {
         fromPicker.setValue(LocalDate.now().withDayOfMonth(1));
         toPicker.setValue(LocalDate.now());
         fill(roleBox, ALL_ROLES, List.of("Pharmacist", "WarehouseStaff"));
-        fill(issueBox, ALL_ISSUES, List.of("Completed", "Late", "Early leave", "Absent", "Missing check-out", "Cancelled"));
+        fill(issueBox, ALL_ISSUES, List.of("Completed", "Late", "Early leave", "Forgot attendance", "Absent",
+                "Missing check-out", "Cancelled"));
         FxUtil.run(() -> {
-            fill(shiftBox, ALL_SHIFTS, new ScheduleDAO().shifts().stream().map(ScheduleDAO.Shift::name).toList());
-            List<ScheduleDAO.Employee> staff = new ScheduleDAO().employees();
-            fill(employeeBox, ALL_STAFF, staff.stream().map(e -> e.code() + " - " + e.name()).toList());
+            fill(shiftBox, ALL_SHIFTS, new ScheduleService().shifts().stream().map(ScheduleDAO.Shift::name).toList());
+            List<ScheduleDAO.Employee> staff = new ScheduleService().employees();
+            fill(employeeBox, ALL_STAFF, staff.stream().map(e -> AttendanceService.staffKey(e.code(), e.name())).toList());
             roleByStaff = staff.stream().collect(Collectors.toMap(
-                    e -> e.code() + " - " + e.name(), ScheduleDAO.Employee::role, (a, b) -> a));
+                    e -> AttendanceService.staffKey(e.code(), e.name()), ScheduleDAO.Employee::role, (a, b) -> a));
         });
         FxUtil.column(issueTable, "Date", r -> FxUtil.DATE.format(r.workDate()));
         FxUtil.column(issueTable, "Staff", AttendanceRecord::fullName);
@@ -92,55 +95,31 @@ public class ReportAttendanceController {
         box.setValue(all);
     }
 
-    private boolean matches(ComboBox<String> box, String all, String value) {
-        return box.getValue() == null || all.equals(box.getValue()) || box.getValue().equals(value);
+    private String chosen(ComboBox<String> box, String all) {
+        return all.equals(box.getValue()) ? null : box.getValue();
     }
 
     @FXML
     private void load() {
-        if (fromPicker.getValue() == null || toPicker.getValue() == null
-                || fromPicker.getValue().isAfter(toPicker.getValue())) {
-            FxUtil.info("Invalid date range.");
-            return;
-        }
         FxUtil.run(() -> {
-            List<AttendanceRecord> rows = new AttendanceDAO()
-                    .find(fromPicker.getValue(), toPicker.getValue(), null).stream()
-                    .filter(r -> matches(employeeBox, ALL_STAFF, r.staffCode() + " - " + r.fullName()))
-                    .filter(r -> matches(roleBox, ALL_ROLES, r.role()))
-                    .filter(r -> matches(shiftBox, ALL_SHIFTS, r.shiftName()))
-                    .toList();
-            // Worked time is only shown for one selected staff member
-            long minutes = ALL_STAFF.equals(employeeBox.getValue()) ? 0
-                    : rows.stream().mapToLong(AttendanceRecord::workedMinutes).sum();
+            AttendanceService.Report report = service.report(fromPicker.getValue(), toPicker.getValue(),
+                    new AttendanceService.Filter(chosen(employeeBox, ALL_STAFF), chosen(roleBox, ALL_ROLES),
+                            chosen(shiftBox, ALL_SHIFTS), chosen(issueBox, ALL_ISSUES)));
             statsPane.getChildren().setAll(
-                    card("Completed sessions", count(rows, "COMPLETED"), "kpi-value-success"),
-                    card("Completed well", rows.stream().filter(r -> "Completed".equals(r.resultText())).count(),
-                            "kpi-value-success"),
-                    card("Total hours", String.format("%.1f", minutes / 60.0), "kpi-value-primary"),
-                    card("Total minutes", minutes, "kpi-value-primary"),
-                    card("Days attended", rows.stream().filter(r -> r.checkIn() != null)
-                            .map(r -> r.staffId() + "|" + r.workDate()).distinct().count(), "kpi-value"),
-                    card("Open sessions", count(rows, "OPEN"), "kpi-value"),
-                    card("Cancelled", count(rows, "CANCELLED"), "kpi-value"),
-                    card("Late", issues(rows, "Late"), "kpi-value-warning"),
-                    card("Early leave", issues(rows, "Early leave"), "kpi-value-warning"),
-                    card("Absent", issues(rows, "Absent"), "kpi-value-danger"),
-                    card("Missing check-out", issues(rows, "Missing check-out"), "kpi-value-danger"));
-            // Upcoming shifts that have not been attended yet are left out
-            issueTable.getItems().setAll(rows.stream().filter(r -> !"SCHEDULED".equals(r.sessionStatus()))
-                    .filter(r -> ALL_ISSUES.equals(issueBox.getValue()) || r.issues().contains(issueBox.getValue())
-                            || r.resultText().equals(issueBox.getValue()))
-                    .toList());
+                    card("Completed sessions", report.completed(), "kpi-value-success"),
+                    card("Completed well", report.completedWell(), "kpi-value-success"),
+                    card("Total hours", String.format("%.1f", report.minutes() / 60.0), "kpi-value-primary"),
+                    card("Total minutes", report.minutes(), "kpi-value-primary"),
+                    card("Days attended", report.daysAttended(), "kpi-value"),
+                    card("Open sessions", report.open(), "kpi-value"),
+                    card("Cancelled", report.cancelled(), "kpi-value"),
+                    card("Late", report.late(), "kpi-value-warning"),
+                    card("Early leave", report.earlyLeave(), "kpi-value-warning"),
+                    card("Forgot attendance", report.forgot(), "kpi-value-warning"),
+                    card("Absent", report.absent(), "kpi-value-danger"),
+                    card("Missing check-out", report.missingCheckOut(), "kpi-value-danger"));
+            issueTable.getItems().setAll(report.rows());
         });
-    }
-
-    private long count(List<AttendanceRecord> rows, String session) {
-        return rows.stream().filter(r -> session.equals(r.sessionStatus())).count();
-    }
-
-    private long issues(List<AttendanceRecord> rows, String issue) {
-        return rows.stream().filter(r -> r.issues().contains(issue)).count();
     }
 
     private VBox card(String title, Object value, String style) {

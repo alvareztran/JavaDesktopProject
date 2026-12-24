@@ -1,6 +1,7 @@
 package com.pharmio.controller;
 
-import com.pharmio.dao.AttendanceDAO;
+import com.pharmio.service.AttendanceService;
+import com.pharmio.service.ScheduleService;
 import com.pharmio.dao.ScheduleDAO;
 import com.pharmio.model.AttendanceRecord;
 import com.pharmio.util.FxUtil;
@@ -16,7 +17,7 @@ public class AttendanceMonitoringController {
     @FXML private ListView<ScheduleDAO.Employee> staffList;
     @FXML private TableView<AttendanceRecord> table;
 
-    private final AttendanceDAO dao = new AttendanceDAO();
+    private final AttendanceService service = new AttendanceService();
 
     @FXML
     public void initialize() {
@@ -34,7 +35,7 @@ public class AttendanceMonitoringController {
             }
         });
         staffList.getItems().add(null);
-        FxUtil.run(() -> staffList.getItems().addAll(new ScheduleDAO().employees()));
+        FxUtil.run(() -> staffList.getItems().addAll(new ScheduleService().employees()));
         staffList.getSelectionModel().selectFirst();
         staffList.getSelectionModel().selectedIndexProperty().addListener((o, a, b) -> load());
         load();
@@ -44,7 +45,7 @@ public class AttendanceMonitoringController {
     private void load() {
         if (fromPicker.getValue() == null || toPicker.getValue() == null) return;
         ScheduleDAO.Employee staff = staffList.getSelectionModel().getSelectedItem();
-        FxUtil.run(() -> table.getItems().setAll(dao.find(fromPicker.getValue(), toPicker.getValue(),
+        FxUtil.run(() -> table.getItems().setAll(service.find(fromPicker.getValue(), toPicker.getValue(),
                 staff == null ? null : staff.id())));
     }
 
@@ -64,13 +65,12 @@ public class AttendanceMonitoringController {
     @FXML
     private void handleSaveNote() {
         AttendanceRecord r = table.getSelectionModel().getSelectedItem();
-        String note = noteField.getText() == null ? "" : noteField.getText().trim();
-        if (r == null || note.length() > 255) {
-            FxUtil.info("Select a row and enter a note of up to 255 characters.");
+        if (r == null) {
+            FxUtil.info("Select a row first.");
             return;
         }
         FxUtil.run(() -> {
-            dao.saveNote(r.scheduleId(), note);
+            service.saveNote(r.scheduleId(), noteField.getText());
             load();
             FxUtil.info("Saved. The staff member can see this note.");
         });

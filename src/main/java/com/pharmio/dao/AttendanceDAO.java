@@ -23,13 +23,24 @@ public class AttendanceDAO {
         String sql = """
                 SELECT ws.schedule_id, ws.staff_id, s.staff_code, s.full_name, a.role,
                        sh.shift_name, sh.start_time, sh.end_time, ws.work_date, ws.schedule_status,
-                       ws.check_in_time, ws.check_out_time, ws.attendance_status, ws.notes
+                       ws.check_in_time, ws.check_out_time, ws.attendance_status, ws.notes,
+                       CASE WHEN a.role = 'Pharmacist' AND EXISTS (SELECT 1 FROM Invoice i
+                                 WHERE i.staff_id = ws.staff_id AND i.invoice_date BETWEEN t.starts AND t.ends)
+                              OR a.role = 'WarehouseStaff' AND (
+                                 EXISTS (SELECT 1 FROM ImportReceipt ir WHERE ir.staff_id = ws.staff_id
+                                         AND ir.status <> 'Cancelled' AND ir.import_date BETWEEN t.starts AND t.ends)
+                                 OR EXISTS (SELECT 1 FROM Stocktake st WHERE st.staff_id = ws.staff_id
+                                         AND st.status <> 'Cancelled' AND st.stocktake_date BETWEEN t.starts AND t.ends))
+                            THEN 1 ELSE 0 END
                 FROM WorkSchedule ws
                 JOIN Staff s ON s.staff_id = ws.staff_id
                 JOIN WorkShift sh ON sh.shift_id = ws.shift_id
                 CROSS APPLY (SELECT TOP 1 role FROM Account
                              WHERE staff_id = s.staff_id AND role IN ('Pharmacist', 'WarehouseStaff')
                              ORDER BY status DESC, account_id) a
+                CROSS APPLY (SELECT
+                     DATEADD(SECOND, DATEDIFF(SECOND, CAST('00:00' AS TIME), sh.start_time), CAST(ws.work_date AS DATETIME2)) AS starts,
+                     DATEADD(SECOND, DATEDIFF(SECOND, CAST('00:00' AS TIME), sh.end_time), CAST(ws.work_date AS DATETIME2)) AS ends) t
                 WHERE ws.work_date BETWEEN ? AND ?
                 """ + (staffId == null ? "" : " AND ws.staff_id = ?")
                 + " ORDER BY ws.work_date, sh.start_time, s.full_name";
@@ -46,7 +57,7 @@ public class AttendanceDAO {
                             r.getObject(7, LocalTime.class), r.getObject(8, LocalTime.class),
                             r.getObject(9, LocalDate.class), r.getString(10),
                             r.getObject(11, LocalDateTime.class), r.getObject(12, LocalDateTime.class),
-                            r.getString(13), r.getString(14)));
+                            r.getString(13), r.getString(14), r.getBoolean(15)));
                 }
             }
         }
@@ -72,13 +83,14 @@ public class AttendanceDAO {
                         FROM WorkSchedule ws JOIN WorkShift sh ON sh.shift_id = ws.shift_id
                         WHERE ws.schedule_id = ? AND ws.staff_id = ? AND ws.check_in_time IS NULL
                           AND ws.schedule_status <> 'Cancelled'
-                          AND ws.work_date = CAST(SYSDATETIME() AS DATE)""";
+                          AND ws.work_date = CAST(SYSDATETIME() AS DATE)
+                          AND CAST(SYSDATETIME() AS TIME) <= sh.end_time""";
                 try (PreparedStatement ps = c.prepareStatement(sql)) {
                     ps.setInt(1, LATE_GRACE_MINUTES);
                     ps.setInt(2, scheduleId);
                     ps.setInt(3, staffId);
                     if (ps.executeUpdate() == 0) {
-                        throw new SQLException("You can only check in to a shift assigned to you today.");
+                        throw new SQLException("You can only check in to a shift assigned to you today, before it ends.");
                     }
                 }
                 c.commit();

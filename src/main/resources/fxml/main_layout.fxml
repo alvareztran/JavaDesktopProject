@@ -65,6 +65,8 @@
                         styleClass="nav-button" onAction="#showStocktaking"/>
                 <Button fx:id="navCustomers" text="Customers" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showCustomers"/>
+                <Button fx:id="navPromotions" text="Promotions" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showPromotions"/>
 
                 <!-- Expandable Statistics & Reports -->
                 <Button fx:id="navReportsToggle" text="Statistics &amp; Reports  ▾" maxWidth="Infinity"

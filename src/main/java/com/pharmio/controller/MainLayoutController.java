@@ -32,6 +32,7 @@ public class MainLayoutController {
     @FXML private Button navStockAlerts;
     @FXML private Button navStocktaking;
     @FXML private Button navCustomers;
+    @FXML private Button navPromotions;
 
     @FXML private Button navReportsToggle;
     @FXML private VBox reportsSubMenu;
@@ -48,7 +49,7 @@ public class MainLayoutController {
     @FXML
     public void initialize() {
         navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories, navSuppliers,
-                navBatchImports, navStockAlerts, navStocktaking, navCustomers, navReportsToggle);
+                navBatchImports, navStockAlerts, navStocktaking, navCustomers, navPromotions, navReportsToggle);
         subNavButtons = List.of(navReportCategory, navReportSupplier, navReportCustomers, navReportSalesRevenue);
 
         UserSession session = UserSession.getInstance();
@@ -85,6 +86,7 @@ public class MainLayoutController {
         setNavVisible(navStockAlerts, isAdmin || isWarehouse);
         setNavVisible(navStocktaking, isAdmin || isWarehouse);
         setNavVisible(navCustomers, isAdmin || isPharmacist);
+        setNavVisible(navPromotions, isAdmin || isManager);
 
         if (isAdmin || isManager) {
             showDashboard();
@@ -216,6 +218,12 @@ public class MainLayoutController {
         loadView("/fxml/customer_management.fxml");
     }
 
+    @FXML
+    private void showPromotions() {
+        setActiveNav(navPromotions, "Manage Promotional Campaigns");
+        loadView("/fxml/promotion_management.fxml");
+    }
+
     private void loadView(String fxmlPath) {
         try {
             if (com.pharmio.util.DevHotReloader.isDevMode()) {
@@ -272,6 +280,7 @@ public class MainLayoutController {
         if (btn == navStockAlerts) return LucideIcon.Icon.FILTER;
         if (btn == navStocktaking) return LucideIcon.Icon.CHECK_CIRCLE;
         if (btn == navReportsToggle) return LucideIcon.Icon.BAR_CHART;
+        if (btn == navPromotions) return LucideIcon.Icon.TAG;
         return LucideIcon.Icon.USER_ROUND_CHECK;
     }
 

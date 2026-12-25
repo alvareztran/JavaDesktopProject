@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.pharmio.controller.ReportAttendanceController" spacing="14">
+    <FlowPane hgap="10" vgap="10" styleClass="card" style="-fx-padding: 14;">
+        <Label text="From"/>
+        <DatePicker fx:id="fromPicker"/>
+        <Label text="To"/>
+        <DatePicker fx:id="toPicker"/>
+        <ComboBox fx:id="employeeBox" prefWidth="220"/>
+        <ComboBox fx:id="roleBox"/>
+        <ComboBox fx:id="shiftBox"/>
+        <ComboBox fx:id="issueBox"/>
+        <Button text="View Report" onAction="#load" styleClass="btn-primary"/>
+    </FlowPane>
+    <FlowPane fx:id="statsPane" hgap="10" vgap="10" minHeight="-Infinity"/>
+    <Label text="Attendance sessions (click a row to add a note)" styleClass="section-title"/>
+    <TableView fx:id="issueTable" VBox.vgrow="ALWAYS" minHeight="180"/>
+</VBox>

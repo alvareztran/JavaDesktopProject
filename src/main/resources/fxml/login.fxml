@@ -24,9 +24,9 @@
 
         <!-- Brand Header -->
         <VBox alignment="CENTER" spacing="6">
-            <ImageView fitWidth="64" fitHeight="64" preserveRatio="true">
+            <ImageView fitWidth="384" fitHeight="384" preserveRatio="true">
                 <image>
-                    <Image url="@/images/pharmio-logo.png"/>
+                    <Image url="@/images/pharmio-logo-blue.png"/>
                 </image>
             </ImageView>
             <Label text="PHARMIO" styleClass="sidebar-brand" style="-fx-font-size: 28px;"/>

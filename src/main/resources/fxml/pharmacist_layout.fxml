@@ -20,7 +20,7 @@
 
     <!-- Left Sidebar (matches Admin White & Blue theme) -->
     <left>
-        <VBox prefWidth="240" spacing="8" styleClass="sidebar">
+        <VBox fx:id="sidebar" prefWidth="240" spacing="8" styleClass="sidebar">
             <padding>
                 <Insets top="24" right="16" bottom="24" left="16"/>
             </padding>
@@ -61,7 +61,7 @@
             <Region VBox.vgrow="ALWAYS"/>
 
             <!-- Footer -->
-            <Label text="v1.0 • Pharmio Pharmacy" styleClass="text-secondary">
+            <Label text="Pharmio Pharmacy" styleClass="text-secondary">
                 <padding>
                     <Insets left="8"/>
                 </padding>
@@ -79,6 +79,9 @@
                         <Insets top="12" right="28" bottom="12" left="28"/>
                     </padding>
 
+                    <Button fx:id="toggleSidebarBtn" text="☰" onAction="#toggleSidebar"
+                            styleClass="btn-secondary" prefWidth="40" minWidth="40" prefHeight="36"
+                            accessibleText="Hide or show navigation"/>
                     <VBox alignment="CENTER_LEFT" spacing="2">
                         <Label fx:id="pageTitleLabel" text="Point of Sale (POS)" styleClass="page-title"/>
                         <Label fx:id="pageSubtitleLabel" text="Search medicines, prescription dispensing, drug safety checks &amp; invoicing"

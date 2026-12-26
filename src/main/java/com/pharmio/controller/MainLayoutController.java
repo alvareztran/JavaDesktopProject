@@ -14,42 +14,74 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 
 /**
- * Controller for the Main Application Layout (Sidebar, Top Bar, and Content Area).
+ * Controller for the Main Application Layout (Sidebar, Top Bar, and Content
+ * Area).
  */
 public class MainLayoutController {
 
-    @FXML private Label pageTitleLabel;
-    @FXML private Label userNameLabel;
-    @FXML private Label userRoleLabel;
-    @FXML private StackPane contentArea;
+    @FXML
+    private Label pageTitleLabel;
+    @FXML
+    private Label userNameLabel;
+    @FXML
+    private Label userRoleLabel;
+    @FXML
+    private StackPane contentArea;
+    @FXML
+    private VBox sidebar;
+    @FXML
+    private Button toggleSidebarBtn;
 
-    @FXML private Button navDashboard;
-    @FXML private Button navUsers;
-    @FXML private Button navMedicines;
-    @FXML private Button navCategories;
-    @FXML private Button navSuppliers;
-    @FXML private Button navBatchImports;
-    @FXML private Button navStockAlerts;
-    @FXML private Button navStocktaking;
-    @FXML private Button navCustomers;
-    @FXML private Button navPromotions;
+    @FXML
+    private Button navDashboard;
+    @FXML
+    private Button navUsers;
+    @FXML
+    private Button navMedicines;
+    @FXML
+    private Button navCategories;
+    @FXML
+    private Button navSuppliers;
+    @FXML
+    private Button navBatchImports;
+    @FXML
+    private Button navStockAlerts;
+    @FXML
+    private Button navStocktaking;
+    @FXML
+    private Button navCustomers;
+    @FXML
+    private Button navPromotions;
+    @FXML
+    private Button navSchedules;
+    @FXML
+    private Button navAttendance;
 
-    @FXML private Button navReportsToggle;
-    @FXML private VBox reportsSubMenu;
-    @FXML private Button navReportCategory;
-    @FXML private Button navReportSupplier;
-    @FXML private Button navReportCustomers;
-    @FXML private Button navReportSalesRevenue;
+    @FXML
+    private Button navReportsToggle;
+    @FXML
+    private VBox reportsSubMenu;
+    @FXML
+    private Button navReportCategory;
+    @FXML
+    private Button navReportSupplier;
+    @FXML
+    private Button navReportCustomers;
+    @FXML
+    private Button navReportSalesRevenue;
 
-    @FXML private Button logoutBtn;
+    @FXML
+    private Button logoutBtn;
 
     private List<Button> navButtons;
     private List<Button> subNavButtons;
+    private boolean sidebarHidden;
 
     @FXML
     public void initialize() {
         navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories, navSuppliers,
-                navBatchImports, navStockAlerts, navStocktaking, navCustomers, navPromotions, navReportsToggle);
+                navBatchImports, navStockAlerts, navStocktaking, navCustomers, navPromotions,
+                navSchedules, navAttendance, navReportsToggle);
         subNavButtons = List.of(navReportCategory, navReportSupplier, navReportCustomers, navReportSalesRevenue);
 
         UserSession session = UserSession.getInstance();
@@ -82,11 +114,13 @@ public class MainLayoutController {
         setNavVisible(navMedicines, isAdmin || isPharmacist);
         setNavVisible(navCategories, isAdmin);
         setNavVisible(navSuppliers, isAdmin || isWarehouse);
-        setNavVisible(navBatchImports, isAdmin || isWarehouse);
-        setNavVisible(navStockAlerts, isAdmin || isWarehouse);
-        setNavVisible(navStocktaking, isAdmin || isWarehouse);
+        setNavVisible(navBatchImports, isWarehouse);
+        setNavVisible(navStockAlerts, isWarehouse);
+        setNavVisible(navStocktaking, isWarehouse);
         setNavVisible(navCustomers, isAdmin || isPharmacist);
         setNavVisible(navPromotions, isAdmin || isManager);
+        setNavVisible(navSchedules, isManager);
+        setNavVisible(navAttendance, isManager);
 
         if (isAdmin || isManager) {
             showDashboard();
@@ -104,6 +138,15 @@ public class MainLayoutController {
             btn.setVisible(visible);
             btn.setManaged(visible);
         }
+    }
+
+    @FXML
+    private void toggleSidebar() {
+        sidebarHidden = !sidebarHidden;
+        sidebar.setVisible(!sidebarHidden);
+        sidebar.setManaged(!sidebarHidden);
+        toggleSidebarBtn.setText(sidebarHidden ? "☰" : "×");
+        toggleSidebarBtn.setAccessibleText(sidebarHidden ? "Show navigation" : "Hide navigation");
     }
 
     @FXML
@@ -224,6 +267,18 @@ public class MainLayoutController {
         loadView("/fxml/promotion_management.fxml");
     }
 
+    @FXML
+    private void showSchedules() {
+        setActiveNav(navSchedules, "Work Schedule Management");
+        loadView("/fxml/schedule_management.fxml");
+    }
+
+    @FXML
+    private void showAttendance() {
+        setActiveNav(navAttendance, "Attendance Monitoring");
+        loadView("/fxml/attendance_monitoring.fxml");
+    }
+
     private void loadView(String fxmlPath) {
         try {
             if (com.pharmio.util.DevHotReloader.isDevMode()) {
@@ -240,13 +295,14 @@ public class MainLayoutController {
     @FXML
     private void handleLogout() {
         UserSession.clear();
-        SceneNavigator.navigateTo("/fxml/login.fxml", "Pharmio - Sign In", 900, 620, true);
+        SceneNavigator.navigatePreservingWindow("/fxml/login.fxml", "Pharmio - Sign In");
     }
 
     private void setActiveNav(Button activeBtn, String pageTitle) {
         pageTitleLabel.setText(pageTitle);
         for (Button btn : navButtons) {
-            if (btn == null) continue;
+            if (btn == null)
+                continue;
             boolean isActive = btn == activeBtn;
             btn.getStyleClass().removeAll("nav-button", "nav-button-active");
             btn.getStyleClass().add(isActive ? "nav-button-active" : "nav-button");
@@ -254,7 +310,8 @@ public class MainLayoutController {
             btn.setGraphicTextGap(10);
         }
         for (Button sub : subNavButtons) {
-            if (sub == null) continue;
+            if (sub == null)
+                continue;
             sub.getStyleClass().removeAll("nav-sub-button", "nav-sub-button-active");
             sub.getStyleClass().add("nav-sub-button");
         }
@@ -263,7 +320,8 @@ public class MainLayoutController {
     private void setActiveSubNav(Button activeSubBtn, String pageTitle) {
         setActiveNav(null, pageTitle);
         for (Button sub : subNavButtons) {
-            if (sub == null) continue;
+            if (sub == null)
+                continue;
             boolean isActive = sub == activeSubBtn;
             sub.getStyleClass().removeAll("nav-sub-button", "nav-sub-button-active");
             sub.getStyleClass().add(isActive ? "nav-sub-button-active" : "nav-sub-button");
@@ -271,16 +329,30 @@ public class MainLayoutController {
     }
 
     private LucideIcon.Icon getIconForNav(Button btn) {
-        if (btn == navDashboard) return LucideIcon.Icon.LAYOUT_DASHBOARD;
-        if (btn == navUsers) return LucideIcon.Icon.USERS;
-        if (btn == navMedicines) return LucideIcon.Icon.PILL;
-        if (btn == navCategories) return LucideIcon.Icon.GRID;
-        if (btn == navSuppliers) return LucideIcon.Icon.TRUCK;
-        if (btn == navBatchImports) return LucideIcon.Icon.DATABASE;
-        if (btn == navStockAlerts) return LucideIcon.Icon.FILTER;
-        if (btn == navStocktaking) return LucideIcon.Icon.CHECK_CIRCLE;
-        if (btn == navReportsToggle) return LucideIcon.Icon.BAR_CHART;
-        if (btn == navPromotions) return LucideIcon.Icon.TAG;
+        if (btn == navDashboard)
+            return LucideIcon.Icon.LAYOUT_DASHBOARD;
+        if (btn == navUsers)
+            return LucideIcon.Icon.USERS;
+        if (btn == navMedicines)
+            return LucideIcon.Icon.PILL;
+        if (btn == navCategories)
+            return LucideIcon.Icon.GRID;
+        if (btn == navSuppliers)
+            return LucideIcon.Icon.TRUCK;
+        if (btn == navBatchImports)
+            return LucideIcon.Icon.DATABASE;
+        if (btn == navStockAlerts)
+            return LucideIcon.Icon.FILTER;
+        if (btn == navStocktaking)
+            return LucideIcon.Icon.CHECK_CIRCLE;
+        if (btn == navReportsToggle)
+            return LucideIcon.Icon.BAR_CHART;
+        if (btn == navPromotions)
+            return LucideIcon.Icon.TAG;
+        if (btn == navSchedules)
+            return LucideIcon.Icon.CLOCK;
+        if (btn == navAttendance)
+            return LucideIcon.Icon.CLIPBOARD_CHECK;
         return LucideIcon.Icon.USER_ROUND_CHECK;
     }
 

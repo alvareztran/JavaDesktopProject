@@ -21,7 +21,7 @@
 
     <!-- Left Sidebar -->
     <left>
-        <VBox prefWidth="240" spacing="8" styleClass="sidebar">
+        <VBox fx:id="sidebar" prefWidth="240" spacing="8" styleClass="sidebar">
             <padding>
                 <Insets top="24" right="16" bottom="24" left="16"/>
             </padding>
@@ -66,6 +66,10 @@
                             styleClass="nav-button" onAction="#showCustomers"/>
                     <Button fx:id="navPromotions" text="Promotions" maxWidth="Infinity"
                             styleClass="nav-button" onAction="#showPromotions"/>
+                    <Button fx:id="navSchedules" text="Work Schedules" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showSchedules"/>
+                    <Button fx:id="navAttendance" text="Attendance" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showAttendance"/>
 
                     <!-- Expandable Statistics & Reports -->
                     <Button fx:id="navReportsToggle" text="Statistics &amp; Reports  ▾" maxWidth="Infinity"
@@ -84,7 +88,7 @@
             </ScrollPane>
 
             <!-- Footer -->
-            <Label text="Pharmio Pharmacy | v1.0" styleClass="text-secondary">
+            <Label text="Pharmio Pharmacy ©" styleClass="text-secondary">
                 <padding>
                     <Insets left="8"/>
                 </padding>
@@ -102,6 +106,9 @@
                         <Insets top="12" right="28" bottom="12" left="28"/>
                     </padding>
 
+                    <Button fx:id="toggleSidebarBtn" text="☰" onAction="#toggleSidebar"
+                            styleClass="btn-secondary" prefWidth="40" minWidth="40" prefHeight="36"
+                            accessibleText="Hide or show navigation"/>
                     <Label fx:id="pageTitleLabel" text="Dashboard &amp; Reports" styleClass="page-title"/>
 
                     <Region HBox.hgrow="ALWAYS"/>

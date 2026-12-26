@@ -30,7 +30,7 @@ public final class AttendanceNav {
         List<Button> mine = new ArrayList<>();
         Context ctx = new Context(mine, titleLabel, content, resetOtherButtons);
 
-        if ("Manager".equalsIgnoreCase(role) || "Admin".equalsIgnoreCase(role)) {
+        if ("Manager".equalsIgnoreCase(role)) {
             int at = nav.getChildren().indexOf(reportsToggle);
             nav.getChildren().add(at++, ctx.button("Staff", "Staff Management", "employee_management", false));
             nav.getChildren().add(at++, ctx.button("Work Schedules", "Work Schedule Management", "schedule_management", false));
@@ -79,8 +79,15 @@ public final class AttendanceNav {
         b.getStyleClass().removeAll(base, base + "-active");
         b.getStyleClass().add(active ? base + "-active" : base);
         if (!sub) {
-            b.setGraphic(LucideIcon.create(LucideIcon.Icon.USER_ROUND_CHECK, 18, active ? "#1E40AF" : "#DBEAFE"));
+            LucideIcon.Icon icon = switch (String.valueOf(b.getText())) {
+                case "Staff" -> LucideIcon.Icon.USERS;
+                case "Work Schedules", "My Schedule" -> LucideIcon.Icon.CLOCK;
+                case "Attendance" -> LucideIcon.Icon.CLIPBOARD_CHECK;
+                default -> LucideIcon.Icon.USER_ROUND_CHECK;
+            };
+            b.setGraphic(LucideIcon.create(icon, 18, active ? "#1E40AF" : "#DBEAFE"));
             b.setGraphicTextGap(10);
         }
     }
 }
+

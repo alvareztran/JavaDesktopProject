@@ -22,10 +22,9 @@ public class DatabaseConnection {
         public static Connection getConnection()
                         throws SQLException {
 
-                LOGGER.info("Connecting to SQL Server database...");
                 try {
-                        Connection conn = DriverManager.getConnection(URL, "sa", "sqladmin");
-                        LOGGER.info("Connected to SQL Server database successfully.");
+                        // Connection conn = DriverManager.getConnection(URL, "sa", "sqladmin");
+                        Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
                         return conn;
                 } catch (SQLException e) {
                         LOGGER.log(Level.SEVERE, "Failed to connect to SQL Server database: " + e.getMessage(), e);

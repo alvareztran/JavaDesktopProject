@@ -30,6 +30,8 @@ public class PharmacistLayoutController {
     @FXML private Label userNameLabel;
     @FXML private Label userRoleLabel;
     @FXML private StackPane contentArea;
+    @FXML private VBox sidebar;
+    @FXML private Button toggleSidebarBtn;
 
     @FXML private Button navSalesPos;
     @FXML private Button navSalesHistory;
@@ -38,6 +40,7 @@ public class PharmacistLayoutController {
     @FXML private Button logoutBtn;
 
     private List<Button> navButtons;
+    private boolean sidebarHidden;
 
     @FXML
     public void initialize() {
@@ -121,7 +124,16 @@ public class PharmacistLayoutController {
     private void handleLogout() {
         activeInstance = null;
         UserSession.clear();
-        SceneNavigator.navigateTo("/fxml/login.fxml", "Pharmio - Sign In", 900, 620, false);
+        SceneNavigator.navigatePreservingWindow("/fxml/login.fxml", "Pharmio - Sign In");
+    }
+
+    @FXML
+    private void toggleSidebar() {
+        sidebarHidden = !sidebarHidden;
+        sidebar.setVisible(!sidebarHidden);
+        sidebar.setManaged(!sidebarHidden);
+        toggleSidebarBtn.setText(sidebarHidden ? "☰" : "×");
+        toggleSidebarBtn.setAccessibleText(sidebarHidden ? "Show navigation" : "Hide navigation");
     }
 
     private Object loadView(String fxmlPath) {

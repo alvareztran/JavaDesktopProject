@@ -19,6 +19,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.io.File;
@@ -29,7 +30,7 @@ import java.util.*;
 
 /**
  * Controller for Pharmacist POS Sales:
- * Product search -> Cart -> Prescription (Rx) & Drug Safety Check -> Payment -> Invoice Export.
+ * Product search -> Cart -> Prescription (Rx) & Drug Safety Check -> Payment -> Visual Invoice Export.
  */
 public class SalesPosController {
 
@@ -153,7 +154,7 @@ public class SalesPosController {
         });
 
         prodRxCol.setCellValueFactory(c -> new SimpleStringProperty(
-                c.getValue().isPrescriptionRequired() ? "Rx" : (c.getValue().isMedicine() ? "OTC" : "TPCN")
+                c.getValue().isPrescriptionRequired() ? "Rx" : (c.getValue().isMedicine() ? "OTC" : "SUP")
         ));
         prodRxCol.setCellFactory(col -> new TableCell<>() {
             @Override
@@ -171,7 +172,7 @@ public class SalesPosController {
         });
 
         prodActionCol.setCellFactory(col -> new TableCell<>() {
-            private final Button addBtn = new Button("+ Thêm");
+            private final Button addBtn = new Button("+ Add");
             {
                 addBtn.getStyleClass().add("btn-primary");
                 addBtn.setStyle("-fx-padding: 4px 10px; -fx-font-size: 12px;");
@@ -190,10 +191,10 @@ public class SalesPosController {
                     SellableProduct p = getTableView().getItems().get(getIndex());
                     boolean outOfStock = p.getStockQuantity() <= 0;
                     addBtn.setDisable(outOfStock);
-                    addBtn.setText(outOfStock ? "Hết hàng" : "+ Thêm");
+                    addBtn.setText(outOfStock ? "No Stock" : "+ Add");
                     addBtn.setTooltip(outOfStock
-                            ? new Tooltip("Chưa có lô tồn kho. Cần Nhân viên kho nhập lô (Batch Import) trước khi bán.")
-                            : new Tooltip("Thêm vào giỏ hàng"));
+                            ? new Tooltip("No batch stock available. Import a batch in Warehouse Batch Imports first.")
+                            : new Tooltip("Add to shopping cart"));
                     setGraphic(addBtn);
                     setAlignment(Pos.CENTER);
                 }
@@ -238,10 +239,10 @@ public class SalesPosController {
                         item.setQuantity(item.getQuantity() - 1);
                         refreshCartSummary();
                     } else {
-                        showAlert(Alert.AlertType.WARNING, "Số lượng tối thiểu",
-                                "Số lượng thuốc trong giỏ hàng ít nhất phải là 1.\n"
-                                        + "Nếu muốn bỏ '" + item.getProductName()
-                                        + "' khỏi giỏ, vui lòng bấm nút xóa (thùng rác) ở cuối dòng.");
+                        showAlert(Alert.AlertType.WARNING, "Minimum Quantity",
+                                "Item quantity in cart must be at least 1.\n"
+                                        + "To remove '" + item.getProductName()
+                                        + "' from the cart, please click the delete (trash) button at the end of the row.");
                     }
                 });
                 plusBtn.setOnAction(e -> {
@@ -250,9 +251,9 @@ public class SalesPosController {
                         item.setQuantity(item.getQuantity() + 1);
                         refreshCartSummary();
                     } else {
-                        showAlert(Alert.AlertType.WARNING, "Vượt tồn kho",
-                                "Sản phẩm '" + item.getProductName() + "' chỉ còn tối đa "
-                                        + item.getProduct().getStockQuantity() + " " + item.getUnit() + ".");
+                        showAlert(Alert.AlertType.WARNING, "Exceeds Available Stock",
+                                "Only " + item.getProduct().getStockQuantity() + " " + item.getUnit()
+                                        + " available in stock for '" + item.getProductName() + "'.");
                     }
                 });
             }
@@ -277,7 +278,7 @@ public class SalesPosController {
             {
                 delBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.TRASH, 14, "#EF4444"));
                 delBtn.getStyleClass().add("btn-icon");
-                delBtn.setTooltip(new Tooltip("Xóa thuốc này khỏi giỏ hàng"));
+                delBtn.setTooltip(new Tooltip("Remove item from cart"));
                 delBtn.setOnAction(e -> cartItems.remove(getTableView().getItems().get(getIndex())));
             }
 
@@ -297,19 +298,19 @@ public class SalesPosController {
 
     private void setupFiltersAndListeners() {
         typeFilter.setItems(FXCollections.observableArrayList(
-                "Tất cả loại sản phẩm",
-                "Thuốc kê đơn (Rx)",
-                "Thuốc không kê đơn (OTC)",
-                "Thực phẩm chức năng"
+                "All Product Types",
+                "Prescription Drugs (Rx)",
+                "Over-the-Counter (OTC)",
+                "Dietary Supplements"
         ));
-        typeFilter.setValue("Tất cả loại sản phẩm");
+        typeFilter.setValue("All Product Types");
 
         paymentMethodCombo.setItems(FXCollections.observableArrayList(
-                "Tiền mặt (Cash)",
-                "Chuyển khoản QR (QRTransfer)",
-                "Thẻ ngân hàng (Card)"
+                "Cash",
+                "QR Transfer (QRTransfer)",
+                "Bank Card (Card)"
         ));
-        paymentMethodCombo.setValue("Tiền mặt (Cash)");
+        paymentMethodCombo.setValue("Cash");
         paymentMethodCombo.valueProperty().addListener((obs, o, n) -> updatePaymentExtraUI());
         paymentExtraField.textProperty().addListener((obs, o, n) -> updateTotals());
         promotionCombo.valueProperty().addListener((obs, o, n) -> updateTotals());
@@ -351,12 +352,12 @@ public class SalesPosController {
             masterProducts.setAll(products);
 
             Set<String> cats = new LinkedHashSet<>();
-            cats.add("Tất cả danh mục");
+            cats.add("All Categories");
             for (SellableProduct p : products) {
                 cats.add(p.getCategoryName());
             }
             categoryFilter.setItems(FXCollections.observableArrayList(cats));
-            categoryFilter.setValue("Tất cả danh mục");
+            categoryFilter.setValue("All Categories");
 
             List<SalesCustomerInfo> customers = salesDAO.findAllCustomersWithSafetyInfo();
             customerCombo.setItems(FXCollections.observableArrayList(customers));
@@ -369,8 +370,8 @@ public class SalesPosController {
             applyProductFilter();
             refreshCartSummary();
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi kết nối dữ liệu",
-                    "Không thể tải danh mục thuốc / khách hàng từ SQL Server:\n" + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Database Connection Error",
+                    "Failed to load product catalog and customers from SQL Server:\n" + e.getMessage());
         }
     }
 
@@ -381,7 +382,7 @@ public class SalesPosController {
             applyProductFilter();
             runDrugSafetyCheck();
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi làm mới", e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Refresh Error", e.getMessage());
         }
     }
 
@@ -402,8 +403,8 @@ public class SalesPosController {
         if (selected == null) return;
 
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Liều dùng theo đơn bác sĩ");
-        dialog.setHeaderText("Cập nhật hướng dẫn dùng cho: " + selected.getProductName());
+        dialog.setTitle("Prescription Dosage Instructions");
+        dialog.setHeaderText("Update dosage & usage for: " + selected.getProductName());
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
@@ -415,9 +416,9 @@ public class SalesPosController {
         TextField usageField = new TextField(selected.getUsageInstruction());
         TextField durationField = new TextField(selected.getDuration());
 
-        grid.addRow(0, new Label("Liều dùng (*):"), dosageField);
-        grid.addRow(1, new Label("Hướng dẫn sử dụng:"), usageField);
-        grid.addRow(2, new Label("Thời gian dùng:"), durationField);
+        grid.addRow(0, new Label("Dosage (*):"), dosageField);
+        grid.addRow(1, new Label("Usage Instruction:"), usageField);
+        grid.addRow(2, new Label("Duration:"), durationField);
 
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
@@ -435,21 +436,21 @@ public class SalesPosController {
     private void handleShowSafetyDetails() {
         runDrugSafetyCheck();
         Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Kết quả Kiểm tra An toàn Thuốc");
-        dialog.setHeaderText("Đánh giá tương tác, dị ứng, chống chỉ định & đơn thuốc bác sĩ");
+        dialog.setTitle("Drug Safety Assessment");
+        dialog.setHeaderText("Clinical check for allergies, contraindications, interactions & Rx status");
 
         VBox content = new VBox(10);
         content.setPadding(new Insets(14));
         content.setPrefWidth(580);
 
         if (cartItems.isEmpty()) {
-            content.getChildren().add(new Label("Chưa có thuốc nào trong giỏ hàng để kiểm tra."));
+            content.getChildren().add(new Label("No items in cart to evaluate."));
         } else if (latestSafetyAlerts.isEmpty()) {
             VBox okCard = new VBox(4);
             okCard.getStyleClass().add("safety-banner-ok");
-            Label l1 = new Label("An toàn để xuất bán");
+            Label l1 = new Label("Safe to Dispense");
             l1.setStyle("-fx-font-weight: bold; -fx-text-fill: #15803D;");
-            Label l2 = new Label("Không phát hiện xung đột dị ứng, bệnh nền, tương tác thuốc hay thiếu đơn kê Rx.");
+            Label l2 = new Label("No allergies, contraindications, drug interactions, or duplicate ingredients detected.");
             l2.setWrapText(true);
             okCard.getChildren().addAll(l1, l2);
             content.getChildren().add(okCard);
@@ -488,11 +489,10 @@ public class SalesPosController {
     @FXML
     private void handleCheckout() {
         if (cartItems.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Giỏ hàng trống", "Vui lòng chọn ít nhất một thuốc trước khi thanh toán.");
+            showAlert(Alert.AlertType.WARNING, "Empty Cart", "Please add at least one product before checking out.");
             return;
         }
 
-        // Run comprehensive drug safety check before payment
         runDrugSafetyCheck();
 
         boolean hasRxInCart = cartItems.stream().anyMatch(i -> i.getProduct().isPrescriptionRequired());
@@ -505,13 +505,13 @@ public class SalesPosController {
                     .map(SalesCartItem::getProductName)
                     .toList();
             Alert rxPrompt = new Alert(Alert.AlertType.CONFIRMATION);
-            rxPrompt.setTitle("Giỏ hàng có thuốc kê đơn (Rx)");
-            rxPrompt.setHeaderText("Thuốc kê đơn (Rx): " + String.join(", ", rxNames));
-            rxPrompt.setContentText("Thuốc này thuộc danh mục kê đơn (Rx) nên chưa có thông tin bác sĩ.\n\n"
-                    + "• Chọn 'Nhập đơn bác sĩ' để bổ sung Mã đơn & Tên bác sĩ.\n"
-                    + "• Chọn 'Bán lẻ không kèm đơn' để thanh toán ngay cho khách vãng lai.");
-            ButtonType enterRxBtn = new ButtonType("Nhập đơn bác sĩ", ButtonBar.ButtonData.CANCEL_CLOSE);
-            ButtonType retailWithoutRxBtn = new ButtonType("Bán lẻ không kèm đơn", ButtonBar.ButtonData.OK_DONE);
+            rxPrompt.setTitle("Prescription Medication in Cart (Rx)");
+            rxPrompt.setHeaderText("Prescription Drugs (Rx): " + String.join(", ", rxNames));
+            rxPrompt.setContentText("Your cart contains prescription-only medication without attached doctor details.\n\n"
+                    + "• Choose 'Enter Prescription' to fill in Prescription Code & Doctor Name.\n"
+                    + "• Choose 'Proceed Without Rx' to dispense directly for a walk-in sale.");
+            ButtonType enterRxBtn = new ButtonType("Enter Prescription", ButtonBar.ButtonData.CANCEL_CLOSE);
+            ButtonType retailWithoutRxBtn = new ButtonType("Proceed Without Rx", ButtonBar.ButtonData.OK_DONE);
             rxPrompt.getButtonTypes().setAll(enterRxBtn, retailWithoutRxBtn);
             if (rxPrompt.showAndWait().orElse(enterRxBtn) != retailWithoutRxBtn) {
                 prescriptionModeCheck.setSelected(true);
@@ -519,45 +519,41 @@ public class SalesPosController {
                 return;
             }
         } else if (prescriptionModeCheck.isSelected() && !rxData.isComplete()) {
-            // User checked prescription mode for OTC items but left doctor blank -> proceed without saving empty prescription
             savePrescription = false;
         }
 
-        // Block hard stock violations
         for (SalesCartItem item : cartItems) {
             if (item.getQuantity() > item.getProduct().getStockQuantity()) {
-                showAlert(Alert.AlertType.ERROR, "Không đủ tồn kho",
-                        "Thuốc '" + item.getProductName() + "' vượt quá số lượng tồn kho khả dụng ("
+                showAlert(Alert.AlertType.ERROR, "Insufficient Stock",
+                        "'" + item.getProductName() + "' exceeds available stock ("
                                 + item.getProduct().getStockQuantity() + ").");
                 return;
             }
         }
 
-        // Clinical danger alerts require explicit Pharmacist confirmation
         List<SafetyAlert> clinicalDangers = latestSafetyAlerts.stream()
                 .filter(a -> a.getSeverity() == Severity.DANGER)
                 .toList();
         if (!clinicalDangers.isEmpty()) {
-            StringBuilder msg = new StringBuilder("Phát hiện cảnh báo an toàn thuốc NGHIÊM TRỌNG:\n\n");
+            StringBuilder msg = new StringBuilder("CRITICAL drug safety alerts detected:\n\n");
             for (SafetyAlert a : clinicalDangers) {
                 msg.append("• [").append(a.getCategory()).append("] ").append(a.getTitle()).append("\n  ")
                         .append(a.getDetail()).append("\n\n");
             }
-            msg.append("Bạn có chắc chắn đã tư vấn lại với bác sĩ/khách hàng và xác nhận vẫn xuất thuốc?");
+            msg.append("Have you verified with the prescribing doctor/patient and confirm dispensing?");
 
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-            confirm.setTitle("Xác nhận cảnh báo an toàn thuốc");
-            confirm.setHeaderText("Cảnh báo dị ứng / tương tác / chống chỉ định!");
+            confirm.setTitle("Drug Safety Override Confirmation");
+            confirm.setHeaderText("Critical Allergy / Interaction / Contraindication Warning!");
             confirm.setContentText(msg.toString());
-            ButtonType overrideBtn = new ButtonType("Dược sĩ xác nhận xuất thuốc", ButtonBar.ButtonData.OK_DONE);
-            ButtonType cancelBtn = new ButtonType("Hủy để kiểm tra lại", ButtonBar.ButtonData.CANCEL_CLOSE);
+            ButtonType overrideBtn = new ButtonType("Pharmacist Confirms Dispensing", ButtonBar.ButtonData.OK_DONE);
+            ButtonType cancelBtn = new ButtonType("Cancel & Review", ButtonBar.ButtonData.CANCEL_CLOSE);
             confirm.getButtonTypes().setAll(overrideBtn, cancelBtn);
             if (confirm.showAndWait().orElse(cancelBtn) != overrideBtn) {
                 return;
             }
         }
 
-        // Validate cash received if Cash method
         String payMethodDb = resolvePaymentMethodDb();
         BigDecimal total = calculateTotalAmount();
         BigDecimal cashReceived = null;
@@ -567,9 +563,9 @@ public class SalesPosController {
             if (!rawCash.isBlank()) {
                 cashReceived = new BigDecimal(rawCash);
                 if (cashReceived.compareTo(total) < 0) {
-                    showAlert(Alert.AlertType.WARNING, "Tiền khách đưa chưa đủ",
-                            "Tổng thanh toán là " + SalesFormatUtil.formatVnd(total)
-                                    + ", khách đưa " + SalesFormatUtil.formatVnd(cashReceived) + ".");
+                    showAlert(Alert.AlertType.WARNING, "Insufficient Cash Received",
+                            "Total amount due is " + SalesFormatUtil.formatVnd(total)
+                                    + ", but customer provided " + SalesFormatUtil.formatVnd(cashReceived) + ".");
                     return;
                 }
             } else {
@@ -595,7 +591,6 @@ public class SalesPosController {
             List<InvoiceItemView> items = salesDAO.findInvoiceItems(created.getInvoiceId());
             showInvoicePreviewDialog(created, items, cashReceived);
 
-            // Reset POS state and reload stock
             cartItems.clear();
             prescriptionModeCheck.setSelected(false);
             rxCodeField.clear();
@@ -610,69 +605,31 @@ public class SalesPosController {
             handleRefreshProducts();
             refreshCartSummary();
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi thanh toán", "Không thể hoàn tất hóa đơn:\n" + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Checkout Error", "Could not complete invoice:\n" + e.getMessage());
         }
     }
 
     private void showInvoicePreviewDialog(InvoiceSummary invoice, List<InvoiceItemView> items, BigDecimal cashReceived) {
-        String receiptText = exportService.buildReceiptText(invoice, items, cashReceived);
-
-        Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Xuất hóa đơn - " + invoice.getInvoiceCode());
-        dialog.setHeaderText("Thanh toán thành công! Mã hóa đơn: " + invoice.getInvoiceCode());
-
-        TextArea preview = new TextArea(receiptText);
-        preview.setEditable(false);
-        preview.getStyleClass().add("invoice-preview-area");
-        preview.setPrefWidth(620);
-        preview.setPrefHeight(430);
-
-        Button exportBtn = new Button("Lưu file hóa đơn (.html / .txt)");
-        exportBtn.getStyleClass().add("btn-primary");
-        exportBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.FILE_TEXT, 16, "#FFFFFF"));
-        exportBtn.setGraphicTextGap(6);
-        exportBtn.setOnAction(e -> {
-            try {
-                File saved = exportService.saveInvoiceToFile(dialog.getDialogPane().getScene().getWindow(), invoice, items, cashReceived);
-                if (saved != null) {
-                    showAlert(Alert.AlertType.INFORMATION, "Đã xuất hóa đơn", "Đã lưu hóa đơn tại:\n" + saved.getAbsolutePath());
-                }
-            } catch (Exception ex) {
-                showAlert(Alert.AlertType.ERROR, "Lỗi xuất file", ex.getMessage());
-            }
-        });
-
-        Button printBtn = new Button("In hóa đơn");
-        printBtn.getStyleClass().add("btn-secondary");
-        printBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.PRINTER, 16, "#1E293B"));
-        printBtn.setGraphicTextGap(6);
-        printBtn.setOnAction(e -> {
-            boolean printed = exportService.printReceiptText(dialog.getDialogPane().getScene().getWindow(), receiptText);
-            if (printed) {
-                showAlert(Alert.AlertType.INFORMATION, "In hóa đơn", "Đã gửi lệnh in hóa đơn thành công.");
-            }
-        });
-
-        HBox actions = new HBox(10, exportBtn, printBtn);
-        actions.setAlignment(Pos.CENTER_RIGHT);
-
-        VBox root = new VBox(12, preview, actions);
-        root.setPadding(new Insets(12));
-        dialog.getDialogPane().setContent(root);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        dialog.showAndWait();
+        javafx.stage.Window owner = checkoutBtn.getScene() != null ? checkoutBtn.getScene().getWindow() : null;
+        exportService.showInvoiceDialog(
+                owner,
+                invoice,
+                items,
+                cashReceived,
+                "Payment Successful! Invoice " + invoice.getInvoiceCode() + " has been issued."
+        );
     }
 
     private void addProductToCart(SellableProduct p) {
         if (p == null || p.getStockQuantity() <= 0) {
-            showAlert(Alert.AlertType.WARNING, "Hết hàng", "Sản phẩm này hiện không còn tồn kho khả dụng.");
+            showAlert(Alert.AlertType.WARNING, "Out of Stock", "This product currently has no available batch stock.");
             return;
         }
         for (SalesCartItem existing : cartItems) {
             if (existing.getProduct().getUniqueKey().equals(p.getUniqueKey())) {
                 if (existing.getQuantity() >= p.getStockQuantity()) {
-                    showAlert(Alert.AlertType.WARNING, "Vượt tồn kho",
-                            "Đã đạt số lượng tồn tối đa (" + p.getStockQuantity() + ") cho " + p.getName());
+                    showAlert(Alert.AlertType.WARNING, "Stock Limit Reached",
+                            "Maximum available stock (" + p.getStockQuantity() + ") reached for " + p.getName());
                     return;
                 }
                 existing.setQuantity(existing.getQuantity() + 1);
@@ -692,10 +649,10 @@ public class SalesPosController {
 
         filteredProducts.setPredicate(p -> {
             if (inStockOnly && p.getStockQuantity() <= 0) return false;
-            if (cat != null && !"Tất cả danh mục".equals(cat) && !cat.equals(p.getCategoryName())) return false;
-            if ("Thuốc kê đơn (Rx)".equals(type) && !p.isPrescriptionRequired()) return false;
-            if ("Thuốc không kê đơn (OTC)".equals(type) && (!p.isMedicine() || p.isPrescriptionRequired())) return false;
-            if ("Thực phẩm chức năng".equals(type) && p.isMedicine()) return false;
+            if (cat != null && !"All Categories".equals(cat) && !cat.equals(p.getCategoryName())) return false;
+            if ("Prescription Drugs (Rx)".equals(type) && !p.isPrescriptionRequired()) return false;
+            if ("Over-the-Counter (OTC)".equals(type) && (!p.isMedicine() || p.isPrescriptionRequired())) return false;
+            if ("Dietary Supplements".equals(type) && p.isMedicine()) return false;
             if (!kw.isBlank()) {
                 return p.getName().toLowerCase(Locale.ROOT).contains(kw)
                         || p.getCode().toLowerCase(Locale.ROOT).contains(kw)
@@ -704,28 +661,28 @@ public class SalesPosController {
             }
             return true;
         });
-        productCountLabel.setText(filteredProducts.size() + " sản phẩm");
+        productCountLabel.setText(filteredProducts.size() + " product(s)");
     }
 
     private void updateSelectedProductInfo(SellableProduct p) {
         if (p == null) {
-            selectedProductTitle.setText("Chọn một thuốc để xem nhanh thông tin hoạt chất, hạn dùng & cảnh báo");
-            selectedProductInfo.setText("Nhấn đúp vào dòng thuốc hoặc bấm nút '+ Thêm' để đưa vào giỏ hàng.");
+            selectedProductTitle.setText("Select a medicine to view active ingredients, expiry date & clinical warnings");
+            selectedProductInfo.setText("Double-click a product row or click '+ Add' to add it to the cart.");
             return;
         }
-        selectedProductTitle.setText(p.getCode() + " — " + p.getName() + " (" + p.getBrand() + ")");
+        selectedProductTitle.setText(p.getCode() + " — " + p.getName() + (p.getBrand().isBlank() ? "" : " (" + p.getBrand() + ")"));
         StringBuilder info = new StringBuilder();
-        info.append("Hoạt chất: ").append(p.getActiveIngredient().isBlank() ? "—" : p.getActiveIngredient());
+        info.append("Active Ingredient: ").append(p.getActiveIngredient().isBlank() ? "—" : p.getActiveIngredient());
         if (p.getStockQuantity() <= 0) {
-            info.append("  •  Trạng thái kho: Chưa có lô tồn kho (cần Nhân viên kho nhập lô ở Batch Import mới bán được)");
+            info.append("  •  Stock Status: Out of Stock (Import a batch via Warehouse Batch Imports to enable sales)");
         } else {
-            info.append("  •  Hạn lô gần nhất (FEFO): ").append(SalesFormatUtil.formatDate(p.getNearestExpiryDate()));
+            info.append("  •  Nearest Expiry (FEFO): ").append(SalesFormatUtil.formatDate(p.getNearestExpiryDate()));
         }
         if (!p.getContraindications().isBlank()) {
-            info.append("\nChống chỉ định: ").append(p.getContraindications());
+            info.append("\nContraindications: ").append(p.getContraindications());
         }
         if (!p.getDrugInteractions().isBlank()) {
-            info.append("\nTương tác thuốc: ").append(p.getDrugInteractions());
+            info.append("\nDrug Interactions: ").append(p.getDrugInteractions());
         }
         selectedProductInfo.setText(info.toString());
     }
@@ -733,17 +690,17 @@ public class SalesPosController {
     private void updateCustomerClinicalStrip(SalesCustomerInfo cust) {
         if (cust == null || cust.isWalkIn()) {
             customerPhoneLabel.setText("");
-            allergyInfoLabel.setText("Dị ứng: Không rõ (Khách lẻ)");
+            allergyInfoLabel.setText("Allergies: Unknown (Walk-in)");
             allergyInfoLabel.setStyle("-fx-text-fill: #64748B; -fx-font-size: 12px;");
-            historyInfoLabel.setText("Bệnh nền: Không rõ");
+            historyInfoLabel.setText("Medical History: Unknown");
             historyInfoLabel.setStyle("-fx-text-fill: #64748B; -fx-font-size: 12px;");
             return;
         }
-        customerPhoneLabel.setText("SĐT: " + cust.getPhone());
+        customerPhoneLabel.setText("Phone: " + cust.getPhone());
         boolean hasAllergy = !cust.getAllergies().isBlank()
                 && !cust.getAllergies().equalsIgnoreCase("None")
                 && !cust.getAllergies().equalsIgnoreCase("Không có");
-        allergyInfoLabel.setText("Dị ứng: " + (cust.getAllergies().isBlank() ? "Không có" : cust.getAllergies()));
+        allergyInfoLabel.setText("Allergies: " + (cust.getAllergies().isBlank() ? "None" : cust.getAllergies()));
         allergyInfoLabel.setStyle(hasAllergy
                 ? "-fx-text-fill: #B91C1C; -fx-font-weight: bold; -fx-font-size: 12px;"
                 : "-fx-text-fill: #15803D; -fx-font-size: 12px;");
@@ -751,7 +708,7 @@ public class SalesPosController {
         boolean hasHistory = !cust.getMedicalHistory().isBlank()
                 && !cust.getMedicalHistory().equalsIgnoreCase("None")
                 && !cust.getMedicalHistory().equalsIgnoreCase("Không có");
-        historyInfoLabel.setText("Bệnh nền: " + (cust.getMedicalHistory().isBlank() ? "Không có" : cust.getMedicalHistory()));
+        historyInfoLabel.setText("Medical History: " + (cust.getMedicalHistory().isBlank() ? "None" : cust.getMedicalHistory()));
         historyInfoLabel.setStyle(hasHistory
                 ? "-fx-text-fill: #B45309; -fx-font-weight: bold; -fx-font-size: 12px;"
                 : "-fx-text-fill: #64748B; -fx-font-size: 12px;");
@@ -765,7 +722,7 @@ public class SalesPosController {
             prescriptionModeCheck.setSelected(false);
         }
         int totalUnits = cartItems.stream().mapToInt(SalesCartItem::getQuantity).sum();
-        cartHeaderLabel.setText("Giỏ hàng (" + cartItems.size() + " loại • " + totalUnits + " SP)");
+        cartHeaderLabel.setText("Shopping Cart (" + cartItems.size() + " items • " + totalUnits + " units)");
         updateTotals();
         runDrugSafetyCheck();
     }
@@ -781,9 +738,9 @@ public class SalesPosController {
         safetyBannerBox.getStyleClass().removeAll("safety-banner-ok", "safety-banner-warning", "safety-banner-danger");
         if (cartItems.isEmpty()) {
             safetyBannerBox.getStyleClass().add("safety-banner-ok");
-            safetyStatusLabel.setText("Kiểm tra an toàn thuốc: Chưa có thuốc trong giỏ");
+            safetyStatusLabel.setText("Drug Safety Check: Cart is empty");
             safetyStatusLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #15803D;");
-            safetySummaryLabel.setText("Hệ thống tự động kiểm tra dị ứng, bệnh nền, tương tác thuốc, trùng hoạt chất & đơn Rx.");
+            safetySummaryLabel.setText("Automatically checks allergies, medical history, drug interactions, duplicate ingredients & Rx status.");
             return;
         }
 
@@ -792,32 +749,32 @@ public class SalesPosController {
 
         if (dangerCount > 0) {
             safetyBannerBox.getStyleClass().add("safety-banner-danger");
-            safetyStatusLabel.setText("CẢNH BÁO NGUY HIỂM (" + dangerCount + " lỗi an toàn)");
+            safetyStatusLabel.setText("CRITICAL SAFETY ALERT (" + dangerCount + " danger)");
             safetyStatusLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #B91C1C;");
-            safetySummaryLabel.setText(latestSafetyAlerts.getFirst().getTitle() + " — Nhấn 'Chi tiết' để xem đầy đủ.");
+            safetySummaryLabel.setText(latestSafetyAlerts.getFirst().getTitle() + " — Click 'Details' to inspect.");
         } else if (warnCount > 0) {
             safetyBannerBox.getStyleClass().add("safety-banner-warning");
-            safetyStatusLabel.setText("Cần lưu ý lâm sàng (" + warnCount + " cảnh báo)");
+            safetyStatusLabel.setText("Clinical Precaution (" + warnCount + " warning)");
             safetyStatusLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #B45309;");
             safetySummaryLabel.setText(latestSafetyAlerts.getFirst().getTitle());
         } else {
             safetyBannerBox.getStyleClass().add("safety-banner-ok");
-            safetyStatusLabel.setText("An toàn thuốc: Đạt chuẩn xuất bán");
+            safetyStatusLabel.setText("Drug Safety: Cleared to Dispense");
             safetyStatusLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #15803D;");
-            safetySummaryLabel.setText("Không phát hiện dị ứng, chống chỉ định hay tương tác thuốc bất lợi.");
+            safetySummaryLabel.setText("No allergy conflicts, contraindications, or adverse drug interactions detected.");
         }
     }
 
     private void updatePaymentExtraUI() {
         String method = resolvePaymentMethodDb();
         if ("Cash".equals(method)) {
-            paymentExtraLabel.setText("Khách đưa (₫):");
-            paymentExtraField.setPromptText("Nhập tiền khách đưa (để trống = đúng tổng)");
+            paymentExtraLabel.setText("Cash Received:");
+            paymentExtraField.setPromptText("Enter cash received (leave blank = exact total)");
             changeRow.setVisible(true);
             changeRow.setManaged(true);
         } else {
-            paymentExtraLabel.setText("Mã giao dịch:");
-            paymentExtraField.setPromptText("Nhập mã tham chiếu QR / POS thẻ...");
+            paymentExtraLabel.setText("Transaction Ref:");
+            paymentExtraField.setPromptText("Enter QR / Card transaction reference...");
             changeRow.setVisible(false);
             changeRow.setManaged(false);
         }
@@ -841,13 +798,13 @@ public class SalesPosController {
         if ("Cash".equals(resolvePaymentMethodDb())) {
             String raw = paymentExtraField.getText() == null ? "" : paymentExtraField.getText().replaceAll("[^0-9]", "");
             if (raw.isBlank()) {
-                changeAmountLabel.setText("0 ₫");
+                changeAmountLabel.setText("0 VND");
             } else {
                 BigDecimal given = new BigDecimal(raw);
                 BigDecimal change = given.subtract(total);
                 changeAmountLabel.setText(change.compareTo(BigDecimal.ZERO) >= 0
                         ? SalesFormatUtil.formatVnd(change)
-                        : "Thiếu " + SalesFormatUtil.formatVnd(change.abs()));
+                        : "Short " + SalesFormatUtil.formatVnd(change.abs()));
             }
         }
     }

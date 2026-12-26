@@ -54,7 +54,7 @@ public class InvoiceSummary {
         this.invoiceCode.set(invoiceCode);
         this.invoiceDate.set(invoiceDate);
         this.customerId = customerId;
-        this.customerName.set(customerName != null && !customerName.isBlank() ? customerName : "Khách lẻ");
+        this.customerName.set(customerName != null && !customerName.isBlank() ? customerName : "Walk-in Customer");
         this.customerPhone.set(customerPhone != null ? customerPhone : "");
         this.staffName.set(staffName != null ? staffName : "");
         this.subtotal.set(subtotal != null ? subtotal : BigDecimal.ZERO);
@@ -220,6 +220,6 @@ public class InvoiceSummary {
 
     @Override
     public String toString() {
-        return invoiceCode.get() + " — " + customerName.get() + " (" + String.format("%,.0f ₫", totalAmount.get()) + ")";
+        return invoiceCode.get() + " — " + customerName.get() + " (" + String.format("%,.0f VND", totalAmount.get()) + ")";
     }
 }

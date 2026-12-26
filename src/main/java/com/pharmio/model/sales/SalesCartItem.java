@@ -10,9 +10,9 @@ import java.math.BigDecimal;
 public class SalesCartItem {
     private final SellableProduct product;
     private final IntegerProperty quantity = new SimpleIntegerProperty(1);
-    private final StringProperty dosage = new SimpleStringProperty("Uống 1 viên/lần, 2 lần/ngày");
-    private final StringProperty usageInstruction = new SimpleStringProperty("Uống sau ăn");
-    private final StringProperty duration = new SimpleStringProperty("5 ngày");
+    private final StringProperty dosage = new SimpleStringProperty("1 tablet, twice daily");
+    private final StringProperty usageInstruction = new SimpleStringProperty("Take after meals");
+    private final StringProperty duration = new SimpleStringProperty("5 days");
 
     public SalesCartItem(SellableProduct product, int initialQuantity) {
         this.product = product;

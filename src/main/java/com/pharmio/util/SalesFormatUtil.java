@@ -18,9 +18,9 @@ public final class SalesFormatUtil {
     private static final DecimalFormat VND_FORMAT;
 
     static {
-        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.of("vi", "VN"));
-        symbols.setGroupingSeparator('.');
-        symbols.setDecimalSeparator(',');
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.US);
+        symbols.setGroupingSeparator(',');
+        symbols.setDecimalSeparator('.');
         VND_FORMAT = new DecimalFormat("#,##0", symbols);
     }
 
@@ -29,9 +29,9 @@ public final class SalesFormatUtil {
 
     public static String formatVnd(BigDecimal amount) {
         if (amount == null) {
-            return "0 ₫";
+            return "0 VND";
         }
-        return VND_FORMAT.format(amount) + " ₫";
+        return VND_FORMAT.format(amount) + " VND";
     }
 
     public static String formatDateTime(LocalDateTime dt) {
@@ -43,12 +43,12 @@ public final class SalesFormatUtil {
     }
 
     public static String paymentMethodLabel(String dbValue) {
-        if (dbValue == null) return "Tiền mặt";
+        if (dbValue == null) return "Cash";
         return switch (dbValue) {
-            case "Cash" -> "Tiền mặt";
-            case "QRTransfer" -> "Chuyển khoản QR";
-            case "Card" -> "Thẻ ngân hàng";
-            case "BankTransfer" -> "Chuyển khoản NH";
+            case "Cash" -> "Cash";
+            case "QRTransfer" -> "QR Transfer";
+            case "Card" -> "Bank Card";
+            case "BankTransfer" -> "Bank Transfer";
             default -> dbValue;
         };
     }
@@ -56,9 +56,9 @@ public final class SalesFormatUtil {
     public static String invoiceStatusLabel(String dbStatus) {
         if (dbStatus == null) return "";
         return switch (dbStatus) {
-            case "Completed" -> "Hoàn tất";
-            case "PartiallyReturned" -> "Trả một phần";
-            case "FullyReturned" -> "Đã hoàn trả hết";
+            case "Completed" -> "Completed";
+            case "PartiallyReturned" -> "Partially Returned";
+            case "FullyReturned" -> "Fully Returned";
             default -> dbStatus;
         };
     }
@@ -66,10 +66,10 @@ public final class SalesFormatUtil {
     public static String returnStatusLabel(String dbStatus) {
         if (dbStatus == null) return "";
         return switch (dbStatus) {
-            case "Pending" -> "Chờ duyệt";
-            case "Approved" -> "Đã duyệt";
-            case "Completed" -> "Đã hoàn tiền";
-            case "Rejected" -> "Từ chối";
+            case "Pending" -> "Pending";
+            case "Approved" -> "Approved";
+            case "Completed" -> "Completed";
+            case "Rejected" -> "Rejected";
             default -> dbStatus;
         };
     }
@@ -77,8 +77,8 @@ public final class SalesFormatUtil {
     public static String itemConditionLabel(String dbCondition) {
         if (dbCondition == null) return "";
         return switch (dbCondition) {
-            case "Restock" -> "Nhập lại kho";
-            case "Dispose" -> "Tiêu hủy";
+            case "Restock" -> "Restock";
+            case "Dispose" -> "Dispose";
             default -> dbCondition;
         };
     }

@@ -23,7 +23,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Controller for Revenue & Order Statistics Report (Báo cáo & Thống kê Doanh thu, Đơn hàng).
+ * Controller for Sales & Order Reports.
  */
 public class SalesReportController {
 
@@ -82,9 +82,9 @@ public class SalesReportController {
         toDatePicker.setValue(LocalDate.now());
 
         paymentFilter.setItems(FXCollections.observableArrayList(
-                "Tất cả PT thanh toán", "Tiền mặt", "Chuyển khoản QR", "Thẻ ngân hàng"
+                "All Payment Methods", "Cash", "QR Transfer", "Bank Card"
         ));
-        paymentFilter.setValue("Tất cả PT thanh toán");
+        paymentFilter.setValue("All Payment Methods");
 
         setupIcons();
         setupTables();
@@ -171,11 +171,11 @@ public class SalesReportController {
             rxReturnedLbl.setText(report.getRxOrders() + " / " + report.getReturnedOrders());
             avgOrderLbl.setText(SalesFormatUtil.formatVnd(report.getAverageOrderValue()));
 
-            // Revenue BarChart
+            // Revenue BarChart & Orders LineChart
             XYChart.Series<String, Number> revSeries = new XYChart.Series<>();
-            revSeries.setName("Doanh thu thuần");
+            revSeries.setName("Net Revenue");
             XYChart.Series<String, Number> ordSeries = new XYChart.Series<>();
-            ordSeries.setName("Số đơn hàng");
+            ordSeries.setName("Orders");
 
             for (DailyStat stat : report.getDailyStats()) {
                 revSeries.getData().add(new XYChart.Data<>(stat.dateLabel(), stat.netRevenue()));
@@ -197,9 +197,9 @@ public class SalesReportController {
             dailyTable.setItems(FXCollections.observableArrayList(report.getDailyStats()));
         } catch (SQLException e) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Lỗi tải báo cáo");
+            alert.setTitle("Report Load Error");
             alert.setHeaderText(null);
-            alert.setContentText("Không thể tải báo cáo doanh thu & đơn hàng:\n" + e.getMessage());
+            alert.setContentText("Failed to load revenue & order statistics:\n" + e.getMessage());
             alert.showAndWait();
         }
     }
@@ -208,9 +208,9 @@ public class SalesReportController {
         String val = paymentFilter.getValue();
         if (val == null) return "ALL";
         return switch (val) {
-            case "Tiền mặt" -> "Cash";
-            case "Chuyển khoản QR" -> "QRTransfer";
-            case "Thẻ ngân hàng" -> "Card";
+            case "Cash" -> "Cash";
+            case "QR Transfer" -> "QRTransfer";
+            case "Bank Card" -> "Card";
             default -> "ALL";
         };
     }

@@ -14,6 +14,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.io.File;
@@ -23,7 +24,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Controller for Sales History lookup, invoice detail inspection, invoice re-export, and quick return creation.
+ * Controller for Sales History lookup, invoice detail inspection, visual invoice re-export, and quick return creation.
  */
 public class SalesHistoryController {
 
@@ -83,14 +84,14 @@ public class SalesHistoryController {
         toDatePicker.setValue(LocalDate.now());
 
         paymentFilter.setItems(FXCollections.observableArrayList(
-                "Tất cả PT thanh toán", "Tiền mặt", "Chuyển khoản QR", "Thẻ ngân hàng"
+                "All Payment Methods", "Cash", "QR Transfer", "Bank Card"
         ));
-        paymentFilter.setValue("Tất cả PT thanh toán");
+        paymentFilter.setValue("All Payment Methods");
 
         statusFilter.setItems(FXCollections.observableArrayList(
-                "Tất cả trạng thái", "Hoàn tất", "Trả một phần", "Đã hoàn trả hết"
+                "All Statuses", "Completed", "Partially Returned", "Fully Returned"
         ));
-        statusFilter.setValue("Tất cả trạng thái");
+        statusFilter.setValue("All Statuses");
 
         setupInvoiceTable();
         setupItemTable();
@@ -177,11 +178,11 @@ public class SalesHistoryController {
             BigDecimal sum = result.stream()
                     .map(InvoiceSummary::getTotalAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
-            summaryStatsLabel.setText(result.size() + " hóa đơn • Tổng: " + SalesFormatUtil.formatVnd(sum));
+            summaryStatsLabel.setText(result.size() + " invoice(s) • Total: " + SalesFormatUtil.formatVnd(sum));
             selectedItems.clear();
             onInvoiceSelected(null);
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi tra cứu", "Không thể tải lịch sử bán hàng:\n" + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Search Error", "Failed to load sales history:\n" + e.getMessage());
         }
     }
 
@@ -190,8 +191,8 @@ public class SalesHistoryController {
         searchField.clear();
         fromDatePicker.setValue(LocalDate.now().minusDays(30));
         toDatePicker.setValue(LocalDate.now());
-        paymentFilter.setValue("Tất cả PT thanh toán");
-        statusFilter.setValue("Tất cả trạng thái");
+        paymentFilter.setValue("All Payment Methods");
+        statusFilter.setValue("All Statuses");
         rxOnlyCheck.setSelected(false);
         handleSearch();
     }
@@ -200,7 +201,7 @@ public class SalesHistoryController {
         if (selected == null) {
             exportInvoiceBtn.setDisable(true);
             createReturnBtn.setDisable(true);
-            detailHeaderLabel.setText("Chi tiết hóa đơn");
+            detailHeaderLabel.setText("Invoice Line Items");
             rxDetailBadgeLabel.setVisible(false);
             rxDetailBadgeLabel.setManaged(false);
             selectedItems.clear();
@@ -209,14 +210,14 @@ public class SalesHistoryController {
 
         exportInvoiceBtn.setDisable(false);
         createReturnBtn.setDisable("FullyReturned".equals(selected.getStatus()));
-        detailHeaderLabel.setText("Chi tiết HĐ " + selected.getInvoiceCode()
+        detailHeaderLabel.setText("Invoice " + selected.getInvoiceCode()
                 + " — " + selected.getCustomerName()
-                + " | Tổng: " + SalesFormatUtil.formatVnd(selected.getTotalAmount())
-                + " | Khách đưa: " + SalesFormatUtil.formatVnd(selected.getCashReceived())
-                + " | Tiền thối: " + SalesFormatUtil.formatVnd(selected.getChangeAmount()));
+                + " | Total: " + SalesFormatUtil.formatVnd(selected.getTotalAmount())
+                + " | Received: " + SalesFormatUtil.formatVnd(selected.getCashReceived())
+                + " | Change: " + SalesFormatUtil.formatVnd(selected.getChangeAmount()));
 
         if (selected.hasPrescription()) {
-            rxDetailBadgeLabel.setText("Đơn Rx: " + selected.getPrescriptionCode() + " • BS. " + selected.getDoctorName());
+            rxDetailBadgeLabel.setText("Rx: " + selected.getPrescriptionCode() + " • Dr. " + selected.getDoctorName());
             rxDetailBadgeLabel.setVisible(true);
             rxDetailBadgeLabel.setManaged(true);
         } else {
@@ -227,7 +228,7 @@ public class SalesHistoryController {
         try {
             selectedItems.setAll(salesDAO.findInvoiceItems(selected.getInvoiceId()));
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi chi tiết hóa đơn", e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Invoice Detail Error", e.getMessage());
         }
     }
 
@@ -236,42 +237,14 @@ public class SalesHistoryController {
         InvoiceSummary selected = invoiceTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
 
-        String receiptText = exportService.buildReceiptText(selected, selectedItems, selected.getCashReceived());
-        Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Hóa đơn " + selected.getInvoiceCode());
-        dialog.setHeaderText("Xem trước & Xuất lại hóa đơn " + selected.getInvoiceCode());
-
-        TextArea preview = new TextArea(receiptText);
-        preview.setEditable(false);
-        preview.getStyleClass().add("invoice-preview-area");
-        preview.setPrefWidth(620);
-        preview.setPrefHeight(420);
-
-        Button saveBtn = new Button("Lưu file (.html / .txt)");
-        saveBtn.getStyleClass().add("btn-primary");
-        saveBtn.setOnAction(e -> {
-            try {
-                File saved = exportService.saveInvoiceToFile(dialog.getDialogPane().getScene().getWindow(), selected, selectedItems, selected.getCashReceived());
-                if (saved != null) {
-                    showAlert(Alert.AlertType.INFORMATION, "Đã xuất hóa đơn", "Đã lưu tại:\n" + saved.getAbsolutePath());
-                }
-            } catch (Exception ex) {
-                showAlert(Alert.AlertType.ERROR, "Lỗi xuất file", ex.getMessage());
-            }
-        });
-
-        Button printBtn = new Button("In hóa đơn");
-        printBtn.getStyleClass().add("btn-secondary");
-        printBtn.setOnAction(e -> exportService.printReceiptText(dialog.getDialogPane().getScene().getWindow(), receiptText));
-
-        HBox bar = new HBox(10, saveBtn, printBtn);
-        bar.setAlignment(Pos.CENTER_RIGHT);
-
-        VBox content = new VBox(12, preview, bar);
-        content.setPadding(new Insets(12));
-        dialog.getDialogPane().setContent(content);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        dialog.showAndWait();
+        javafx.stage.Window owner = invoiceTable.getScene() != null ? invoiceTable.getScene().getWindow() : null;
+        exportService.showInvoiceDialog(
+                owner,
+                selected,
+                selectedItems,
+                selected.getCashReceived(),
+                "Invoice " + selected.getInvoiceCode() + " — Preview, Print & Export"
+        );
     }
 
     @FXML
@@ -288,9 +261,9 @@ public class SalesHistoryController {
         String val = paymentFilter.getValue();
         if (val == null) return "ALL";
         return switch (val) {
-            case "Tiền mặt" -> "Cash";
-            case "Chuyển khoản QR" -> "QRTransfer";
-            case "Thẻ ngân hàng" -> "Card";
+            case "Cash" -> "Cash";
+            case "QR Transfer" -> "QRTransfer";
+            case "Bank Card" -> "Card";
             default -> "ALL";
         };
     }
@@ -299,9 +272,9 @@ public class SalesHistoryController {
         String val = statusFilter.getValue();
         if (val == null) return "ALL";
         return switch (val) {
-            case "Hoàn tất" -> "Completed";
-            case "Trả một phần" -> "PartiallyReturned";
-            case "Đã hoàn trả hết" -> "FullyReturned";
+            case "Completed" -> "Completed";
+            case "Partially Returned" -> "PartiallyReturned";
+            case "Fully Returned" -> "FullyReturned";
             default -> "ALL";
         };
     }

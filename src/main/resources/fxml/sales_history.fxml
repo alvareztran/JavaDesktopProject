@@ -24,52 +24,52 @@
             <Insets top="14" right="18" bottom="14" left="18"/>
         </padding>
         <HBox alignment="CENTER_LEFT" spacing="10">
-            <TextField fx:id="searchField" promptText="Tìm mã HĐ, khách hàng, SĐT, mã đơn bác sĩ, tên bác sĩ..."
+            <TextField fx:id="searchField" promptText="Search invoice code, customer name, phone, Rx code, or doctor..."
                        prefWidth="310" HBox.hgrow="ALWAYS"/>
-            <Label text="Từ:" styleClass="control-caption"/>
+            <Label text="From:" styleClass="control-caption"/>
             <DatePicker fx:id="fromDatePicker" prefWidth="135"/>
-            <Label text="Đến:" styleClass="control-caption"/>
+            <Label text="To:" styleClass="control-caption"/>
             <DatePicker fx:id="toDatePicker" prefWidth="135"/>
-            <Button fx:id="searchBtn" text="Tra cứu" onAction="#handleSearch" styleClass="btn-primary"/>
-            <Button text="Xóa lọc" onAction="#handleResetFilter" styleClass="btn-secondary"/>
+            <Button fx:id="searchBtn" text="Search" onAction="#handleSearch" styleClass="btn-primary"/>
+            <Button text="Reset" onAction="#handleResetFilter" styleClass="btn-secondary"/>
         </HBox>
         <HBox alignment="CENTER_LEFT" spacing="12">
             <ComboBox fx:id="paymentFilter" prefWidth="185"/>
             <ComboBox fx:id="statusFilter" prefWidth="185"/>
-            <CheckBox fx:id="rxOnlyCheck" text="Chỉ hiện hóa đơn có đơn bác sĩ (Rx)"/>
+            <CheckBox fx:id="rxOnlyCheck" text="Prescription Invoices Only (Rx)"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="summaryStatsLabel" text="0 hóa đơn • Tổng: 0 ₫"
+            <Label fx:id="summaryStatsLabel" text="0 invoices • Total: 0 VND"
                    style="-fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
         </HBox>
     </VBox>
 
     <!-- Action Bar -->
     <HBox alignment="CENTER_LEFT" spacing="10">
-        <Label fx:id="selectionHintLabel" text="Chọn một hóa đơn để xem chi tiết, xuất lại hóa đơn hoặc tạo hoàn trả."
+        <Label fx:id="selectionHintLabel" text="Select an invoice to view details, export/print receipt, or create a return."
                styleClass="text-secondary"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="exportInvoiceBtn" text="Xuất / In hóa đơn" onAction="#handleExportInvoice"
+        <Button fx:id="exportInvoiceBtn" text="Export / Print Invoice" onAction="#handleExportInvoice"
                 styleClass="btn-secondary" disable="true"/>
-        <Button fx:id="createReturnBtn" text="Tạo hoàn trả" onAction="#handleCreateReturn"
+        <Button fx:id="createReturnBtn" text="Create Return" onAction="#handleCreateReturn"
                 styleClass="btn-danger-outline" disable="true"/>
     </HBox>
 
     <!-- Invoice List Table -->
     <TableView fx:id="invoiceTable" VBox.vgrow="ALWAYS" prefHeight="290">
         <columns>
-            <TableColumn fx:id="codeCol" text="Mã hóa đơn" prefWidth="135"/>
-            <TableColumn fx:id="dateCol" text="Ngày lập" prefWidth="125"/>
-            <TableColumn fx:id="customerCol" text="Khách hàng" prefWidth="145"/>
-            <TableColumn fx:id="staffCol" text="Dược sĩ" prefWidth="125"/>
-            <TableColumn fx:id="rxCol" text="Đơn Rx" prefWidth="115"/>
-            <TableColumn fx:id="paymentCol" text="Thanh toán" prefWidth="110"/>
-            <TableColumn fx:id="totalCol" text="Tổng tiền" prefWidth="110"/>
-            <TableColumn fx:id="cashReceivedCol" text="Khách đưa" prefWidth="110"/>
-            <TableColumn fx:id="changeCol" text="Tiền thối" prefWidth="100"/>
-            <TableColumn fx:id="statusCol" text="Trạng thái" prefWidth="118"/>
+            <TableColumn fx:id="codeCol" text="Invoice Code" prefWidth="135"/>
+            <TableColumn fx:id="dateCol" text="Date &amp; Time" prefWidth="125"/>
+            <TableColumn fx:id="customerCol" text="Customer" prefWidth="150"/>
+            <TableColumn fx:id="staffCol" text="Pharmacist" prefWidth="125"/>
+            <TableColumn fx:id="rxCol" text="Rx Code" prefWidth="115"/>
+            <TableColumn fx:id="paymentCol" text="Payment" prefWidth="110"/>
+            <TableColumn fx:id="totalCol" text="Total" prefWidth="110"/>
+            <TableColumn fx:id="cashReceivedCol" text="Cash Received" prefWidth="115"/>
+            <TableColumn fx:id="changeCol" text="Change" prefWidth="100"/>
+            <TableColumn fx:id="statusCol" text="Status" prefWidth="122"/>
         </columns>
         <placeholder>
-            <Label text="Chưa có hóa đơn nào phù hợp với điều kiện tra cứu." styleClass="text-secondary"/>
+            <Label text="No invoices match your search criteria." styleClass="text-secondary"/>
         </placeholder>
     </TableView>
 
@@ -79,24 +79,24 @@
             <Insets top="12" right="16" bottom="12" left="16"/>
         </padding>
         <HBox alignment="CENTER_LEFT" spacing="12">
-            <Label fx:id="detailHeaderLabel" text="Chi tiết hóa đơn" styleClass="section-title"/>
+            <Label fx:id="detailHeaderLabel" text="Invoice Line Items" styleClass="section-title"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="rxDetailBadgeLabel" text="" styleClass="badge-rx" visible="false" managed="false"/>
         </HBox>
         <TableView fx:id="itemTable" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="itemCodeCol" text="Mã SP" prefWidth="95"/>
-                <TableColumn fx:id="itemNameCol" text="Tên thuốc / Sản phẩm" prefWidth="220"/>
-                <TableColumn fx:id="itemBatchCol" text="Số lô" prefWidth="130"/>
-                <TableColumn fx:id="itemUnitCol" text="ĐVT" prefWidth="70"/>
-                <TableColumn fx:id="itemQtyCol" text="SL mua" prefWidth="75"/>
-                <TableColumn fx:id="itemReturnedCol" text="Đã trả" prefWidth="75"/>
-                <TableColumn fx:id="itemPriceCol" text="Đơn giá" prefWidth="110"/>
-                <TableColumn fx:id="itemTotalCol" text="Thành tiền" prefWidth="120"/>
-                <TableColumn fx:id="itemDosageCol" text="Liều dùng (Rx)" prefWidth="170"/>
+                <TableColumn fx:id="itemCodeCol" text="Code" prefWidth="95"/>
+                <TableColumn fx:id="itemNameCol" text="Medicine / Product" prefWidth="220"/>
+                <TableColumn fx:id="itemBatchCol" text="Batch No." prefWidth="130"/>
+                <TableColumn fx:id="itemUnitCol" text="Unit" prefWidth="70"/>
+                <TableColumn fx:id="itemQtyCol" text="Sold" prefWidth="70"/>
+                <TableColumn fx:id="itemReturnedCol" text="Returned" prefWidth="78"/>
+                <TableColumn fx:id="itemPriceCol" text="Unit Price" prefWidth="115"/>
+                <TableColumn fx:id="itemTotalCol" text="Line Total" prefWidth="120"/>
+                <TableColumn fx:id="itemDosageCol" text="Dosage (Rx)" prefWidth="170"/>
             </columns>
             <placeholder>
-                <Label text="Chọn một hóa đơn ở bảng trên để xem danh sách thuốc chi tiết." styleClass="text-secondary"/>
+                <Label text="Select an invoice above to inspect its line items." styleClass="text-secondary"/>
             </placeholder>
         </TableView>
     </VBox>

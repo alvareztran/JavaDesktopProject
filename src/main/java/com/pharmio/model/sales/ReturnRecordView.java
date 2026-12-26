@@ -40,7 +40,7 @@ public class ReturnRecordView {
         this.returnCode.set(returnCode);
         this.invoiceCode.set(invoiceCode);
         this.returnDate.set(returnDate);
-        this.customerName.set(customerName != null && !customerName.isBlank() ? customerName : "Khách lẻ");
+        this.customerName.set(customerName != null && !customerName.isBlank() ? customerName : "Walk-in Customer");
         this.staffName.set(staffName != null ? staffName : "");
         this.returnReason.set(returnReason != null ? returnReason : "");
         this.refundAmount.set(refundAmount != null ? refundAmount : BigDecimal.ZERO);

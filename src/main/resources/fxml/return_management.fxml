@@ -23,48 +23,48 @@
             <Insets top="14" right="18" bottom="14" left="18"/>
         </padding>
         <HBox alignment="CENTER_LEFT" spacing="10">
-            <TextField fx:id="searchField" promptText="Tìm mã phiếu trả, mã hóa đơn, khách hàng, lý do..."
+            <TextField fx:id="searchField" promptText="Search return code, invoice code, customer, or reason..."
                        HBox.hgrow="ALWAYS"/>
-            <Label text="Từ:" styleClass="control-caption"/>
+            <Label text="From:" styleClass="control-caption"/>
             <DatePicker fx:id="fromDatePicker" prefWidth="135"/>
-            <Label text="Đến:" styleClass="control-caption"/>
+            <Label text="To:" styleClass="control-caption"/>
             <DatePicker fx:id="toDatePicker" prefWidth="135"/>
             <ComboBox fx:id="statusFilter" prefWidth="165"/>
-            <Button fx:id="searchBtn" text="Lọc" onAction="#handleSearch" styleClass="btn-secondary"/>
-            <Button fx:id="createReturnBtn" text="+ Lập phiếu hoàn trả" onAction="#handleCreateReturn"
+            <Button fx:id="searchBtn" text="Filter" onAction="#handleSearch" styleClass="btn-secondary"/>
+            <Button fx:id="createReturnBtn" text="+ Create Return" onAction="#handleCreateReturn"
                     styleClass="btn-primary"/>
         </HBox>
     </VBox>
 
     <!-- Selected Return Action Bar -->
     <HBox alignment="CENTER_LEFT" spacing="10">
-        <Label fx:id="statsLabel" text="0 phiếu hoàn trả • Tổng tiền hoàn: 0 ₫"
+        <Label fx:id="statsLabel" text="0 returns • Total Refunded: 0 VND"
                style="-fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="approveBtn" text="Duyệt phiếu" onAction="#handleApproveReturn"
+        <Button fx:id="approveBtn" text="Approve" onAction="#handleApproveReturn"
                 styleClass="btn-secondary" disable="true"/>
-        <Button fx:id="completeBtn" text="Hoàn tiền &amp; Cập nhật kho" onAction="#handleCompleteReturn"
+        <Button fx:id="completeBtn" text="Complete Refund &amp; Update Stock" onAction="#handleCompleteReturn"
                 styleClass="btn-success" disable="true"/>
-        <Button fx:id="rejectBtn" text="Từ chối" onAction="#handleRejectReturn"
+        <Button fx:id="rejectBtn" text="Reject" onAction="#handleRejectReturn"
                 styleClass="btn-danger-outline" disable="true"/>
     </HBox>
 
     <!-- Return Receipts Table -->
     <TableView fx:id="returnTable" VBox.vgrow="ALWAYS" prefHeight="290">
         <columns>
-            <TableColumn fx:id="codeCol" text="Mã phiếu trả" prefWidth="135"/>
-            <TableColumn fx:id="invoiceCodeCol" text="Mã hóa đơn" prefWidth="135"/>
-            <TableColumn fx:id="dateCol" text="Ngày trả" prefWidth="130"/>
-            <TableColumn fx:id="customerCol" text="Khách hàng" prefWidth="145"/>
-            <TableColumn fx:id="staffCol" text="Nhân viên" prefWidth="135"/>
-            <TableColumn fx:id="qtyCol" text="SL trả" prefWidth="65"/>
-            <TableColumn fx:id="refundCol" text="Tiền hoàn" prefWidth="120"/>
-            <TableColumn fx:id="methodCol" text="PT hoàn tiền" prefWidth="120"/>
-            <TableColumn fx:id="reasonCol" text="Lý do hoàn trả" prefWidth="165"/>
-            <TableColumn fx:id="statusCol" text="Trạng thái" prefWidth="118"/>
+            <TableColumn fx:id="codeCol" text="Return Code" prefWidth="135"/>
+            <TableColumn fx:id="invoiceCodeCol" text="Invoice Code" prefWidth="135"/>
+            <TableColumn fx:id="dateCol" text="Return Date" prefWidth="130"/>
+            <TableColumn fx:id="customerCol" text="Customer" prefWidth="145"/>
+            <TableColumn fx:id="staffCol" text="Staff" prefWidth="135"/>
+            <TableColumn fx:id="qtyCol" text="Qty" prefWidth="60"/>
+            <TableColumn fx:id="refundCol" text="Refund Amount" prefWidth="125"/>
+            <TableColumn fx:id="methodCol" text="Refund Method" prefWidth="120"/>
+            <TableColumn fx:id="reasonCol" text="Reason" prefWidth="165"/>
+            <TableColumn fx:id="statusCol" text="Status" prefWidth="112"/>
         </columns>
         <placeholder>
-            <Label text="Chưa có phiếu hoàn trả nào trong khoảng thời gian đã chọn." styleClass="text-secondary"/>
+            <Label text="No return receipts found for the selected filter." styleClass="text-secondary"/>
         </placeholder>
     </TableView>
 
@@ -73,19 +73,19 @@
         <padding>
             <Insets top="12" right="16" bottom="12" left="16"/>
         </padding>
-        <Label fx:id="detailHeaderLabel" text="Chi tiết sản phẩm hoàn trả" styleClass="section-title"/>
+        <Label fx:id="detailHeaderLabel" text="Returned Items Detail" styleClass="section-title"/>
         <TableView fx:id="returnItemTable" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="itemCodeCol" text="Mã SP" prefWidth="100"/>
-                <TableColumn fx:id="itemNameCol" text="Tên thuốc / Sản phẩm" prefWidth="250"/>
-                <TableColumn fx:id="itemBatchCol" text="Số lô" prefWidth="150"/>
-                <TableColumn fx:id="itemQtyCol" text="SL hoàn trả" prefWidth="95"/>
-                <TableColumn fx:id="itemPriceCol" text="Đơn giá hoàn" prefWidth="125"/>
-                <TableColumn fx:id="itemSubtotalCol" text="Thành tiền hoàn" prefWidth="135"/>
-                <TableColumn fx:id="itemConditionCol" text="Xử lý hàng trả" prefWidth="140"/>
+                <TableColumn fx:id="itemCodeCol" text="Code" prefWidth="100"/>
+                <TableColumn fx:id="itemNameCol" text="Medicine / Product" prefWidth="250"/>
+                <TableColumn fx:id="itemBatchCol" text="Batch No." prefWidth="150"/>
+                <TableColumn fx:id="itemQtyCol" text="Qty Returned" prefWidth="100"/>
+                <TableColumn fx:id="itemPriceCol" text="Refund Price" prefWidth="125"/>
+                <TableColumn fx:id="itemSubtotalCol" text="Line Refund" prefWidth="135"/>
+                <TableColumn fx:id="itemConditionCol" text="Disposition" prefWidth="130"/>
             </columns>
             <placeholder>
-                <Label text="Chọn một phiếu hoàn trả ở bảng trên để xem danh sách sản phẩm chi tiết." styleClass="text-secondary"/>
+                <Label text="Select a return receipt above to inspect returned items." styleClass="text-secondary"/>
             </placeholder>
         </TableView>
     </VBox>

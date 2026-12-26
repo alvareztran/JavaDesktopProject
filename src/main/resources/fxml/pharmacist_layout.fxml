@@ -37,7 +37,7 @@
                 </ImageView>
                 <VBox spacing="2">
                     <Label text="PHARMIO" styleClass="sidebar-brand"/>
-                    <Label text="Quầy Bán Thuốc" styleClass="sidebar-subtitle"/>
+                    <Label text="Pharmacist Counter" styleClass="sidebar-subtitle"/>
                 </VBox>
             </HBox>
 
@@ -48,20 +48,20 @@
                 <padding>
                     <Insets top="12"/>
                 </padding>
-                <Button fx:id="navSalesPos" text="Bán thuốc (POS)" maxWidth="Infinity"
+                <Button fx:id="navSalesPos" text="Point of Sale (POS)" maxWidth="Infinity"
                         styleClass="nav-button-active" onAction="#showSalesPos"/>
-                <Button fx:id="navSalesHistory" text="Lịch sử bán hàng" maxWidth="Infinity"
+                <Button fx:id="navSalesHistory" text="Sales History" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showSalesHistory"/>
-                <Button fx:id="navReturns" text="Quản lý hoàn trả" maxWidth="Infinity"
+                <Button fx:id="navReturns" text="Returns Management" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showReturns"/>
-                <Button fx:id="navSalesReport" text="Báo cáo &amp; Thống kê" maxWidth="Infinity"
+                <Button fx:id="navSalesReport" text="Sales &amp; Order Reports" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showSalesReport"/>
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>
 
             <!-- Footer -->
-            <Label text="v1.0 • Pharmio Pharmacist" styleClass="text-secondary">
+            <Label text="v1.0 • Pharmio Pharmacy" styleClass="text-secondary">
                 <padding>
                     <Insets left="8"/>
                 </padding>
@@ -80,18 +80,18 @@
                     </padding>
 
                     <VBox alignment="CENTER_LEFT" spacing="2">
-                        <Label fx:id="pageTitleLabel" text="Bán thuốc tại quầy (POS)" styleClass="page-title"/>
-                        <Label fx:id="pageSubtitleLabel" text="Tìm kiếm thuốc, bán theo đơn bác sĩ, kiểm tra an toàn &amp; xuất hóa đơn"
+                        <Label fx:id="pageTitleLabel" text="Point of Sale (POS)" styleClass="page-title"/>
+                        <Label fx:id="pageSubtitleLabel" text="Search medicines, prescription dispensing, drug safety checks &amp; invoicing"
                                styleClass="text-secondary"/>
                     </VBox>
 
                     <Region HBox.hgrow="ALWAYS"/>
 
                     <HBox alignment="CENTER" spacing="10">
-                        <Label fx:id="userNameLabel" text="Dược sĩ bán thuốc"
+                        <Label fx:id="userNameLabel" text="Pharmacist"
                                style="-fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
                         <Label fx:id="userRoleLabel" text="Pharmacist" styleClass="role-badge"/>
-                        <Button fx:id="logoutBtn" text="Đăng xuất" onAction="#handleLogout" styleClass="btn-danger-outline">
+                        <Button fx:id="logoutBtn" text="Logout" onAction="#handleLogout" styleClass="btn-danger-outline">
                             <HBox.margin>
                                 <Insets left="8"/>
                             </HBox.margin>

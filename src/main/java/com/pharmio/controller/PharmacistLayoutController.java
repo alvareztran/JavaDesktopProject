@@ -19,41 +19,23 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Main layout shell for Pharmacist (Nhân viên bán thuốc) following the exact White & Blue theme of Admin.
+ * Main layout shell for Pharmacist following the exact White & Blue theme of Admin.
  */
 public class PharmacistLayoutController {
 
     private static PharmacistLayoutController activeInstance;
 
-    @FXML
-    private Label pageTitleLabel;
+    @FXML private Label pageTitleLabel;
+    @FXML private Label pageSubtitleLabel;
+    @FXML private Label userNameLabel;
+    @FXML private Label userRoleLabel;
+    @FXML private StackPane contentArea;
 
-    @FXML
-    private Label pageSubtitleLabel;
-
-    @FXML
-    private Label userNameLabel;
-
-    @FXML
-    private Label userRoleLabel;
-
-    @FXML
-    private StackPane contentArea;
-
-    @FXML
-    private Button navSalesPos;
-
-    @FXML
-    private Button navSalesHistory;
-
-    @FXML
-    private Button navReturns;
-
-    @FXML
-    private Button navSalesReport;
-
-    @FXML
-    private Button logoutBtn;
+    @FXML private Button navSalesPos;
+    @FXML private Button navSalesHistory;
+    @FXML private Button navReturns;
+    @FXML private Button navSalesReport;
+    @FXML private Button logoutBtn;
 
     private List<Button> navButtons;
 
@@ -65,7 +47,7 @@ public class PharmacistLayoutController {
         UserSession session = UserSession.getInstance();
         if (session != null) {
             userNameLabel.setText(session.getFullName());
-            userRoleLabel.setText("Dược sĩ (" + session.getRole() + ")");
+            userRoleLabel.setText(session.getRole());
         }
 
         if (logoutBtn != null) {
@@ -84,8 +66,8 @@ public class PharmacistLayoutController {
     public void showSalesPos() {
         setActiveNav(
                 navSalesPos,
-                "Bán thuốc tại quầy (POS)",
-                "Tìm kiếm thuốc, giỏ hàng, bán theo đơn bác sĩ, kiểm tra an toàn thuốc & xuất hóa đơn"
+                "Point of Sale (POS)",
+                "Search medicines, manage cart, prescription dispensing, drug safety checks & invoicing"
         );
         loadView("/fxml/sales_pos.fxml");
     }
@@ -94,8 +76,8 @@ public class PharmacistLayoutController {
     public void showSalesHistory() {
         setActiveNav(
                 navSalesHistory,
-                "Tra cứu lịch sử bán hàng",
-                "Tìm kiếm hóa đơn, xem chi tiết thuốc, đơn bác sĩ, xuất lại hóa đơn hoặc tạo hoàn trả"
+                "Sales History",
+                "Look up invoices, inspect dispensed items & prescriptions, export receipts, or initiate returns"
         );
         loadView("/fxml/sales_history.fxml");
     }
@@ -104,8 +86,8 @@ public class PharmacistLayoutController {
     public void showReturns() {
         setActiveNav(
                 navReturns,
-                "Quản lý hoàn trả thuốc",
-                "Lập phiếu hoàn trả từ hóa đơn, kiểm soát nhập lại kho / tiêu hủy & hoàn tiền"
+                "Returns Management",
+                "Process medication returns from invoices, manage restock/disposal & refunds"
         );
         loadView("/fxml/return_management.fxml");
     }
@@ -114,20 +96,20 @@ public class PharmacistLayoutController {
     public void showSalesReport() {
         setActiveNav(
                 navSalesReport,
-                "Báo cáo & Thống kê Doanh thu, Đơn hàng",
-                "Theo dõi doanh thu gộp, tiền hoàn trả, doanh thu thuần, số lượng đơn hàng & sản phẩm bán chạy"
+                "Sales & Order Reports",
+                "Track gross revenue, refunds, net revenue, order volume & top-selling products"
         );
         loadView("/fxml/sales_report.fxml");
     }
 
     /**
-     * Cross-view navigation helper: opens Return Management and immediately opens the return dialog for an invoice.
+     * Cross-view navigation helper: opens Returns Management and immediately opens the return dialog for an invoice.
      */
     public void openReturnForInvoice(InvoiceSummary invoice) {
         setActiveNav(
                 navReturns,
-                "Quản lý hoàn trả thuốc",
-                "Lập phiếu hoàn trả từ hóa đơn, kiểm soát nhập lại kho / tiêu hủy & hoàn tiền"
+                "Returns Management",
+                "Process medication returns from invoices, manage restock/disposal & refunds"
         );
         Object controller = loadView("/fxml/return_management.fxml");
         if (controller instanceof ReturnManagementController returnController && invoice != null) {
@@ -149,7 +131,7 @@ public class PharmacistLayoutController {
             contentArea.getChildren().setAll(view);
             return loader.getController();
         } catch (IOException e) {
-            showPlaceholder("Không thể tải giao diện", "Lỗi tải " + fxmlPath + ": " + e.getMessage());
+            showPlaceholder("Error Loading View", "Could not load " + fxmlPath + ": " + e.getMessage());
             return null;
         }
     }

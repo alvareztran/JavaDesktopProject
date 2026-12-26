@@ -19,7 +19,7 @@ public class SalesCustomerInfo {
     }
 
     public static SalesCustomerInfo walkInCustomer() {
-        return new SalesCustomerInfo(null, "Khách lẻ (Vãng lai)", "", "Không có", "Không có");
+        return new SalesCustomerInfo(null, "Walk-in Customer", "", "None", "None");
     }
 
     public Integer getCustomerId() {

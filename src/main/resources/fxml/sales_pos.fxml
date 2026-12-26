@@ -30,33 +30,33 @@
                 <Insets top="14" right="16" bottom="14" left="16"/>
             </padding>
             <HBox alignment="CENTER_LEFT" spacing="10">
-                <TextField fx:id="searchField" promptText="Tìm thuốc theo tên, mã thuốc, hoạt chất, thương hiệu..."
+                <TextField fx:id="searchField" promptText="Search medicine by name, code, active ingredient, or brand..."
                            HBox.hgrow="ALWAYS"/>
-                <Button fx:id="refreshProductsBtn" text="Làm mới" onAction="#handleRefreshProducts"
+                <Button fx:id="refreshProductsBtn" text="Refresh" onAction="#handleRefreshProducts"
                         styleClass="btn-secondary"/>
             </HBox>
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <ComboBox fx:id="categoryFilter" prefWidth="200"/>
                 <ComboBox fx:id="typeFilter" prefWidth="200"/>
-                <CheckBox fx:id="inStockOnlyCheck" text="Chỉ hiện còn hàng" selected="false"/>
+                <CheckBox fx:id="inStockOnlyCheck" text="In Stock Only" selected="false"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="productCountLabel" text="0 sản phẩm" styleClass="text-secondary"/>
+                <Label fx:id="productCountLabel" text="0 products" styleClass="text-secondary"/>
             </HBox>
         </VBox>
 
         <!-- Product Catalog Table -->
         <TableView fx:id="productTable" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="prodCodeCol" text="Mã" prefWidth="88"/>
-                <TableColumn fx:id="prodNameCol" text="Tên thuốc / Hoạt chất" prefWidth="215"/>
-                <TableColumn fx:id="prodUnitCol" text="ĐVT" prefWidth="65"/>
-                <TableColumn fx:id="prodPriceCol" text="Giá bán" prefWidth="100"/>
-                <TableColumn fx:id="prodStockCol" text="Tồn" prefWidth="62"/>
-                <TableColumn fx:id="prodRxCol" text="Loại" prefWidth="66"/>
-                <TableColumn fx:id="prodActionCol" text="Thêm" prefWidth="80"/>
+                <TableColumn fx:id="prodCodeCol" text="Code" prefWidth="88"/>
+                <TableColumn fx:id="prodNameCol" text="Medicine / Active Ingredient" prefWidth="215"/>
+                <TableColumn fx:id="prodUnitCol" text="Unit" prefWidth="65"/>
+                <TableColumn fx:id="prodPriceCol" text="Selling Price" prefWidth="105"/>
+                <TableColumn fx:id="prodStockCol" text="Stock" prefWidth="62"/>
+                <TableColumn fx:id="prodRxCol" text="Type" prefWidth="66"/>
+                <TableColumn fx:id="prodActionCol" text="Action" prefWidth="88"/>
             </columns>
             <placeholder>
-                <Label text="Không tìm thấy thuốc phù hợp với bộ lọc." styleClass="text-secondary"/>
+                <Label text="No medicines match your filter criteria." styleClass="text-secondary"/>
             </placeholder>
         </TableView>
 
@@ -65,9 +65,9 @@
             <padding>
                 <Insets top="10" right="14" bottom="10" left="14"/>
             </padding>
-            <Label fx:id="selectedProductTitle" text="Chọn một thuốc để xem nhanh thông tin hoạt chất, hạn dùng &amp; cảnh báo"
+            <Label fx:id="selectedProductTitle" text="Select a medicine to view active ingredients, expiry date &amp; clinical warnings"
                    style="-fx-font-weight: bold; -fx-text-fill: #1E293B; -fx-font-size: 13px;"/>
-            <Label fx:id="selectedProductInfo" text="Nhấn đúp vào dòng thuốc hoặc bấm nút '+ Thêm' để đưa vào giỏ hàng."
+            <Label fx:id="selectedProductInfo" text="Double-click a product row or click '+ Add' to add it to the cart."
                    styleClass="text-secondary" wrapText="true"/>
         </VBox>
     </VBox>
@@ -86,14 +86,14 @@
                     <Insets top="12" right="14" bottom="12" left="14"/>
                 </padding>
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label text="Khách hàng" styleClass="section-title"/>
+                    <Label text="Customer" styleClass="section-title"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Label fx:id="customerPhoneLabel" text="" styleClass="text-secondary"/>
                 </HBox>
                 <ComboBox fx:id="customerCombo" maxWidth="Infinity"/>
                 <HBox spacing="12" alignment="CENTER_LEFT">
-                    <Label fx:id="allergyInfoLabel" text="Dị ứng: Không có" styleClass="text-secondary" wrapText="true" HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="historyInfoLabel" text="Bệnh nền: Không có" styleClass="text-secondary" wrapText="true" HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="allergyInfoLabel" text="Allergies: None" styleClass="text-secondary" wrapText="true" HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="historyInfoLabel" text="Medical History: None" styleClass="text-secondary" wrapText="true" HBox.hgrow="ALWAYS"/>
                 </HBox>
             </VBox>
 
@@ -103,10 +103,10 @@
                     <Insets top="12" right="14" bottom="12" left="14"/>
                 </padding>
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <CheckBox fx:id="prescriptionModeCheck" text="Bán theo đơn bác sĩ (Rx)"
+                    <CheckBox fx:id="prescriptionModeCheck" text="Dispense by Doctor Prescription (Rx)"
                               style="-fx-font-weight: bold; -fx-text-fill: #1E293B;"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="genRxCodeBtn" text="Tạo mã đơn" onAction="#handleGenerateRxCode"
+                    <Button fx:id="genRxCodeBtn" text="Auto Code" onAction="#handleGenerateRxCode"
                             styleClass="btn-icon" visible="false" managed="false"/>
                 </HBox>
 
@@ -115,26 +115,26 @@
                         <ColumnConstraints percentWidth="50"/>
                         <ColumnConstraints percentWidth="50"/>
                     </columnConstraints>
-                    <TextField fx:id="rxCodeField" promptText="Mã đơn thuốc *" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <TextField fx:id="rxCodeField" promptText="Prescription Code *" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
                     <DatePicker fx:id="rxDatePicker" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                    <TextField fx:id="rxDoctorField" promptText="Tên bác sĩ kê đơn *" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                    <TextField fx:id="rxClinicField" promptText="Bệnh viện / Phòng khám" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                    <TextField fx:id="rxDiagnosisField" promptText="Chẩn đoán bệnh" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="2"/>
-                    <TextField fx:id="rxNotesField" promptText="Ghi chú đơn thuốc" GridPane.columnIndex="0" GridPane.rowIndex="3" GridPane.columnSpan="2"/>
+                    <TextField fx:id="rxDoctorField" promptText="Prescribing Doctor *" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <TextField fx:id="rxClinicField" promptText="Hospital / Clinic" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    <TextField fx:id="rxDiagnosisField" promptText="Diagnosis" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="2"/>
+                    <TextField fx:id="rxNotesField" promptText="Prescription Notes" GridPane.columnIndex="0" GridPane.rowIndex="3" GridPane.columnSpan="2"/>
                 </GridPane>
             </VBox>
 
             <!-- 3. Drug Safety Check Banner -->
             <VBox fx:id="safetyBannerBox" spacing="6" styleClass="safety-banner-ok">
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label fx:id="safetyStatusLabel" text="Kiểm tra an toàn thuốc: Chưa có thuốc trong giỏ"
+                    <Label fx:id="safetyStatusLabel" text="Drug Safety Check: Cart is empty"
                            style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #15803D;"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="safetyDetailsBtn" text="Chi tiết" onAction="#handleShowSafetyDetails"
+                    <Button fx:id="safetyDetailsBtn" text="Details" onAction="#handleShowSafetyDetails"
                             styleClass="btn-icon"/>
                 </HBox>
                 <Label fx:id="safetySummaryLabel"
-                       text="Hệ thống tự động kiểm tra dị ứng, bệnh nền, tương tác thuốc, trùng hoạt chất &amp; đơn Rx."
+                       text="Automatically checks allergies, medical history, drug interactions, duplicate ingredients &amp; Rx status."
                        style="-fx-font-size: 12px; -fx-text-fill: #475569;" wrapText="true"/>
             </VBox>
 
@@ -144,22 +144,22 @@
                     <Insets top="12" right="14" bottom="12" left="14"/>
                 </padding>
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label fx:id="cartHeaderLabel" text="Giỏ hàng (0)" styleClass="section-title"/>
+                    <Label fx:id="cartHeaderLabel" text="Shopping Cart (0)" styleClass="section-title"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="editDosageBtn" text="Sửa liều dùng" onAction="#handleEditDosage"
+                    <Button fx:id="editDosageBtn" text="Edit Dosage" onAction="#handleEditDosage"
                             styleClass="btn-icon" disable="true"/>
-                    <Button text="Xóa giỏ" onAction="#handleClearCart" styleClass="btn-icon"/>
+                    <Button text="Clear Cart" onAction="#handleClearCart" styleClass="btn-icon"/>
                 </HBox>
 
                 <TableView fx:id="cartTable" prefHeight="195">
                     <columns>
-                        <TableColumn fx:id="cartNameCol" text="Thuốc" prefWidth="150"/>
-                        <TableColumn fx:id="cartQtyCol" text="SL" prefWidth="94"/>
-                        <TableColumn fx:id="cartTotalCol" text="Thành tiền" prefWidth="95"/>
-                        <TableColumn fx:id="cartRemoveCol" text="" prefWidth="48"/>
+                        <TableColumn fx:id="cartNameCol" text="Medicine" prefWidth="150"/>
+                        <TableColumn fx:id="cartQtyCol" text="Qty" prefWidth="94"/>
+                        <TableColumn fx:id="cartTotalCol" text="Subtotal" prefWidth="100"/>
+                        <TableColumn fx:id="cartRemoveCol" text="" prefWidth="44"/>
                     </columns>
                     <placeholder>
-                        <Label text="Giỏ hàng trống. Chọn thuốc từ danh sách bên trái." styleClass="text-secondary"/>
+                        <Label text="Cart is empty. Select medicines from the catalog on the left." styleClass="text-secondary"/>
                     </placeholder>
                 </TableView>
             </VBox>
@@ -169,23 +169,23 @@
                 <padding>
                     <Insets top="12" right="14" bottom="14" left="14"/>
                 </padding>
-                <Label text="Thanh toán &amp; Xuất hóa đơn" styleClass="section-title"/>
+                <Label text="Payment &amp; Checkout" styleClass="section-title"/>
 
                 <GridPane hgap="10" vgap="8">
                     <columnConstraints>
-                        <ColumnConstraints prefWidth="125"/>
+                        <ColumnConstraints prefWidth="130"/>
                         <ColumnConstraints hgrow="ALWAYS"/>
                     </columnConstraints>
 
-                    <Label text="Khuyến mãi:" styleClass="control-caption" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label text="Promotion:" styleClass="control-caption" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
                     <ComboBox fx:id="promotionCombo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-                    <Label text="Phương thức:" styleClass="control-caption" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <Label text="Payment Method:" styleClass="control-caption" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
                     <ComboBox fx:id="paymentMethodCombo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-                    <Label fx:id="paymentExtraLabel" text="Khách đưa (₫):" styleClass="control-caption"
+                    <Label fx:id="paymentExtraLabel" text="Cash Received:" styleClass="control-caption"
                            GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-                    <TextField fx:id="paymentExtraField" promptText="Nhập số tiền khách đưa..."
+                    <TextField fx:id="paymentExtraField" promptText="Enter cash received (leave blank = exact total)"
                                GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                 </GridPane>
 
@@ -193,29 +193,29 @@
 
                 <VBox spacing="4">
                     <HBox>
-                        <Label text="Tạm tính:" styleClass="text-secondary"/>
+                        <Label text="Subtotal:" styleClass="text-secondary"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="subtotalLabel" text="0 ₫" style="-fx-font-weight: bold;"/>
+                        <Label fx:id="subtotalLabel" text="0 VND" style="-fx-font-weight: bold;"/>
                     </HBox>
                     <HBox>
-                        <Label text="Giảm giá:" styleClass="text-secondary"/>
+                        <Label text="Discount:" styleClass="text-secondary"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="discountLabel" text="-0 ₫" styleClass="text-success"/>
+                        <Label fx:id="discountLabel" text="-0 VND" styleClass="text-success"/>
                     </HBox>
                     <HBox alignment="CENTER_LEFT">
-                        <Label text="TỔNG THANH TOÁN:" style="-fx-font-weight: bold; -fx-font-size: 15px;"/>
+                        <Label text="TOTAL AMOUNT:" style="-fx-font-weight: bold; -fx-font-size: 15px;"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="totalAmountLabel" text="0 ₫"
+                        <Label fx:id="totalAmountLabel" text="0 VND"
                                style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
                     </HBox>
                     <HBox fx:id="changeRow">
-                        <Label text="Tiền thối lại:" styleClass="text-secondary"/>
+                        <Label text="Change Returned:" styleClass="text-secondary"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="changeAmountLabel" text="0 ₫" style="-fx-font-weight: bold; -fx-text-fill: #22A06B;"/>
+                        <Label fx:id="changeAmountLabel" text="0 VND" style="-fx-font-weight: bold; -fx-text-fill: #22A06B;"/>
                     </HBox>
                 </VBox>
 
-                <Button fx:id="checkoutBtn" text="Thanh toán &amp; Xuất hóa đơn" onAction="#handleCheckout"
+                <Button fx:id="checkoutBtn" text="Checkout &amp; Issue Invoice" onAction="#handleCheckout"
                         styleClass="btn-primary" maxWidth="Infinity" prefHeight="42"/>
             </VBox>
         </VBox>

@@ -27,7 +27,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Controller for Return Management (Quản lý hoàn trả thuốc).
+ * Controller for Returns Management.
  */
 public class ReturnManagementController {
 
@@ -79,9 +79,9 @@ public class ReturnManagementController {
         toDatePicker.setValue(LocalDate.now());
 
         statusFilter.setItems(FXCollections.observableArrayList(
-                "Tất cả trạng thái", "Chờ duyệt", "Đã duyệt", "Đã hoàn tiền", "Từ chối"
+                "All Statuses", "Pending", "Approved", "Completed", "Rejected"
         ));
-        statusFilter.setValue("Tất cả trạng thái");
+        statusFilter.setValue("All Statuses");
 
         setupReturnTable();
         setupReturnItemTable();
@@ -167,11 +167,11 @@ public class ReturnManagementController {
                     .filter(r -> !"Rejected".equals(r.getStatus()))
                     .map(ReturnRecordView::getRefundAmount)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
-            statsLabel.setText(list.size() + " phiếu hoàn trả • Tổng tiền hoàn (không tính từ chối): "
+            statsLabel.setText(list.size() + " return(s) • Total Refunded (excl. rejected): "
                     + SalesFormatUtil.formatVnd(totalRefund));
             onReturnSelected(null);
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi tải hoàn trả", e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Load Error", e.getMessage());
         }
     }
 
@@ -187,25 +187,25 @@ public class ReturnManagementController {
                     .filter(inv -> !"FullyReturned".equals(inv.getStatus()))
                     .toList();
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi tải danh sách hóa đơn", e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Error Loading Invoices", e.getMessage());
             return;
         }
 
         if (returnableInvoices.isEmpty()) {
-            showAlert(Alert.AlertType.INFORMATION, "Không có hóa đơn khả dụng",
-                    "Hiện chưa có hóa đơn nào có thể hoàn trả (tất cả đã hoàn trả hết hoặc chưa có hóa đơn bán).");
+            showAlert(Alert.AlertType.INFORMATION, "No Eligible Invoices",
+                    "There are currently no invoices eligible for return (all are fully returned or none exist).");
             return;
         }
 
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Lập phiếu hoàn trả thuốc");
-        dialog.setHeaderText("Chọn hóa đơn, số lượng thuốc trả và tình trạng xử lý (Nhập lại kho / Tiêu hủy)");
+        dialog.setTitle("Create Return Receipt");
+        dialog.setHeaderText("Select an invoice, specify returned quantities, and choose item disposition (Restock / Dispose)");
 
         ComboBox<InvoiceSummary> invoiceCombo = new ComboBox<>(FXCollections.observableArrayList(returnableInvoices));
         invoiceCombo.setMaxWidth(Double.MAX_VALUE);
 
         ObservableList<InvoiceItemView> dialogItems = FXCollections.observableArrayList();
-        Label totalRefundLbl = new Label("0 ₫");
+        Label totalRefundLbl = new Label("0 VND");
         totalRefundLbl.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #EF4444;");
 
         Runnable recalcRefund = () -> {
@@ -220,27 +220,27 @@ public class ReturnManagementController {
         table.setPrefWidth(760);
         table.setPrefHeight(240);
 
-        TableColumn<InvoiceItemView, String> cName = new TableColumn<>("Tên thuốc");
+        TableColumn<InvoiceItemView, String> cName = new TableColumn<>("Medicine / Product");
         cName.setPrefWidth(190);
         cName.setCellValueFactory(c -> c.getValue().productNameProperty());
 
-        TableColumn<InvoiceItemView, String> cBatch = new TableColumn<>("Số lô");
+        TableColumn<InvoiceItemView, String> cBatch = new TableColumn<>("Batch No.");
         cBatch.setPrefWidth(115);
         cBatch.setCellValueFactory(c -> c.getValue().batchNumberProperty());
 
-        TableColumn<InvoiceItemView, Number> cBought = new TableColumn<>("Đã mua");
-        cBought.setPrefWidth(65);
+        TableColumn<InvoiceItemView, Number> cBought = new TableColumn<>("Sold");
+        cBought.setPrefWidth(60);
         cBought.setCellValueFactory(c -> c.getValue().quantityProperty());
 
-        TableColumn<InvoiceItemView, Number> cRemain = new TableColumn<>("Còn trả được");
-        cRemain.setPrefWidth(92);
+        TableColumn<InvoiceItemView, Number> cRemain = new TableColumn<>("Returnable");
+        cRemain.setPrefWidth(88);
         cRemain.setCellValueFactory(c -> new javafx.beans.property.SimpleIntegerProperty(c.getValue().getRemainingReturnableQty()));
 
-        TableColumn<InvoiceItemView, String> cPrice = new TableColumn<>("Đơn giá");
-        cPrice.setPrefWidth(95);
+        TableColumn<InvoiceItemView, String> cPrice = new TableColumn<>("Unit Price");
+        cPrice.setPrefWidth(100);
         cPrice.setCellValueFactory(c -> new SimpleStringProperty(SalesFormatUtil.formatVnd(c.getValue().getUnitPrice())));
 
-        TableColumn<InvoiceItemView, Void> cReturnQty = new TableColumn<>("SL trả");
+        TableColumn<InvoiceItemView, Void> cReturnQty = new TableColumn<>("Return Qty");
         cReturnQty.setPrefWidth(90);
         cReturnQty.setCellFactory(col -> new TableCell<>() {
             @Override
@@ -253,7 +253,7 @@ public class ReturnManagementController {
                 InvoiceItemView rowItem = getTableView().getItems().get(getIndex());
                 int max = rowItem.getRemainingReturnableQty();
                 if (max <= 0) {
-                    setGraphic(new Label("Đã trả hết"));
+                    setGraphic(new Label("Returned"));
                     return;
                 }
                 Spinner<Integer> spinner = new Spinner<>(0, max, rowItem.getReturnQuantity());
@@ -266,8 +266,8 @@ public class ReturnManagementController {
             }
         });
 
-        TableColumn<InvoiceItemView, Void> cCond = new TableColumn<>("Xử lý hàng");
-        cCond.setPrefWidth(120);
+        TableColumn<InvoiceItemView, Void> cCond = new TableColumn<>("Disposition");
+        cCond.setPrefWidth(115);
         cCond.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(Void item, boolean empty) {
@@ -277,11 +277,11 @@ public class ReturnManagementController {
                     return;
                 }
                 InvoiceItemView rowItem = getTableView().getItems().get(getIndex());
-                ComboBox<String> cb = new ComboBox<>(FXCollections.observableArrayList("Nhập lại kho", "Tiêu hủy"));
-                cb.setValue("Restock".equals(rowItem.getItemCondition()) ? "Nhập lại kho" : "Tiêu hủy");
-                cb.setPrefWidth(112);
+                ComboBox<String> cb = new ComboBox<>(FXCollections.observableArrayList("Restock", "Dispose"));
+                cb.setValue("Restock".equals(rowItem.getItemCondition()) ? "Restock" : "Dispose");
+                cb.setPrefWidth(106);
                 cb.valueProperty().addListener((obs, o, n) ->
-                        rowItem.setItemCondition("Nhập lại kho".equals(n) ? "Restock" : "Dispose"));
+                        rowItem.setItemCondition("Restock".equals(n) ? "Restock" : "Dispose"));
                 setGraphic(cb);
             }
         });
@@ -294,11 +294,10 @@ public class ReturnManagementController {
                 dialogItems.setAll(salesDAO.findInvoiceItems(inv.getInvoiceId()));
                 recalcRefund.run();
             } catch (SQLException e) {
-                showAlert(Alert.AlertType.ERROR, "Lỗi tải chi tiết hóa đơn", e.getMessage());
+                showAlert(Alert.AlertType.ERROR, "Error Loading Invoice Items", e.getMessage());
             }
         });
 
-        // Preselect target invoice or first available
         InvoiceSummary initial = returnableInvoices.getFirst();
         if (preselectedInvoice != null) {
             for (InvoiceSummary inv : returnableInvoices) {
@@ -311,32 +310,32 @@ public class ReturnManagementController {
         invoiceCombo.setValue(initial);
 
         TextField reasonField = new TextField();
-        reasonField.setPromptText("Ví dụ: Khách dị ứng thuốc, đổi đơn bác sĩ, thuốc lỗi bao bì...");
+        reasonField.setPromptText("e.g. Adverse reaction, prescription change, damaged packaging...");
 
         ComboBox<String> refundMethodCombo = new ComboBox<>(FXCollections.observableArrayList(
-                "Tiền mặt (Cash)", "Chuyển khoản QR (QRTransfer)", "Chuyển khoản NH (BankTransfer)"
+                "Cash", "QR Transfer (QRTransfer)", "Bank Transfer (BankTransfer)"
         ));
-        refundMethodCombo.setValue("Tiền mặt (Cash)");
+        refundMethodCombo.setValue("Cash");
         refundMethodCombo.setMaxWidth(Double.MAX_VALUE);
 
         ComboBox<String> processModeCombo = new ComboBox<>(FXCollections.observableArrayList(
-                "Hoàn tiền & cập nhật kho ngay (Completed)",
-                "Tạo phiếu chờ quản lý duyệt (Pending)"
+                "Complete Refund & Update Stock Immediately (Completed)",
+                "Submit for Manager Approval (Pending)"
         ));
-        processModeCombo.setValue("Hoàn tiền & cập nhật kho ngay (Completed)");
+        processModeCombo.setValue("Complete Refund & Update Stock Immediately (Completed)");
         processModeCombo.setMaxWidth(Double.MAX_VALUE);
 
         GridPane formGrid = new GridPane();
         formGrid.setHgap(10);
         formGrid.setVgap(10);
-        formGrid.addRow(0, new Label("Hóa đơn gốc (*):"), invoiceCombo);
-        formGrid.addRow(1, new Label("Lý do hoàn trả (*):"), reasonField);
-        formGrid.addRow(2, new Label("PT hoàn tiền:"), refundMethodCombo);
-        formGrid.addRow(3, new Label("Chế độ xử lý:"), processModeCombo);
+        formGrid.addRow(0, new Label("Original Invoice (*):"), invoiceCombo);
+        formGrid.addRow(1, new Label("Return Reason (*):"), reasonField);
+        formGrid.addRow(2, new Label("Refund Method:"), refundMethodCombo);
+        formGrid.addRow(3, new Label("Processing Mode:"), processModeCombo);
         GridPane.setHgrow(invoiceCombo, javafx.scene.layout.Priority.ALWAYS);
         GridPane.setHgrow(reasonField, javafx.scene.layout.Priority.ALWAYS);
 
-        HBox refundBar = new HBox(10, new Label("Tổng tiền hoàn lại dự kiến:"), new Region(), totalRefundLbl);
+        HBox refundBar = new HBox(10, new Label("Estimated Total Refund:"), new Region(), totalRefundLbl);
         HBox.setHgrow(refundBar.getChildren().get(1), javafx.scene.layout.Priority.ALWAYS);
         refundBar.setAlignment(Pos.CENTER_LEFT);
 
@@ -344,7 +343,7 @@ public class ReturnManagementController {
         content.setPadding(new Insets(12));
         dialog.getDialogPane().setContent(content);
 
-        ButtonType confirmBtn = new ButtonType("Lưu phiếu hoàn trả", ButtonBar.ButtonData.OK_DONE);
+        ButtonType confirmBtn = new ButtonType("Save Return Receipt", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(confirmBtn, ButtonType.CANCEL);
 
         dialog.showAndWait().ifPresent(bt -> {
@@ -352,7 +351,7 @@ public class ReturnManagementController {
                 InvoiceSummary inv = invoiceCombo.getValue();
                 if (inv == null) return;
                 if (reasonField.getText() == null || reasonField.getText().isBlank()) {
-                    showAlert(Alert.AlertType.WARNING, "Thiếu lý do", "Vui lòng nhập lý do hoàn trả thuốc.");
+                    showAlert(Alert.AlertType.WARNING, "Missing Reason", "Please enter a return reason.");
                     return;
                 }
                 String refundMethodDb = refundMethodCombo.getValue().contains("Cash") ? "Cash"
@@ -369,11 +368,11 @@ public class ReturnManagementController {
                             initialStatus,
                             dialogItems
                     );
-                    showAlert(Alert.AlertType.INFORMATION, "Tạo phiếu hoàn trả thành công",
-                            "Đã tạo phiếu hoàn trả " + retCode + " (" + SalesFormatUtil.returnStatusLabel(initialStatus) + ").");
+                    showAlert(Alert.AlertType.INFORMATION, "Return Receipt Created",
+                            "Return receipt " + retCode + " created successfully (" + SalesFormatUtil.returnStatusLabel(initialStatus) + ").");
                     handleSearch();
                 } catch (SQLException e) {
-                    showAlert(Alert.AlertType.ERROR, "Lỗi tạo phiếu hoàn trả", e.getMessage());
+                    showAlert(Alert.AlertType.ERROR, "Return Creation Error", e.getMessage());
                 }
             }
         });
@@ -381,17 +380,17 @@ public class ReturnManagementController {
 
     @FXML
     private void handleApproveReturn() {
-        changeSelectedStatus("Approved", "Duyệt phiếu hoàn trả");
+        changeSelectedStatus("Approved", "Approve Return Receipt");
     }
 
     @FXML
     private void handleCompleteReturn() {
-        changeSelectedStatus("Completed", "Xác nhận hoàn tiền & Nhập lại kho (nếu có)");
+        changeSelectedStatus("Completed", "Complete Refund & Restock");
     }
 
     @FXML
     private void handleRejectReturn() {
-        changeSelectedStatus("Rejected", "Từ chối phiếu hoàn trả");
+        changeSelectedStatus("Rejected", "Reject Return Receipt");
     }
 
     private void changeSelectedStatus(String newStatus, String actionTitle) {
@@ -400,8 +399,8 @@ public class ReturnManagementController {
 
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         confirm.setTitle(actionTitle);
-        confirm.setHeaderText("Phiếu " + selected.getReturnCode() + " (HĐ: " + selected.getInvoiceCode() + ")");
-        confirm.setContentText("Bạn có chắc muốn chuyển trạng thái phiếu này sang '"
+        confirm.setHeaderText("Receipt " + selected.getReturnCode() + " (Invoice: " + selected.getInvoiceCode() + ")");
+        confirm.setContentText("Are you sure you want to change this return receipt's status to '"
                 + SalesFormatUtil.returnStatusLabel(newStatus) + "'?");
         if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
             return;
@@ -410,7 +409,7 @@ public class ReturnManagementController {
             returnDAO.updateReturnStatus(selected.getReturnId(), newStatus);
             handleSearch();
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi cập nhật trạng thái", e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Status Update Error", e.getMessage());
         }
     }
 
@@ -419,7 +418,7 @@ public class ReturnManagementController {
             approveBtn.setDisable(true);
             completeBtn.setDisable(true);
             rejectBtn.setDisable(true);
-            detailHeaderLabel.setText("Chi tiết sản phẩm hoàn trả");
+            detailHeaderLabel.setText("Returned Items Detail");
             returnItems.clear();
             return;
         }
@@ -429,13 +428,13 @@ public class ReturnManagementController {
         completeBtn.setDisable(!(isPending || isApproved));
         rejectBtn.setDisable(!(isPending || isApproved));
 
-        detailHeaderLabel.setText("Chi tiết phiếu " + selected.getReturnCode()
-                + " • HĐ " + selected.getInvoiceCode()
-                + " • Hoàn: " + SalesFormatUtil.formatVnd(selected.getRefundAmount()));
+        detailHeaderLabel.setText("Receipt " + selected.getReturnCode()
+                + " • Invoice " + selected.getInvoiceCode()
+                + " • Refund: " + SalesFormatUtil.formatVnd(selected.getRefundAmount()));
         try {
             returnItems.setAll(returnDAO.findReturnItems(selected.getReturnId()));
         } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Lỗi tải chi tiết hoàn trả", e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Error Loading Return Items", e.getMessage());
         }
     }
 
@@ -443,10 +442,10 @@ public class ReturnManagementController {
         String val = statusFilter.getValue();
         if (val == null) return "ALL";
         return switch (val) {
-            case "Chờ duyệt" -> "Pending";
-            case "Đã duyệt" -> "Approved";
-            case "Đã hoàn tiền" -> "Completed";
-            case "Từ chối" -> "Rejected";
+            case "Pending" -> "Pending";
+            case "Approved" -> "Approved";
+            case "Completed" -> "Completed";
+            case "Rejected" -> "Rejected";
             default -> "ALL";
         };
     }

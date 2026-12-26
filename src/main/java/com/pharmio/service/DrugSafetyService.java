@@ -28,13 +28,13 @@ public class DrugSafetyService {
     );
 
     private static final List<String[]> KNOWN_INTERACTION_PAIRS = List.of(
-            new String[]{"warfarin", "aspirin", "Tăng nguy cơ xuất huyết tiêu hóa và chảy máu nặng."},
-            new String[]{"warfarin", "ibuprofen", "Tăng nguy cơ xuất huyết khi phối hợp NSAID với thuốc chống đông."},
-            new String[]{"warfarin", "amoxicillin", "Amoxicillin có thể làm tăng chỉ số INR khi dùng chung Warfarin."},
-            new String[]{"aspirin", "ibuprofen", "Ibuprofen làm giảm tác dụng bảo vệ tim mạch của Aspirin và tăng loét dạ dày."},
-            new String[]{"omeprazole", "clopidogrel", "Omeprazole làm giảm hiệu lực chống kết tập tiểu cầu của Clopidogrel."},
-            new String[]{"amlodipine", "simvastatin", "Amlodipine làm tăng nồng độ Simvastatin, tăng nguy cơ tiêu cơ vân."},
-            new String[]{"paracetamol", "warfarin", "Dùng Paracetamol liều cao kéo dài có thể tăng tác dụng chống đông của Warfarin."}
+            new String[]{"warfarin", "aspirin", "Increased risk of gastrointestinal bleeding and severe hemorrhage."},
+            new String[]{"warfarin", "ibuprofen", "Increased bleeding risk when combining NSAIDs with anticoagulants."},
+            new String[]{"warfarin", "amoxicillin", "Amoxicillin may elevate INR levels when taken with Warfarin."},
+            new String[]{"aspirin", "ibuprofen", "Ibuprofen may reduce Aspirin's cardioprotective effect and increase gastric ulcer risk."},
+            new String[]{"omeprazole", "clopidogrel", "Omeprazole reduces the antiplatelet efficacy of Clopidogrel."},
+            new String[]{"amlodipine", "simvastatin", "Amlodipine increases Simvastatin levels, elevating myopathy/rhabdomyolysis risk."},
+            new String[]{"paracetamol", "warfarin", "Prolonged high-dose Paracetamol may enhance the anticoagulant effect of Warfarin."}
     );
 
     public List<SafetyAlert> evaluateCart(
@@ -59,17 +59,17 @@ public class DrugSafetyService {
             if (!prescriptionMode || prescription == null || !prescription.isComplete()) {
                 alerts.add(new SafetyAlert(
                         Severity.WARNING,
-                        "Thuốc kê đơn (Rx)",
-                        "Chưa nhập đơn bác sĩ cho: " + String.join(", ", rxMedicines),
-                        "Thuốc kê đơn (Rx) khuyến nghị gắn thông tin đơn bác sĩ (Mã đơn + Tên bác sĩ). "
-                                + "Nếu bán lẻ không kèm đơn, dược sĩ cần xác nhận khi thanh toán."
+                        "Prescription Drug (Rx)",
+                        "Missing doctor prescription for: " + String.join(", ", rxMedicines),
+                        "Prescription-only medicines require doctor prescription details (Prescription Code & Doctor Name). "
+                                + "Pharmacist confirmation is required if dispensing over the counter."
                 ));
             } else {
                 alerts.add(new SafetyAlert(
                         Severity.INFO,
-                        "Đơn thuốc bác sĩ (Rx)",
-                        "Đã xác thực đơn bác sĩ: " + prescription.getPrescriptionCode(),
-                        "Bác sĩ kê đơn: " + prescription.getDoctorName()
+                        "Prescription Verified (Rx)",
+                        "Doctor prescription attached: " + prescription.getPrescriptionCode(),
+                        "Prescribing Doctor: " + prescription.getDoctorName()
                                 + (prescription.getClinicName() != null && !prescription.getClinicName().isBlank()
                                 ? " (" + prescription.getClinicName() + ")" : "")
                 ));
@@ -105,11 +105,11 @@ public class DrugSafetyService {
                 if (matched) {
                     alerts.add(new SafetyAlert(
                             Severity.DANGER,
-                            "Cảnh báo dị ứng",
-                            "Nguy cơ dị ứng thuốc: " + p.getName(),
-                            "Khách hàng " + customer.getFullName() + " có tiền sử dị ứng với '"
-                                    + customer.getAllergies() + "'. Thuốc '" + p.getName()
-                                    + "' (" + p.getActiveIngredient() + ") thuộc nhóm có nguy cơ gây phản ứng dị ứng!"
+                            "Allergy Alert",
+                            "Potential allergic reaction: " + p.getName(),
+                            "Customer " + customer.getFullName() + " has a recorded allergy to '"
+                                    + customer.getAllergies() + "'. '" + p.getName()
+                                    + "' (" + p.getActiveIngredient() + ") may trigger a severe allergic reaction!"
                     ));
                 }
             }
@@ -120,28 +120,28 @@ public class DrugSafetyService {
                 if (!contraNorm.isBlank() && contraNorm.contains(condition)) {
                     alerts.add(new SafetyAlert(
                             Severity.DANGER,
-                            "Chống chỉ định",
-                            "Chống chỉ định với bệnh nền: " + p.getName(),
-                            "Khách hàng có tiền sử '" + customer.getMedicalHistory()
-                                    + "' trùng với chống chỉ định của thuốc: " + p.getContraindications()
+                            "Contraindication",
+                            "Contraindicated with medical history: " + p.getName(),
+                            "Customer medical history ('" + customer.getMedicalHistory()
+                                    + "') conflicts with drug contraindications: " + p.getContraindications()
                     ));
-                } else if ((condition.contains("gastritis") || condition.contains("dạ dày") || condition.contains("loét"))
+                } else if ((condition.contains("gastritis") || condition.contains("ulcer") || condition.contains("dạ dày"))
                         && (searchableDrugText.contains("aspirin") || searchableDrugText.contains("ibuprofen") || searchableDrugText.contains("diclofenac"))) {
                     alerts.add(new SafetyAlert(
                             Severity.WARNING,
-                            "Thận trọng bệnh nền",
-                            "Thận trọng dạ dày khi dùng " + p.getName(),
-                            "Khách hàng có tiền sử '" + customer.getMedicalHistory()
-                                    + "'. Nhóm NSAID/Aspirin có thể kích ứng niêm mạc dạ dày."
+                            "Medical Precaution",
+                            "Gastric precaution for " + p.getName(),
+                            "Customer has a history of '" + customer.getMedicalHistory()
+                                    + "'. NSAIDs/Aspirin may irritate the gastric mucosa."
                     ));
-                } else if ((condition.contains("hypertension") || condition.contains("huyết áp"))
+                } else if ((condition.contains("hypertension") || condition.contains("blood pressure") || condition.contains("huyết áp"))
                         && (searchableDrugText.contains("ibuprofen") || searchableDrugText.contains("pseudoephedrine") || searchableDrugText.contains("diclofenac"))) {
                     alerts.add(new SafetyAlert(
                             Severity.WARNING,
-                            "Thận trọng bệnh nền",
-                            "Thận trọng tăng huyết áp với " + p.getName(),
-                            "Khách hàng có tiền sử '" + customer.getMedicalHistory()
-                                    + "'. Cần theo dõi huyết áp khi sử dụng thuốc này."
+                            "Medical Precaution",
+                            "Hypertension precaution for " + p.getName(),
+                            "Customer has a history of '" + customer.getMedicalHistory()
+                                    + "'. Monitor blood pressure closely when using this medication."
                     ));
                 }
             }
@@ -150,16 +150,16 @@ public class DrugSafetyService {
             if (!p.getContraindications().isBlank()) {
                 alerts.add(new SafetyAlert(
                         Severity.WARNING,
-                        "Chống chỉ định (NSX)",
-                        "Lưu ý chống chỉ định: " + p.getName(),
+                        "Contraindications",
+                        "Clinical contraindications: " + p.getName(),
                         p.getContraindications()
                 ));
             }
             if (!p.getUsageWarnings().isBlank()) {
                 alerts.add(new SafetyAlert(
                         Severity.INFO,
-                        "Cảnh báo sử dụng",
-                        "Khuyến cáo dùng: " + p.getName(),
+                        "Usage Warning",
+                        "Usage advisory: " + p.getName(),
                         p.getUsageWarnings()
                 ));
             }
@@ -168,10 +168,10 @@ public class DrugSafetyService {
             if (item.getQuantity() > p.getStockQuantity()) {
                 alerts.add(new SafetyAlert(
                         Severity.DANGER,
-                        "Tồn kho không đủ",
-                        "Vượt quá tồn kho khả dụng: " + p.getName(),
-                        "Yêu cầu " + item.getQuantity() + " " + p.getUnit()
-                                + " nhưng tồn kho khả dụng chỉ còn " + p.getStockQuantity() + "."
+                        "Insufficient Stock",
+                        "Exceeds available stock: " + p.getName(),
+                        "Requested " + item.getQuantity() + " " + p.getUnit()
+                                + " but only " + p.getStockQuantity() + " available in stock."
                 ));
             }
             if (p.getNearestExpiryDate() != null) {
@@ -179,19 +179,19 @@ public class DrugSafetyService {
                 if (!p.getNearestExpiryDate().isAfter(LocalDate.now())) {
                     alerts.add(new SafetyAlert(
                             Severity.DANGER,
-                            "Hạn sử dụng",
-                            "Lô thuốc đã hết hạn: " + p.getName(),
-                            "Lô gần nhất có hạn dùng " + SalesFormatUtil.formatDate(p.getNearestExpiryDate())
-                                    + ". Không được phép xuất bán!"
+                            "Expired Batch",
+                            "Batch has expired: " + p.getName(),
+                            "Nearest batch expired on " + SalesFormatUtil.formatDate(p.getNearestExpiryDate())
+                                    + ". Dispensing is strictly prohibited!"
                     ));
                 } else if ("NearExpiry".equalsIgnoreCase(p.getNearestBatchStatus())
                         || !p.getNearestExpiryDate().isAfter(threshold)) {
                     alerts.add(new SafetyAlert(
                             Severity.WARNING,
-                            "Lô cận hạn dùng",
-                            "Lô xuất bán cận hạn: " + p.getName(),
-                            "Lô FEFO gần nhất hết hạn ngày " + SalesFormatUtil.formatDate(p.getNearestExpiryDate())
-                                    + ". Dược sĩ cần kiểm tra thời gian sử dụng với khách."
+                            "Near-Expiry Batch",
+                            "FEFO batch is nearing expiry: " + p.getName(),
+                            "Nearest FEFO batch expires on " + SalesFormatUtil.formatDate(p.getNearestExpiryDate())
+                                    + ". Please advise the customer regarding the usage period."
                     ));
                 }
             }
@@ -214,10 +214,10 @@ public class DrugSafetyService {
                 if (!ing1.isBlank() && ing1.equals(ing2)) {
                     alerts.add(new SafetyAlert(
                             Severity.DANGER,
-                            "Trùng hoạt chất",
-                            "Trùng hoạt chất giữa " + p1.getName() + " & " + p2.getName(),
-                            "Cả hai sản phẩm đều chứa hoạt chất '" + p1.getActiveIngredient()
-                                    + "'. Nguy cơ quá liều nếu dùng đồng thời!"
+                            "Duplicate Ingredient",
+                            "Duplicate active ingredient: " + p1.getName() + " & " + p2.getName(),
+                            "Both products contain '" + p1.getActiveIngredient()
+                                    + "'. Concurrent use increases overdose risk!"
                     ));
                 }
 
@@ -226,9 +226,9 @@ public class DrugSafetyService {
                         || (!inter2.isBlank() && !ing1.isBlank() && inter2.contains(ing1))) {
                     alerts.add(new SafetyAlert(
                             Severity.DANGER,
-                            "Tương tác thuốc",
-                            "Phát hiện tương tác thuốc: " + p1.getName() + " + " + p2.getName(),
-                            "Dữ liệu dược lý cảnh báo tương tác giữa hai thuốc này. "
+                            "Drug Interaction",
+                            "Interaction detected: " + p1.getName() + " + " + p2.getName(),
+                            "Pharmacological interaction warning between these medications. "
                                     + (!p1.getDrugInteractions().isBlank() ? p1.getDrugInteractions() : p2.getDrugInteractions())
                     ));
                 }
@@ -239,8 +239,8 @@ public class DrugSafetyService {
                             || (text1.contains(pair[1]) && text2.contains(pair[0]))) {
                         alerts.add(new SafetyAlert(
                                 Severity.DANGER,
-                                "Tương tác thuốc",
-                                "Tương tác lâm sàng: " + p1.getName() + " + " + p2.getName(),
+                                "Drug Interaction",
+                                "Clinical interaction: " + p1.getName() + " + " + p2.getName(),
                                 pair[2]
                         ));
                     }
@@ -270,6 +270,7 @@ public class DrugSafetyService {
             String t = normalize(part);
             if (!t.isBlank()
                     && !t.equals("none")
+                    && !t.equals("no")
                     && !t.equals("khong")
                     && !t.equals("không")
                     && !t.equals("không có")
@@ -291,7 +292,6 @@ public class DrugSafetyService {
             return "";
         }
         String norm = normalize(ingredient);
-        // Strip dosage numbers like "500mg", "10mg", "hcl"
         norm = norm.replaceAll("\\b\\d+(\\.\\d+)?\\s*(mg|mcg|g|ml|iu|%)\\b", "").trim();
         norm = norm.replaceAll("\\s+", " ");
         return norm;

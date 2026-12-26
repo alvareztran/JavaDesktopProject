@@ -43,7 +43,7 @@ public class ReturnDAO {
 
         List<Object> params = new ArrayList<>();
         if (keyword != null && !keyword.isBlank()) {
-            sql.append(" AND (r.return_code LIKE ? OR i.invoice_code LIKE ? OR ISNULL(c.full_name, N'Khách lẻ') LIKE ? OR r.return_reason LIKE ?)");
+            sql.append(" AND (r.return_code LIKE ? OR i.invoice_code LIKE ? OR ISNULL(c.full_name, N'Walk-in Customer') LIKE ? OR r.return_reason LIKE ?)");
             String kw = "%" + keyword.trim() + "%";
             for (int k = 0; k < 4; k++) params.add(kw);
         }
@@ -142,7 +142,7 @@ public class ReturnDAO {
                 .filter(i -> i.getReturnQuantity() > 0)
                 .toList();
         if (selected.isEmpty()) {
-            throw new SQLException("Vui lòng chọn ít nhất 1 sản phẩm có số lượng hoàn trả > 0.");
+            throw new SQLException("Please select at least 1 product with return quantity > 0.");
         }
 
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -154,8 +154,8 @@ public class ReturnDAO {
                 BigDecimal totalRefund = BigDecimal.ZERO;
                 for (InvoiceItemView item : selected) {
                     if (item.getReturnQuantity() > item.getRemainingReturnableQty()) {
-                        throw new SQLException("Số lượng trả cho '" + item.getProductName()
-                                + "' vượt quá số lượng còn có thể trả (" + item.getRemainingReturnableQty() + ").");
+                        throw new SQLException("Return quantity for '" + item.getProductName()
+                                + "' exceeds remaining returnable quantity (" + item.getRemainingReturnableQty() + ").");
                     }
                     totalRefund = totalRefund.add(item.getRefundSubtotal());
                 }
@@ -228,7 +228,7 @@ public class ReturnDAO {
                     ps.setInt(1, returnId);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
-                            throw new SQLException("Không tìm thấy phiếu hoàn trả #" + returnId);
+                            throw new SQLException("Return receipt #" + returnId + " not found.");
                         }
                         currentStatus = rs.getString("status");
                         invoiceId = rs.getInt("invoice_id");
@@ -240,7 +240,7 @@ public class ReturnDAO {
                     return;
                 }
                 if ("Completed".equals(currentStatus) || "Rejected".equals(currentStatus)) {
-                    throw new SQLException("Phiếu đã ở trạng thái cuối (" + currentStatus + "), không thể thay đổi.");
+                    throw new SQLException("Return receipt is already in a final state (" + currentStatus + ") and cannot be modified.");
                 }
 
                 try (PreparedStatement ps = conn.prepareStatement(
@@ -346,7 +346,7 @@ public class ReturnDAO {
              ResultSet rs = ps.executeQuery()) {
             if (rs.next()) return rs.getInt("staff_id");
         }
-        throw new SQLException("Không tìm thấy nhân viên xử lý hoàn trả.");
+        throw new SQLException("Unable to determine staff member processing the return.");
     }
 
     private String generateReturnCode(Connection conn) throws SQLException {

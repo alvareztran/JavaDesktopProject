@@ -33,7 +33,7 @@ public class PromotionOption {
     }
 
     public static PromotionOption none() {
-        return new PromotionOption(null, "", "Không áp dụng khuyến mãi", "FixedAmount", BigDecimal.ZERO, null, BigDecimal.ZERO);
+        return new PromotionOption(null, "", "No Promotion Applied", "FixedAmount", BigDecimal.ZERO, null, BigDecimal.ZERO);
     }
 
     public Integer getPromotionId() {
@@ -79,7 +79,7 @@ public class PromotionOption {
         }
         String desc = "Percentage".equalsIgnoreCase(discountType)
                 ? discountValue.stripTrailingZeros().toPlainString() + "%"
-                : String.format("%,.0f ₫", discountValue);
+                : String.format("%,.0f VND", discountValue);
         return promotionCode + " — " + programName + " (-" + desc + ")";
     }
 }

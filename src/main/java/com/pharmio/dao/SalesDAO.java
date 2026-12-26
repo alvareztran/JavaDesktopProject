@@ -108,7 +108,7 @@ public class SalesDAO {
                             rs.getString("supplement_name"),
                             rs.getString("category_name"),
                             rs.getString("brand"),
-                            "Thực phẩm chức năng",
+                            "Dietary Supplement",
                             rs.getString("unit"),
                             rs.getBigDecimal("selling_price"),
                             rs.getInt("total_stock"),
@@ -198,7 +198,7 @@ public class SalesDAO {
                 return rs.getInt("staff_id");
             }
         }
-        throw new SQLException("Không tìm thấy thông tin nhân viên trong bảng Staff.");
+        throw new SQLException("No staff record found in the Staff table.");
     }
 
     /**
@@ -220,7 +220,7 @@ public class SalesDAO {
             PrescriptionFormData prescriptionForm) throws SQLException {
 
         if (cartItems == null || cartItems.isEmpty()) {
-            throw new SQLException("Giỏ hàng đang trống.");
+            throw new SQLException("Shopping cart is empty.");
         }
 
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -281,8 +281,8 @@ public class SalesDAO {
                     List<BatchSlot> batches = findAvailableBatchesFEFO(conn, p.isMedicine(), p.getProductId());
                     int totalAvailable = batches.stream().mapToInt(b -> b.qty).sum();
                     if (totalAvailable < remaining) {
-                        throw new SQLException("Sản phẩm '" + p.getName() + "' không đủ tồn kho (còn "
-                                + totalAvailable + ", cần " + remaining + ").");
+                        throw new SQLException("Insufficient stock for '" + p.getName() + "' (available: "
+                                + totalAvailable + ", requested: " + remaining + ").");
                     }
 
                     Integer rxDetailId = p.isMedicine()
@@ -310,7 +310,7 @@ public class SalesDAO {
 
                 conn.commit();
                 return findInvoiceById(invoiceId)
-                        .orElseThrow(() -> new SQLException("Đã tạo hóa đơn " + invoiceCode + " nhưng không đọc lại được."));
+                        .orElseThrow(() -> new SQLException("Created invoice " + invoiceCode + " but failed to reload it."));
             } catch (SQLException ex) {
                 conn.rollback();
                 throw ex;
@@ -351,7 +351,7 @@ public class SalesDAO {
         List<Object> params = new ArrayList<>();
         if (keyword != null && !keyword.isBlank()) {
             sql.append("""
-                     AND (i.invoice_code LIKE ? OR ISNULL(c.full_name, N'Khách lẻ') LIKE ?
+                     AND (i.invoice_code LIKE ? OR ISNULL(c.full_name, N'Walk-in Customer') LIKE ?
                           OR ISNULL(c.phone, '') LIKE ? OR ISNULL(p.prescription_code, '') LIKE ?
                           OR ISNULL(p.doctor_name, '') LIKE ?)
                     """);
@@ -498,7 +498,7 @@ public class SalesDAO {
              ResultSet rs = ps.executeQuery()) {
             if (rs.next()) return rs.getInt("staff_id");
         }
-        throw new SQLException("Không xác định được nhân viên bán hàng.");
+        throw new SQLException("Unable to determine sales staff member.");
     }
 
     private int resolveOrCreateScheduleId(Connection conn, int staffId) throws SQLException {
@@ -603,7 +603,7 @@ public class SalesDAO {
             ps.setInt(1, prescriptionId);
             ps.setInt(2, item.getProduct().getProductId());
             ps.setInt(3, item.getQuantity());
-            ps.setString(4, item.getDosage() == null || item.getDosage().isBlank() ? "Theo chỉ định bác sĩ" : item.getDosage().trim());
+            ps.setString(4, item.getDosage() == null || item.getDosage().isBlank() ? "As directed by physician" : item.getDosage().trim());
             ps.setString(5, emptyToNull(item.getUsageInstruction()));
             ps.setString(6, emptyToNull(item.getDuration()));
             ps.executeUpdate();
@@ -684,7 +684,7 @@ public class SalesDAO {
             ps.setInt(4, takeQty);
             int updated = ps.executeUpdate();
             if (updated == 0) {
-                throw new SQLException("Tồn kho lô #" + batchId + " đã thay đổi, vui lòng thử lại.");
+                throw new SQLException("Stock for batch #" + batchId + " has changed. Please refresh and try again.");
             }
         }
     }

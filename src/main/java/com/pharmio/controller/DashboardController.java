@@ -22,32 +22,52 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * Controller for the operational overview Dashboard (3-layer: Controller -> Service -> DAO).
+ * Controller for the operational overview Dashboard (3-layer: Controller ->
+ * Service -> DAO).
  */
 public class DashboardController {
 
-    @FXML private StackPane iconMedicines;
-    @FXML private StackPane iconSupplements;
-    @FXML private StackPane iconCustomers;
-    @FXML private StackPane iconInvoices;
-    @FXML private StackPane iconRevenue;
-    @FXML private StackPane iconLowStock;
+    @FXML
+    private StackPane iconMedicines;
+    @FXML
+    private StackPane iconSupplements;
+    @FXML
+    private StackPane iconCustomers;
+    @FXML
+    private StackPane iconInvoices;
+    @FXML
+    private StackPane iconRevenue;
+    @FXML
+    private StackPane iconLowStock;
 
-    @FXML private Label totalMedicinesLbl;
-    @FXML private Label totalSupplementsLbl;
-    @FXML private Label totalCustomersLbl;
-    @FXML private Label todayInvoicesLbl;
-    @FXML private Label todayRevenueLbl;
-    @FXML private Label lowStockLbl;
+    @FXML
+    private Label totalMedicinesLbl;
+    @FXML
+    private Label totalSupplementsLbl;
+    @FXML
+    private Label totalCustomersLbl;
+    @FXML
+    private Label todayInvoicesLbl;
+    @FXML
+    private Label todayRevenueLbl;
+    @FXML
+    private Label lowStockLbl;
 
-    @FXML private LineChart<String, Number> revenueLineChart;
-    @FXML private Label revenueEmptyLbl;
-    @FXML private BarChart<String, Number> salesBarChart;
-    @FXML private NumberAxis salesYAxis;
-    @FXML private Label salesEmptyLbl;
+    @FXML
+    private LineChart<String, Number> revenueLineChart;
+    @FXML
+    private Label revenueEmptyLbl;
+    @FXML
+    private BarChart<String, Number> salesBarChart;
+    @FXML
+    private NumberAxis salesYAxis;
+    @FXML
+    private Label salesEmptyLbl;
 
-    @FXML private VBox alertsContainer;
-    @FXML private VBox activitiesContainer;
+    @FXML
+    private VBox alertsContainer;
+    @FXML
+    private VBox activitiesContainer;
 
     private final DashboardService dashboardService = new DashboardService();
     private final NumberFormat currencyFormat = NumberFormat.getNumberInstance(Locale.US);
@@ -135,7 +155,8 @@ public class DashboardController {
             for (XYChart.Data<String, Number> data : revSeries.getData()) {
                 if (data.getNode() != null) {
                     Tooltip.install(data.getNode(),
-                            new Tooltip(data.getXValue() + ": " + currencyFormat.format(data.getYValue().longValue()) + " đ"));
+                            new Tooltip(data.getXValue() + ": " + currencyFormat.format(data.getYValue().longValue())
+                                    + " đ"));
                 }
             }
             for (XYChart.Data<String, Number> data : salesSeries.getData()) {
@@ -150,7 +171,8 @@ public class DashboardController {
     private void populateAlerts(DashboardService.DashboardSummary summary) {
         alertsContainer.getChildren().clear();
         if (summary.alerts().isEmpty()) {
-            alertsContainer.getChildren().add(createEmptyLabel("All inventory levels and expiration dates look healthy."));
+            alertsContainer.getChildren()
+                    .add(createEmptyLabel("All inventory levels and expiration dates look healthy."));
             return;
         }
         int limit = Math.min(6, summary.alerts().size());

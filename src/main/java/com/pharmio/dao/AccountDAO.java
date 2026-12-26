@@ -22,7 +22,7 @@ public class AccountDAO {
                 WHERE a.username = ? AND a.status = 1
                 """;
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -48,8 +48,8 @@ public class AccountDAO {
                 ORDER BY a.account_id
                 """;
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 list.add(mapRow(rs));
             }
@@ -60,7 +60,7 @@ public class AccountDAO {
     public void updateStatus(int accountId, boolean active) throws SQLException {
         String sql = "UPDATE Account SET status = ? WHERE account_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setBoolean(1, active);
             ps.setInt(2, accountId);
             ps.executeUpdate();
@@ -70,7 +70,7 @@ public class AccountDAO {
     public void insert(int staffId, String username, String password, String role, boolean active) throws SQLException {
         String sql = "INSERT INTO Account (staff_id, username, password_hash, role, status) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, staffId);
             ps.setString(2, username);
             ps.setString(3, BCrypt.hashpw(password, BCrypt.gensalt()));
@@ -83,7 +83,7 @@ public class AccountDAO {
     public void update(int accountId, String role, boolean active) throws SQLException {
         String sql = "UPDATE Account SET role = ?, status = ? WHERE account_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, role);
             ps.setBoolean(2, active);
             ps.setInt(3, accountId);
@@ -94,7 +94,7 @@ public class AccountDAO {
     public void resetPassword(int accountId, String newPassword) throws SQLException {
         String sql = "UPDATE Account SET password_hash = ? WHERE account_id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, BCrypt.hashpw(newPassword, BCrypt.gensalt()));
             ps.setInt(2, accountId);
             ps.executeUpdate();
@@ -104,7 +104,7 @@ public class AccountDAO {
     public Optional<Integer> findStaffIdByUsername(String username) throws SQLException {
         String sql = "SELECT staff_id FROM Account WHERE username = ?";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -123,7 +123,6 @@ public class AccountDAO {
                 rs.getString("role"),
                 rs.getString("email") != null ? rs.getString("email") : "",
                 rs.getString("phone"),
-                rs.getBoolean("status") ? "Active" : "Inactive"
-        );
+                rs.getBoolean("status") ? "Active" : "Inactive");
     }
 }

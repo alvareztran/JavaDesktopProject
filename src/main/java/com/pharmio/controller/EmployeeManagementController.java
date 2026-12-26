@@ -15,8 +15,10 @@ import java.time.LocalDate;
 
 public class EmployeeManagementController {
 
-    @FXML private TextField searchField;
-    @FXML private TableView<Employee> table;
+    @FXML
+    private TextField searchField;
+    @FXML
+    private TableView<Employee> table;
 
     private final EmployeeService service = new EmployeeService();
     private final ObservableList<Employee> data = FXCollections.observableArrayList();
@@ -33,8 +35,8 @@ public class EmployeeManagementController {
         FxUtil.column(table, "Status", e -> e.active() ? "Active" : "Inactive");
         colorStatusColumn();
         FilteredList<Employee> filtered = new FilteredList<>(data);
-        searchField.textProperty().addListener((o, a, text) -> filtered.setPredicate(e ->
-                (e.fullName() + " " + e.username()).toLowerCase().contains(text.trim().toLowerCase())));
+        searchField.textProperty().addListener((o, a, text) -> filtered.setPredicate(
+                e -> (e.fullName() + " " + e.username()).toLowerCase().contains(text.trim().toLowerCase())));
         table.setItems(filtered);
         load();
     }
@@ -42,8 +44,8 @@ public class EmployeeManagementController {
     /** Same status colors as the User Accounts page. */
     @SuppressWarnings("unchecked")
     private void colorStatusColumn() {
-        TableColumn<Employee, String> status =
-                (TableColumn<Employee, String>) table.getColumns().get(table.getColumns().size() - 1);
+        TableColumn<Employee, String> status = (TableColumn<Employee, String>) table.getColumns()
+                .get(table.getColumns().size() - 1);
         status.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
@@ -62,7 +64,8 @@ public class EmployeeManagementController {
 
     private Employee selected() {
         Employee e = table.getSelectionModel().getSelectedItem();
-        if (e == null) FxUtil.info("Please select a staff member.");
+        if (e == null)
+            FxUtil.info("Please select a staff member.");
         return e;
     }
 
@@ -74,7 +77,8 @@ public class EmployeeManagementController {
     @FXML
     private void handleUpdate() {
         Employee e = selected();
-        if (e != null) showForm(e);
+        if (e != null)
+            showForm(e);
     }
 
     private void showForm(Employee old) {
@@ -96,9 +100,9 @@ public class EmployeeManagementController {
         GridPane grid = new GridPane();
         grid.setHgap(12);
         grid.setVgap(10);
-        String[] labels = {"Full name *", "Gender", "Date of birth", "Phone *", "Email", "Address",
-                "Date hired *", "Role *", "Username *", "Password * (min 6)"};
-        Control[] fields = {name, gender, dob, phone, email, address, hired, role, username, password};
+        String[] labels = { "Full name *", "Gender", "Date of birth", "Phone *", "Email", "Address",
+                "Date hired *", "Role *", "Username *", "Password * (min 6)" };
+        Control[] fields = { name, gender, dob, phone, email, address, hired, role, username, password };
         for (int i = 0; i < (edit ? 9 : 10); i++) {
             grid.addRow(i, new Label(labels[i]), fields[i]);
         }
@@ -114,8 +118,10 @@ public class EmployeeManagementController {
                         edit ? old.code() : null, blankToNull(username.getText()), blankToNull(name.getText()),
                         role.getValue(), gender.getValue(), dob.getValue(), blankToNull(phone.getText()),
                         blankToNull(email.getText()), blankToNull(address.getText()), hired.getValue(), true);
-                if (edit) service.update(e);
-                else service.create(e, password.getText());
+                if (edit)
+                    service.update(e);
+                else
+                    service.create(e, password.getText());
             } catch (Exception ex) {
                 FxUtil.error(ex.getMessage());
                 event.consume();
@@ -132,7 +138,8 @@ public class EmployeeManagementController {
     @FXML
     private void handleReset() {
         Employee e = selected();
-        if (e == null) return;
+        if (e == null)
+            return;
         TextInputDialog dialog = new TextInputDialog();
         dialog.setHeaderText("New password for " + e.username() + " (at least 6 characters)");
         dialog.showAndWait().ifPresent(pwd -> FxUtil.run(() -> {

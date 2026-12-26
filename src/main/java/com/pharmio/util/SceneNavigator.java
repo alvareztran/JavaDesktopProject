@@ -83,6 +83,14 @@ public final class SceneNavigator {
         }
     }
 
+    /** Switches scenes without changing the current window size or maximized state. */
+    public static void navigatePreservingWindow(String fxmlPath, String title) {
+        if (primaryStage == null) {
+            throw new IllegalStateException("Primary stage has not been initialized.");
+        }
+        navigateTo(fxmlPath, title, primaryStage.getWidth(), primaryStage.getHeight(), primaryStage.isMaximized());
+    }
+
     public static URL resolveResource(String resourcePath) throws IOException {
         if (DevHotReloader.isDevMode()) {
             String rel = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;

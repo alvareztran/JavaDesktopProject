@@ -20,24 +20,24 @@
 <HBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.pharmio.controller.SalesPosController"
-      spacing="16" VBox.vgrow="ALWAYS">
+      spacing="12" VBox.vgrow="ALWAYS" styleClass="pos-shell">
 
     <!-- LEFT PANEL: Product Search & Catalog -->
-    <VBox spacing="12" HBox.hgrow="ALWAYS" prefWidth="640">
+    <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="690" minWidth="560">
         <!-- Search & Filter Card -->
-        <VBox spacing="10" styleClass="card">
+        <VBox spacing="8" styleClass="card">
             <padding>
                 <Insets top="14" right="16" bottom="14" left="16"/>
             </padding>
             <HBox alignment="CENTER_LEFT" spacing="10">
-                <TextField fx:id="searchField" promptText="Search medicine by name, code, active ingredient, or brand..."
+                <TextField fx:id="searchField" promptText="Search name, code, ingredient, or brand"
                            HBox.hgrow="ALWAYS"/>
                 <Button fx:id="refreshProductsBtn" text="Refresh" onAction="#handleRefreshProducts"
                         styleClass="btn-secondary"/>
             </HBox>
             <HBox alignment="CENTER_LEFT" spacing="10">
-                <ComboBox fx:id="categoryFilter" prefWidth="200"/>
-                <ComboBox fx:id="typeFilter" prefWidth="200"/>
+                <ComboBox fx:id="categoryFilter" prefWidth="170"/>
+                <ComboBox fx:id="typeFilter" prefWidth="170"/>
                 <CheckBox fx:id="inStockOnlyCheck" text="In Stock Only" selected="false"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="productCountLabel" text="0 products" styleClass="text-secondary"/>
@@ -48,7 +48,7 @@
         <TableView fx:id="productTable" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="prodCodeCol" text="Code" prefWidth="88"/>
-                <TableColumn fx:id="prodNameCol" text="Medicine / Active Ingredient" prefWidth="215"/>
+                <TableColumn fx:id="prodNameCol" text="Medicine / Active Ingredient" prefWidth="260"/>
                 <TableColumn fx:id="prodUnitCol" text="Unit" prefWidth="65"/>
                 <TableColumn fx:id="prodPriceCol" text="Selling Price" prefWidth="105"/>
                 <TableColumn fx:id="prodStockCol" text="Stock" prefWidth="62"/>
@@ -73,17 +73,17 @@
     </VBox>
 
     <!-- RIGHT PANEL: Customer, Prescription, Drug Safety, Cart & Checkout -->
-    <ScrollPane fitToWidth="true" prefWidth="475" minWidth="445" maxWidth="510"
+    <ScrollPane fitToWidth="true" HBox.hgrow="NEVER" prefWidth="500" minWidth="470" maxWidth="540"
                 style="-fx-background-color: transparent; -fx-background: #F8FAFC;">
-        <VBox spacing="12">
+        <VBox spacing="8" fillWidth="true">
             <padding>
                 <Insets right="4" bottom="8"/>
             </padding>
 
             <!-- 1. Customer & Clinical Profile Card -->
-            <VBox spacing="8" styleClass="card">
+            <VBox spacing="6" styleClass="card">
                 <padding>
-                    <Insets top="12" right="14" bottom="12" left="14"/>
+                    <Insets top="10" right="12" bottom="10" left="12"/>
                 </padding>
                 <HBox alignment="CENTER_LEFT" spacing="8">
                     <Label text="Customer" styleClass="section-title"/>
@@ -98,9 +98,9 @@
             </VBox>
 
             <!-- 2. Prescription (Rx) Card -->
-            <VBox spacing="8" styleClass="card">
+            <VBox spacing="6" styleClass="card">
                 <padding>
-                    <Insets top="12" right="14" bottom="12" left="14"/>
+                    <Insets top="10" right="12" bottom="10" left="12"/>
                 </padding>
                 <HBox alignment="CENTER_LEFT" spacing="8">
                     <CheckBox fx:id="prescriptionModeCheck" text="Dispense by Doctor Prescription (Rx)"
@@ -125,7 +125,7 @@
             </VBox>
 
             <!-- 3. Drug Safety Check Banner -->
-            <VBox fx:id="safetyBannerBox" spacing="6" styleClass="safety-banner-ok">
+            <VBox fx:id="safetyBannerBox" spacing="4" styleClass="safety-banner-ok">
                 <HBox alignment="CENTER_LEFT" spacing="8">
                     <Label fx:id="safetyStatusLabel" text="Drug Safety Check: Cart is empty"
                            style="-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #15803D;"/>
@@ -139,9 +139,9 @@
             </VBox>
 
             <!-- 4. Shopping Cart Card -->
-            <VBox spacing="8" styleClass="card">
+            <VBox spacing="6" styleClass="card">
                 <padding>
-                    <Insets top="12" right="14" bottom="12" left="14"/>
+                    <Insets top="10" right="12" bottom="10" left="12"/>
                 </padding>
                 <HBox alignment="CENTER_LEFT" spacing="8">
                     <Label fx:id="cartHeaderLabel" text="Shopping Cart (0)" styleClass="section-title"/>
@@ -151,7 +151,7 @@
                     <Button text="Clear Cart" onAction="#handleClearCart" styleClass="btn-icon"/>
                 </HBox>
 
-                <TableView fx:id="cartTable" prefHeight="195">
+                <TableView fx:id="cartTable" prefHeight="155" minHeight="120" maxHeight="190">
                     <columns>
                         <TableColumn fx:id="cartNameCol" text="Medicine" prefWidth="150"/>
                         <TableColumn fx:id="cartQtyCol" text="Qty" prefWidth="94"/>

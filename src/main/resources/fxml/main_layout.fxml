@@ -52,6 +52,8 @@
                             styleClass="nav-button" onAction="#showUsers"/>
                     <Button fx:id="navMedicines" text="Medicines" maxWidth="Infinity"
                             styleClass="nav-button" onAction="#showMedicines"/>
+                    <Button fx:id="navSupplements" text="Dietary Supplements" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showSupplements"/>
                     <Button fx:id="navCategories" text="Categories" maxWidth="Infinity"
                             styleClass="nav-button" onAction="#showCategories"/>
                     <Button fx:id="navSuppliers" text="Suppliers" maxWidth="Infinity"

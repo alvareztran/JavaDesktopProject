@@ -39,6 +39,8 @@ public class MainLayoutController {
     @FXML
     private Button navMedicines;
     @FXML
+    private Button navSupplements;
+    @FXML
     private Button navCategories;
     @FXML
     private Button navSuppliers;
@@ -79,7 +81,7 @@ public class MainLayoutController {
 
     @FXML
     public void initialize() {
-        navButtons = List.of(navDashboard, navUsers, navMedicines, navCategories, navSuppliers,
+        navButtons = List.of(navDashboard, navUsers, navMedicines, navSupplements, navCategories, navSuppliers,
                 navBatchImports, navStockAlerts, navStocktaking, navCustomers, navPromotions,
                 navSchedules, navAttendance, navReportsToggle);
         subNavButtons = List.of(navReportCategory, navReportSupplier, navReportCustomers, navReportSalesRevenue);
@@ -112,6 +114,7 @@ public class MainLayoutController {
         setNavVisible(navReportsToggle, isAdmin || isManager);
         setNavVisible(navUsers, isAdmin);
         setNavVisible(navMedicines, isAdmin || isPharmacist);
+        setNavVisible(navSupplements, isAdmin || isPharmacist);
         setNavVisible(navCategories, isAdmin);
         setNavVisible(navSuppliers, isAdmin || isWarehouse);
         setNavVisible(navBatchImports, isWarehouse);
@@ -210,6 +213,12 @@ public class MainLayoutController {
     private void showMedicines() {
         setActiveNav(navMedicines, "Medicine Management");
         loadView("/fxml/medicine_management.fxml");
+    }
+
+    @FXML
+    private void showSupplements() {
+        setActiveNav(navSupplements, "Dietary Supplement Management");
+        loadView("/fxml/supplement_management.fxml");
     }
 
     @FXML
@@ -335,6 +344,8 @@ public class MainLayoutController {
             return LucideIcon.Icon.USERS;
         if (btn == navMedicines)
             return LucideIcon.Icon.PILL;
+        if (btn == navSupplements)
+            return LucideIcon.Icon.LEAF;
         if (btn == navCategories)
             return LucideIcon.Icon.GRID;
         if (btn == navSuppliers)

@@ -50,6 +50,8 @@
                             styleClass="nav-button-active" onAction="#showDashboard"/>
                     <Button fx:id="navUsers" text="User Accounts" maxWidth="Infinity"
                             styleClass="nav-button" onAction="#showUsers"/>
+                    <Button fx:id="navEmployees" text="Staff" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showEmployees"/>
                     <Button fx:id="navMedicines" text="Medicines" maxWidth="Infinity"
                             styleClass="nav-button" onAction="#showMedicines"/>
                     <Button fx:id="navSupplements" text="Dietary Supplements" maxWidth="Infinity"

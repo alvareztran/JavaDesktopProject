@@ -27,7 +27,6 @@ public class EmployeeManagementController {
     public void initialize() {
         FxUtil.column(table, "Code", Employee::code);
         FxUtil.column(table, "Full Name", Employee::fullName);
-        FxUtil.column(table, "Username", Employee::username);
         FxUtil.column(table, "Role", Employee::role);
         FxUtil.column(table, "Phone", Employee::phone);
         FxUtil.column(table, "Email", Employee::email);

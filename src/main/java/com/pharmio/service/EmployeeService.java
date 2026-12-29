@@ -10,7 +10,7 @@ import java.util.List;
 /** Business rules for staff management: managers only handle Pharmacist and WarehouseStaff. */
 public class EmployeeService {
 
-    public static final List<String> ROLES = List.of("Pharmacist", "WarehouseStaff");
+    public static final List<String> ROLES = List.of("Admin", "Manager", "Pharmacist", "WarehouseStaff");
     private static final int MIN_PASSWORD = 6;
 
     private final EmployeeDAO dao = new EmployeeDAO();

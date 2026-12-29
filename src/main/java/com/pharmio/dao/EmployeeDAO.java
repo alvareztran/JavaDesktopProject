@@ -21,11 +21,10 @@ public class EmployeeDAO {
     public List<Employee> findAll() throws SQLException {
         List<Employee> list = new ArrayList<>();
         String sql = """
-                SELECT a.account_id, s.staff_id, s.staff_code, a.username, s.full_name, a.role, s.gender,
-                       s.dob, s.phone, s.email, s.address, s.date_hired,
-                       CASE WHEN a.status = 1 AND s.status = 1 THEN 1 ELSE 0 END
-                FROM Account a JOIN Staff s ON s.staff_id = a.staff_id
-                WHERE a.role IN ('Pharmacist', 'WarehouseStaff')
+                SELECT COALESCE(a.account_id, 0), s.staff_id, s.staff_code, COALESCE(a.username, ''), s.full_name,
+                       COALESCE(a.role, s.job_title), s.gender, s.dob, s.phone, s.email, s.address, s.date_hired,
+                       CASE WHEN s.status = 1 AND (a.account_id IS NULL OR a.status = 1) THEN 1 ELSE 0 END
+                FROM Staff s LEFT JOIN Account a ON s.staff_id = a.staff_id
                 ORDER BY s.staff_code""";
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql);
@@ -85,7 +84,7 @@ public class EmployeeDAO {
                     throw new SQLException("This account shares a profile with an Admin or Manager. "
                             + "Its details cannot be edited here.");
                 }
-                if (run(c, "UPDATE Account SET role = ? WHERE account_id = ? AND role IN ('Pharmacist', 'WarehouseStaff')",
+                if (run(c, "UPDATE Account SET role = ? WHERE account_id = ?",
                         e.role(), e.accountId()) == 0) {
                     throw new SQLException("You are not allowed to edit this account.");
                 }
@@ -118,7 +117,7 @@ public class EmployeeDAO {
 
     public void resetPassword(Employee e, String passwordHash) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection()) {
-            run(c, "UPDATE Account SET password_hash = ? WHERE account_id = ? AND role IN ('Pharmacist', 'WarehouseStaff')",
+            run(c, "UPDATE Account SET password_hash = ? WHERE account_id = ?",
                     passwordHash, e.accountId());
         }
     }

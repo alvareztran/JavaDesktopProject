@@ -37,6 +37,8 @@ public class MainLayoutController {
     @FXML
     private Button navUsers;
     @FXML
+    private Button navEmployees;
+    @FXML
     private Button navMedicines;
     @FXML
     private Button navSupplements;
@@ -81,7 +83,7 @@ public class MainLayoutController {
 
     @FXML
     public void initialize() {
-        navButtons = List.of(navDashboard, navUsers, navMedicines, navSupplements, navCategories, navSuppliers,
+        navButtons = List.of(navDashboard, navUsers, navEmployees, navMedicines, navSupplements, navCategories, navSuppliers,
                 navBatchImports, navStockAlerts, navStocktaking, navCustomers, navPromotions,
                 navSchedules, navAttendance, navReportsToggle);
         subNavButtons = List.of(navReportCategory, navReportSupplier, navReportCustomers, navReportSalesRevenue);
@@ -113,6 +115,7 @@ public class MainLayoutController {
         setNavVisible(navDashboard, isAdmin || isManager);
         setNavVisible(navReportsToggle, isAdmin || isManager);
         setNavVisible(navUsers, isAdmin);
+        setNavVisible(navEmployees, isAdmin);
         setNavVisible(navMedicines, isAdmin || isPharmacist);
         setNavVisible(navSupplements, isAdmin || isPharmacist);
         setNavVisible(navCategories, isAdmin);
@@ -207,6 +210,12 @@ public class MainLayoutController {
     private void showUsers() {
         setActiveNav(navUsers, "User Account Management");
         loadView("/fxml/user_management.fxml");
+    }
+
+    @FXML
+    private void showEmployees() {
+        setActiveNav(navEmployees, "Staff Management");
+        loadView("/fxml/employee_management.fxml");
     }
 
     @FXML
@@ -342,6 +351,8 @@ public class MainLayoutController {
             return LucideIcon.Icon.LAYOUT_DASHBOARD;
         if (btn == navUsers)
             return LucideIcon.Icon.USERS;
+        if (btn == navEmployees)
+            return LucideIcon.Icon.USER_CHECK;
         if (btn == navMedicines)
             return LucideIcon.Icon.PILL;
         if (btn == navSupplements)

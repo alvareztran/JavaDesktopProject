@@ -25,7 +25,7 @@ VALUES
         N'0901234567',
         N'admin@pharmio.vn',
         N'Can Tho',
-        N'System Administrator',
+        N'Admin',
         '2024-01-01',
         1
     ),
@@ -37,7 +37,7 @@ VALUES
         N'0912345678',
         N'lan.tran@pharmio.vn',
         N'Ninh Kieu, Can Tho',
-        N'Lead Pharmacist',
+        N'Pharmacist',
         '2024-03-10',
         1
     ),
@@ -73,7 +73,7 @@ VALUES
         N'0945678901',
         N'ha.vo@pharmio.vn',
         N'Ninh Kieu, Can Tho',
-        N'Pharmacy Manager',
+        N'Manager',
         '2024-01-05',
         1
     );

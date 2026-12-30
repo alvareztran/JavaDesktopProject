@@ -205,6 +205,15 @@
                     <Button text="Search" onAction="#handleSearchHistory" styleClass="btn-primary"/>
                     <Button text="Clear" onAction="#handleClearHistoryFilters" styleClass="btn-secondary"/>
                 </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="12" right="16" bottom="12" left="16"/>
+                    </padding>
+                    <Label text="Drug group" styleClass="sub-label"/>
+                    <ComboBox fx:id="histCategoryFilter" prefWidth="180" promptText="All groups"/>
+                    <TextField fx:id="histProductNameField" promptText="Product name" prefWidth="200"/>
+                    <TextField fx:id="histProductCodeField" promptText="Product code" prefWidth="150"/>
+                </HBox>
 
                 <!-- Receipts Table -->
                 <TableView fx:id="receiptTable" prefHeight="220" VBox.vgrow="ALWAYS">
@@ -330,6 +339,17 @@
                 </TableView>
 
                 <Label text="Restocking Report (Low / Out-of-Stock Products)" styleClass="section-title"/>
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+                    <padding>
+                        <Insets top="12" right="16" bottom="12" left="16"/>
+                    </padding>
+                    <Label text="Drug group" styleClass="sub-label"/>
+                    <ComboBox fx:id="rsCategoryFilter" prefWidth="170" promptText="All groups"/>
+                    <Label text="Preferred supplier" styleClass="sub-label"/>
+                    <ComboBox fx:id="rsSupplierFilter" prefWidth="190" promptText="All suppliers"/>
+                    <Label text="Shortage" styleClass="sub-label"/>
+                    <ComboBox fx:id="rsShortageFilter" prefWidth="190"/>
+                </HBox>
                 <TableView fx:id="restockTable" prefHeight="175" VBox.vgrow="ALWAYS">
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -364,6 +384,8 @@
                     <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
                     <TextField fx:id="batchSearchField" promptText="Search by batch number or product name..." prefWidth="300"/>
                     <ComboBox fx:id="batchStatusFilter" prefWidth="160"/>
+                    <DatePicker fx:id="batchExpiryFrom" prefWidth="145" promptText="Expiry from"/>
+                    <DatePicker fx:id="batchExpiryTo" prefWidth="145" promptText="Expiry to"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button text="Refresh" onAction="#handleRefreshAllBatches" styleClass="btn-secondary"/>
                 </HBox>

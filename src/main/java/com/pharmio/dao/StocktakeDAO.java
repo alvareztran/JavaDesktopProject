@@ -143,6 +143,12 @@ public class StocktakeDAO {
 
     public List<StocktakeSessionView> findStocktakeSessions(String statusFilter, LocalDate fromDate,
                                                             LocalDate toDate, String searchQuery) throws SQLException {
+        return findStocktakeSessions(statusFilter, fromDate, toDate, searchQuery, null);
+    }
+
+    public List<StocktakeSessionView> findStocktakeSessions(String statusFilter, LocalDate fromDate,
+                                                            LocalDate toDate, String searchQuery,
+                                                            String adjustmentReason) throws SQLException {
         List<StocktakeSessionView> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("""
                 SELECT st.stocktake_id, st.stocktake_code, st.stocktake_date, st.staff_id,
@@ -190,6 +196,16 @@ public class StocktakeDAO {
             for (int i = 0; i < 8; i++) {
                 params.add(like);
             }
+        }
+        if (adjustmentReason != null && !adjustmentReason.isBlank()) {
+            sql.append("""
+                     AND EXISTS (
+                        SELECT 1 FROM StocktakeDetail dr
+                        WHERE dr.stocktake_id = st.stocktake_id
+                          AND dr.adjustment_reason = ?
+                     )
+                    """);
+            params.add(adjustmentReason);
         }
         sql.append("""
                 GROUP BY st.stocktake_id, st.stocktake_code, st.stocktake_date, st.staff_id,

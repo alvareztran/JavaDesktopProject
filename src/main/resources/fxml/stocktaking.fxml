@@ -224,6 +224,7 @@
                     <ComboBox fx:id="histStatusFilter" prefWidth="140"/>
                     <DatePicker fx:id="histFromDate" prefWidth="135" promptText="From date"/>
                     <DatePicker fx:id="histToDate" prefWidth="135" promptText="To date"/>
+                    <ComboBox fx:id="histReasonFilter" prefWidth="170" promptText="Adjustment reason"/>
                     <CheckBox fx:id="discrepanciesOnlyCheck" text="Discrepancies only"/>
                     <Button text="Search" onAction="#handleSearchHistory" styleClass="btn-primary"/>
                     <Button text="Clear" onAction="#handleClearHistoryFilters" styleClass="btn-secondary"/>

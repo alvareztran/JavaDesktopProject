@@ -42,7 +42,13 @@ public class StocktakeService {
 
     public List<StocktakeSessionView> getSessions(String statusFilter, LocalDate fromDate,
                                                   LocalDate toDate, String searchQuery) throws SQLException {
-        return stocktakeDAO.findStocktakeSessions(statusFilter, fromDate, toDate, searchQuery);
+        return getSessions(statusFilter, fromDate, toDate, searchQuery, null);
+    }
+
+    public List<StocktakeSessionView> getSessions(String statusFilter, LocalDate fromDate,
+                                                  LocalDate toDate, String searchQuery,
+                                                  String adjustmentReason) throws SQLException {
+        return stocktakeDAO.findStocktakeSessions(statusFilter, fromDate, toDate, searchQuery, adjustmentReason);
     }
 
     public List<StocktakeDetailView> getSessionDetails(int stocktakeId) throws SQLException {

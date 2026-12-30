@@ -79,7 +79,14 @@ public class BatchImportService {
 
     public List<ImportReceiptView> getImportReceipts(LocalDate fromDate, LocalDate toDate,
                                                      Integer supplierId, String search) throws SQLException {
-        return dao.findImportReceipts(fromDate, toDate, supplierId, search);
+        return getImportReceipts(fromDate, toDate, supplierId, search, null, null, null);
+    }
+
+    public List<ImportReceiptView> getImportReceipts(LocalDate fromDate, LocalDate toDate,
+                                                     Integer supplierId, String search,
+                                                     String categoryName, String productName,
+                                                     String productCode) throws SQLException {
+        return dao.findImportReceipts(fromDate, toDate, supplierId, search, categoryName, productName, productCode);
     }
 
     public List<ImportDetailView> getImportDetails(int importId) throws SQLException {

@@ -268,6 +268,7 @@ public class BatchImportController {
             allBatchesMaster.setAll(service.getBatchAlerts(30));
         } catch (Exception ignored) {
         }
+        applyBatchFilters();
     }
 
     public void selectAlertsTab() {

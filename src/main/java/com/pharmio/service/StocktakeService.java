@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -53,6 +54,10 @@ public class StocktakeService {
 
     public List<StocktakeDetailView> getSessionDetails(int stocktakeId) throws SQLException {
         return stocktakeDAO.findStocktakeDetails(stocktakeId);
+    }
+
+    public Map<String, Integer> countAdjustmentReasons(List<Integer> stocktakeIds, String adjustmentReason) throws SQLException {
+        return stocktakeDAO.countAdjustmentReasons(stocktakeIds, adjustmentReason);
     }
 
     /**

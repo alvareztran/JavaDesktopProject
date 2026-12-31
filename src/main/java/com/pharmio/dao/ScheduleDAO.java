@@ -31,8 +31,8 @@ public class ScheduleDAO {
     public List<Employee> employees() throws SQLException {
         List<Employee> list = new ArrayList<>();
         String sql = """
-                SELECT DISTINCT s.staff_id, s.staff_code, s.full_name, a.role
-                FROM Staff s JOIN Account a ON a.staff_id = s.staff_id
+                SELECT DISTINCT s.employee_id, s.employee_code, s.full_name, a.role
+                FROM Employees s JOIN Account a ON a.employee_id = s.employee_id
                 WHERE s.status = 1 AND a.status = 1 AND a.role IN ('Pharmacist', 'WarehouseStaff')
                 ORDER BY s.full_name""";
         try (Connection c = DatabaseConnection.getConnection();
@@ -61,8 +61,8 @@ public class ScheduleDAO {
     public List<String> conflicts(List<LocalDate> dates, int shiftId, int staffId) throws SQLException {
         List<String> list = new ArrayList<>();
         String sql = """
-                SELECT s.full_name FROM WorkSchedule ws JOIN Staff s ON s.staff_id = ws.staff_id
-                WHERE ws.work_date = ? AND ws.shift_id = ? AND ws.staff_id <> ?
+                SELECT s.full_name FROM WorkSchedule ws JOIN Employees s ON s.employee_id = ws.employee_id
+                WHERE ws.work_date = ? AND ws.shift_id = ? AND ws.employee_id <> ?
                   AND ws.schedule_status <> 'Cancelled'""";
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -105,7 +105,7 @@ public class ScheduleDAO {
         // One person cannot hold two overlapping shifts
         String overlap = """
                 SELECT 1 FROM WorkSchedule ws JOIN WorkShift sh ON sh.shift_id = ws.shift_id
-                WHERE ws.staff_id = ? AND ws.work_date = ? AND ws.shift_id <> ?
+                WHERE ws.employee_id = ? AND ws.work_date = ? AND ws.shift_id <> ?
                   AND ws.schedule_status <> 'Cancelled' AND sh.start_time < CAST(? AS TIME) AND sh.end_time > CAST(? AS TIME)""";
         try (PreparedStatement ps = c.prepareStatement(overlap)) {
             ps.setInt(1, staffId);
@@ -121,7 +121,7 @@ public class ScheduleDAO {
         Row own = null;
         List<Row> others = new ArrayList<>();
         String sql = """
-                SELECT ws.schedule_id, ws.staff_id, ws.schedule_status,
+                SELECT ws.schedule_id, ws.employee_id, ws.schedule_status,
                        CASE WHEN ws.check_in_time IS NOT NULL
                               OR EXISTS (SELECT 1 FROM Invoice i WHERE i.schedule_id = ws.schedule_id)
                             THEN 1 ELSE 0 END
@@ -146,10 +146,10 @@ public class ScheduleDAO {
             run(c, "UPDATE WorkSchedule SET schedule_status = 'Planned', notes = ? WHERE schedule_id = ?",
                     note, own.id());
         } else if (!others.isEmpty()) { // replace: move the row to the new staff member
-            run(c, "UPDATE WorkSchedule SET staff_id = ?, notes = ? WHERE schedule_id = ?",
+            run(c, "UPDATE WorkSchedule SET employee_id = ?, notes = ? WHERE schedule_id = ?",
                     staffId, note, others.remove(0).id());
         } else {
-            run(c, "INSERT INTO WorkSchedule (staff_id, shift_id, work_date, notes) VALUES (?, ?, ?, ?)",
+            run(c, "INSERT INTO WorkSchedule (employee_id, shift_id, work_date, notes) VALUES (?, ?, ?, ?)",
                     staffId, shift.id(), date, note);
         }
         for (Row old : others) {

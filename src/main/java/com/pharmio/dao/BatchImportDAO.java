@@ -160,7 +160,7 @@ public class BatchImportDAO {
         }
 
         String insertReceiptSql = """
-                INSERT INTO ImportReceipt (supplier_id, staff_id, import_code, import_date, total_amount, import_source, notes, status)
+                INSERT INTO ImportReceipt (supplier_id, employee_id, import_code, import_date, total_amount, import_source, notes, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?, 'Completed')
                 """;
         String findBatchMedSql = "SELECT batch_id, quantity_in_stock, expiry_date FROM Batch WHERE medicine_id = ? AND batch_number = ?";
@@ -329,7 +329,7 @@ public class BatchImportDAO {
                        ISNULL(SUM(d.quantity_imported), 0) AS total_units
                 FROM ImportReceipt r
                 JOIN Supplier sup ON r.supplier_id = sup.supplier_id
-                JOIN Staff st ON r.staff_id = st.staff_id
+                JOIN Employees st ON r.employee_id = st.employee_id
                 LEFT JOIN ImportDetail d ON r.import_id = d.import_id
                 WHERE 1 = 1
                 """);

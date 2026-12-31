@@ -32,7 +32,7 @@ public class ReturnDAO {
                 FROM ReturnReceipt r
                 JOIN Invoice i ON r.invoice_id = i.invoice_id
                 LEFT JOIN Customer c ON i.customer_id = c.customer_id
-                JOIN Staff s ON r.staff_id = s.staff_id
+                JOIN Employees s ON r.employee_id = s.employee_id
                 LEFT JOIN (
                     SELECT return_id, SUM(quantity_returned) AS total_qty
                     FROM ReturnDetail
@@ -162,7 +162,7 @@ public class ReturnDAO {
                 totalRefund = totalRefund.setScale(2, RoundingMode.HALF_UP);
 
                 String insReceipt = """
-                        INSERT INTO ReturnReceipt (invoice_id, staff_id, return_code, return_reason, refund_amount, refund_method, status)
+                        INSERT INTO ReturnReceipt (invoice_id, employee_id, return_code, return_reason, refund_amount, refund_method, status)
                         VALUES (?, ?, ?, ?, ?, ?, ?)
                         """;
                 int returnId;
@@ -335,16 +335,16 @@ public class ReturnDAO {
 
     private int resolveStaffId(Connection conn, String username) throws SQLException {
         if (username != null && !username.isBlank()) {
-            try (PreparedStatement ps = conn.prepareStatement("SELECT staff_id FROM Account WHERE username = ?")) {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT employee_id FROM Account WHERE username = ?")) {
                 ps.setString(1, username);
                 try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) return rs.getInt("staff_id");
+                    if (rs.next()) return rs.getInt("employee_id");
                 }
             }
         }
-        try (PreparedStatement ps = conn.prepareStatement("SELECT TOP 1 staff_id FROM Staff ORDER BY staff_id");
+        try (PreparedStatement ps = conn.prepareStatement("SELECT TOP 1 employee_id FROM Employees ORDER BY employee_id");
              ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) return rs.getInt("staff_id");
+            if (rs.next()) return rs.getInt("employee_id");
         }
         throw new SQLException("Unable to determine staff member processing the return.");
     }

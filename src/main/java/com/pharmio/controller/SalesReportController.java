@@ -254,7 +254,6 @@ public class SalesReportController {
                 XYChart.Data<String, Number> revPoint = new XYChart.Data<>(stat.dateLabel(), stat.netRevenue());
                 revPoint.nodeProperty().addListener((obs, oldNode, newNode) -> {
                     if (newNode != null) {
-                        attachBarValueLabel(newNode, SalesFormatUtil.formatVnd(stat.netRevenue()));
                         Tooltip.install(newNode, new Tooltip(
                                 "Date: " + stat.dateLabel() + "\n"
                                         + "Net Revenue: " + SalesFormatUtil.formatVnd(stat.netRevenue()) + "\n"
@@ -269,8 +268,6 @@ public class SalesReportController {
                 XYChart.Data<String, Number> ordPoint = new XYChart.Data<>(stat.dateLabel(), stat.orderCount());
                 ordPoint.nodeProperty().addListener((obs, oldNode, newNode) -> {
                     if (newNode != null) {
-                        String ordLabel = stat.orderCount() == 1 ? "1 order" : stat.orderCount() + " orders";
-                        attachLinePointLabel(newNode, ordLabel);
                         Tooltip.install(newNode, new Tooltip(
                                 "Date: " + stat.dateLabel() + "\n"
                                         + "Orders: " + stat.orderCount() + "\n"

@@ -22,32 +22,32 @@ public class AttendanceDAO {
     public List<AttendanceRecord> find(LocalDate from, LocalDate to, Integer staffId) throws SQLException {
         String sql = """
                 WITH activity AS (
-                    SELECT staff_id, 'Pharmacist' AS role, invoice_date AS done_at FROM Invoice
+                    SELECT employee_id, 'Pharmacist' AS role, invoice_date AS done_at FROM Invoice
                     UNION ALL
-                    SELECT staff_id, 'WarehouseStaff', import_date FROM ImportReceipt WHERE status <> 'Cancelled'
+                    SELECT employee_id, 'WarehouseStaff', import_date FROM ImportReceipt WHERE status <> 'Cancelled'
                     UNION ALL
-                    SELECT staff_id, 'WarehouseStaff', stocktake_date FROM Stocktake WHERE status <> 'Cancelled'
+                    SELECT employee_id, 'WarehouseStaff', stocktake_date FROM Stocktake WHERE status <> 'Cancelled'
                 )
-                SELECT ws.schedule_id, ws.staff_id, s.staff_code, s.full_name, a.role,
+                SELECT ws.schedule_id, ws.employee_id, s.employee_code, s.full_name, a.role,
                        sh.shift_name, sh.start_time, sh.end_time, ws.work_date, ws.schedule_status,
                        ws.check_in_time, ws.check_out_time, ws.attendance_status, ws.notes,
-                       CASE WHEN EXISTS (SELECT 1 FROM activity x WHERE x.staff_id = ws.staff_id
+                       CASE WHEN EXISTS (SELECT 1 FROM activity x WHERE x.employee_id = ws.employee_id
                                  AND x.role = a.role AND x.done_at BETWEEN t.starts AND t.ends)
                             THEN 1 ELSE 0 END,
-                       CASE WHEN EXISTS (SELECT 1 FROM activity x WHERE x.staff_id = ws.staff_id
+                       CASE WHEN EXISTS (SELECT 1 FROM activity x WHERE x.employee_id = ws.employee_id
                                  AND x.role = a.role AND CAST(x.done_at AS DATE) = ws.work_date)
                             THEN 1 ELSE 0 END
                 FROM WorkSchedule ws
-                JOIN Staff s ON s.staff_id = ws.staff_id
+                JOIN Employees s ON s.employee_id = ws.employee_id
                 JOIN WorkShift sh ON sh.shift_id = ws.shift_id
                 CROSS APPLY (SELECT TOP 1 role FROM Account
-                             WHERE staff_id = s.staff_id AND role IN ('Pharmacist', 'WarehouseStaff')
+                             WHERE employee_id = s.employee_id AND role IN ('Pharmacist', 'WarehouseStaff')
                              ORDER BY status DESC, account_id) a
                 CROSS APPLY (SELECT
                      DATEADD(SECOND, DATEDIFF(SECOND, CAST('00:00' AS TIME), sh.start_time), CAST(ws.work_date AS DATETIME2)) AS starts,
                      DATEADD(SECOND, DATEDIFF(SECOND, CAST('00:00' AS TIME), sh.end_time), CAST(ws.work_date AS DATETIME2)) AS ends) t
                 WHERE ws.work_date BETWEEN ? AND ?
-                """ + (staffId == null ? "" : " AND ws.staff_id = ?")
+                """ + (staffId == null ? "" : " AND ws.employee_id = ?")
                 + " ORDER BY ws.work_date, sh.start_time, s.full_name";
         List<AttendanceRecord> list = new ArrayList<>();
         try (Connection c = DatabaseConnection.getConnection();
@@ -76,7 +76,7 @@ public class AttendanceDAO {
                 requireActive(c, staffId, username);
                 if (count(c, """
                         SELECT COUNT(*) FROM WorkSchedule WITH (UPDLOCK, HOLDLOCK)
-                        WHERE staff_id = ? AND check_in_time IS NOT NULL AND check_out_time IS NULL
+                        WHERE employee_id = ? AND check_in_time IS NOT NULL AND check_out_time IS NULL
                           AND work_date = CAST(SYSDATETIME() AS DATE)
                           AND schedule_status <> 'Cancelled'""", staffId) > 0) {
                     throw new SQLException("You still have a session that is not checked out.");
@@ -86,7 +86,7 @@ public class AttendanceDAO {
                                attendance_status = CASE WHEN DATEDIFF(MINUTE, sh.start_time, CAST(SYSDATETIME() AS TIME)) > ?
                                                         THEN 'Late' ELSE 'OnTime' END
                         FROM WorkSchedule ws JOIN WorkShift sh ON sh.shift_id = ws.shift_id
-                        WHERE ws.schedule_id = ? AND ws.staff_id = ? AND ws.check_in_time IS NULL
+                        WHERE ws.schedule_id = ? AND ws.employee_id = ? AND ws.check_in_time IS NULL
                           AND ws.schedule_status <> 'Cancelled'
                           AND ws.work_date = CAST(SYSDATETIME() AS DATE)
                           AND CAST(SYSDATETIME() AS TIME) <= sh.end_time""";
@@ -114,7 +114,7 @@ public class AttendanceDAO {
                                                         CAST(ws.work_date AS DATETIME2))
                             THEN 'EarlyLeave' ELSE ws.attendance_status END
                 FROM WorkSchedule ws JOIN WorkShift sh ON sh.shift_id = ws.shift_id
-                WHERE ws.staff_id = ? AND ws.check_in_time IS NOT NULL AND ws.check_out_time IS NULL
+                WHERE ws.employee_id = ? AND ws.check_in_time IS NOT NULL AND ws.check_out_time IS NULL
                   AND ws.work_date = CAST(SYSDATETIME() AS DATE)
                   AND ws.schedule_status <> 'Cancelled'""";
         try (Connection c = DatabaseConnection.getConnection()) {
@@ -138,8 +138,8 @@ public class AttendanceDAO {
 
     private void requireActive(Connection c, int staffId, String username) throws SQLException {
         String sql = """
-                SELECT COUNT(*) FROM Staff s JOIN Account a ON a.staff_id = s.staff_id
-                WHERE s.staff_id = ? AND a.username = ? AND s.status = 1 AND a.status = 1
+                SELECT COUNT(*) FROM Employees s JOIN Account a ON a.employee_id = s.employee_id
+                WHERE s.employee_id = ? AND a.username = ? AND s.status = 1 AND a.status = 1
                   AND a.role IN ('Pharmacist', 'WarehouseStaff')""";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, staffId);

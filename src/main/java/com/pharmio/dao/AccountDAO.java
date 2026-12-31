@@ -18,7 +18,7 @@ public class AccountDAO {
         String sql = """
                 SELECT a.account_id, a.username, a.password_hash, s.full_name, a.role, s.email, s.phone, a.status
                 FROM Account a
-                JOIN Staff s ON a.staff_id = s.staff_id
+                JOIN Employees s ON a.employee_id = s.employee_id
                 WHERE a.username = ? AND a.status = 1
                 """;
         try (Connection conn = DatabaseConnection.getConnection();
@@ -44,7 +44,7 @@ public class AccountDAO {
         String sql = """
                 SELECT a.account_id, a.username, s.full_name, a.role, s.email, s.phone, a.status
                 FROM Account a
-                JOIN Staff s ON a.staff_id = s.staff_id
+                JOIN Employees s ON a.employee_id = s.employee_id
                 ORDER BY a.account_id
                 """;
         try (Connection conn = DatabaseConnection.getConnection();
@@ -68,7 +68,7 @@ public class AccountDAO {
     }
 
     public void insert(int staffId, String username, String password, String role, boolean active) throws SQLException {
-        String sql = "INSERT INTO Account (staff_id, username, password_hash, role, status) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Account (employee_id, username, password_hash, role, status) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, staffId);
@@ -102,13 +102,13 @@ public class AccountDAO {
     }
 
     public Optional<Integer> findStaffIdByUsername(String username) throws SQLException {
-        String sql = "SELECT staff_id FROM Account WHERE username = ?";
+        String sql = "SELECT employee_id FROM Account WHERE username = ?";
         try (Connection conn = DatabaseConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(rs.getInt("staff_id"));
+                    return Optional.of(rs.getInt("employee_id"));
                 }
             }
         }

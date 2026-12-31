@@ -41,7 +41,7 @@
         </HBox>
         <StackPane VBox.vgrow="ALWAYS">
             <BarChart fx:id="supplierBarChart" animated="false" visible="false" managed="false">
-                <xAxis><CategoryAxis/></xAxis>
+                <xAxis><CategoryAxis fx:id="supplierXAxis"/></xAxis>
                 <yAxis><NumberAxis fx:id="countYAxis" minorTickVisible="false" tickUnit="1"/></yAxis>
             </BarChart>
             <Label fx:id="emptyChartLbl" text="No supplier statistics available." styleClass="text-secondary"/>

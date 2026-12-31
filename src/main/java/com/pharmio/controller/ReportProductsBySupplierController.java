@@ -8,6 +8,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Alert;
@@ -31,6 +32,7 @@ public class ReportProductsBySupplierController {
     @FXML private Button applyBtn;
     @FXML private Button inspectBtn;
     @FXML private BarChart<String, Number> supplierBarChart;
+    @FXML private CategoryAxis supplierXAxis;
     @FXML private NumberAxis countYAxis;
     @FXML private Label emptyChartLbl;
 
@@ -50,6 +52,9 @@ public class ReportProductsBySupplierController {
         productTypeFilter.setItems(FXCollections.observableArrayList(
                 "All Products", "Medicines", "Dietary Supplements"));
         productTypeFilter.setValue("All Products");
+
+        supplierXAxis.setTickLabelRotation(-45);
+        supplierXAxis.setTickLabelGap(4);
 
         countYAxis.setTickLabelFormatter(new StringConverter<>() {
             @Override
@@ -95,21 +100,35 @@ public class ReportProductsBySupplierController {
                 supSeries.setName("Dietary Supplements");
 
                 for (ReportsDAO.SupplierProductStat r : rows) {
-                    medSeries.getData().add(new XYChart.Data<>(r.supplierName(), r.medicineCount()));
-                    supSeries.getData().add(new XYChart.Data<>(r.supplierName(), r.supplementCount()));
+                    String chartName = shortenSupplierName(r.supplierName());
+                    medSeries.getData().add(new XYChart.Data<>(chartName, r.medicineCount()));
+                    supSeries.getData().add(new XYChart.Data<>(chartName, r.supplementCount()));
                 }
 
                 if ("Medicines".equals(selected)) {
                     supplierBarChart.getData().setAll(medSeries);
+                    com.pharmio.util.ChartLabelHelper.attachBarLabels(medSeries);
+                    com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(medSeries);
                 } else if ("Dietary Supplements".equals(selected)) {
                     supplierBarChart.getData().setAll(supSeries);
+                    com.pharmio.util.ChartLabelHelper.attachBarLabels(supSeries);
+                    com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(supSeries);
                 } else {
                     supplierBarChart.getData().setAll(medSeries, supSeries);
+                    com.pharmio.util.ChartLabelHelper.attachBarLabels(medSeries);
+                    com.pharmio.util.ChartLabelHelper.attachBarLabels(supSeries);
+                    com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(medSeries);
+                    com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(supSeries);
                 }
             }
         } catch (Exception e) {
             new Alert(Alert.AlertType.ERROR, "Failed to load supplier report: " + e.getMessage(), ButtonType.OK).showAndWait();
         }
+    }
+
+    private String shortenSupplierName(String name) {
+        if (name == null || name.length() <= 18) return name;
+        return name.substring(0, 17).trim() + "…";
     }
 
     @FXML

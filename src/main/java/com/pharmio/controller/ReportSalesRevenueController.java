@@ -126,6 +126,7 @@ public class ReportSalesRevenueController {
                 }
                 revenueLineChart.getData().setAll(revSeries);
                 ordersBarChart.getData().setAll(ordSeries);
+                com.pharmio.util.ChartLabelHelper.attachBarLabels(ordSeries);
 
                 for (XYChart.Data<String, Number> d : revSeries.getData()) {
                     if (d.getNode() != null) {

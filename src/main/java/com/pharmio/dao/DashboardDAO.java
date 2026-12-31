@@ -221,7 +221,7 @@ public class DashboardDAO {
                     alerts.add(new InventoryAlert(
                             type,
                             rs.getString("prod_name"),
-                            "Batch " + rs.getString("batch_number") + " • Exp: " + rs.getString("exp_date"),
+                            "Batch " + rs.getString("batch_number") + " â€¢ Exp: " + rs.getString("exp_date"),
                             "Expired".equals(type) ? "DANGER" : "WARNING"));
                 }
             }
@@ -238,25 +238,25 @@ public class DashboardDAO {
                            s.full_name AS actor_name,
                            i.invoice_date AS act_time
                     FROM Invoice i
-                    JOIN Staff s ON i.staff_id = s.staff_id
+                    JOIN Employees s ON i.employee_id = s.employee_id
                     UNION ALL
                     SELECT 'Return ' + r.return_code + ' (' + r.status + ', -' + CAST(CAST(r.refund_amount AS BIGINT) AS VARCHAR) + ' d)' AS desc_text,
                            s.full_name AS actor_name,
                            r.return_date AS act_time
                     FROM ReturnReceipt r
-                    JOIN Staff s ON r.staff_id = s.staff_id
+                    JOIN Employees s ON r.employee_id = s.employee_id
                     UNION ALL
                     SELECT 'Import Receipt ' + ir.import_code + ' (' + ir.status + ')' AS desc_text,
                            s.full_name AS actor_name,
                            ir.import_date AS act_time
                     FROM ImportReceipt ir
-                    JOIN Staff s ON ir.staff_id = s.staff_id
+                    JOIN Employees s ON ir.employee_id = s.employee_id
                     UNION ALL
                     SELECT 'Account created: ' + a.username + ' (' + a.role + ')' AS desc_text,
                            s.full_name AS actor_name,
                            a.created_at AS act_time
                     FROM Account a
-                    JOIN Staff s ON a.staff_id = s.staff_id
+                    JOIN Employees s ON a.employee_id = s.employee_id
                 ) AS combined
                 ORDER BY act_time DESC
                 """;

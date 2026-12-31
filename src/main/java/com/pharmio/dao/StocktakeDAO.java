@@ -49,7 +49,7 @@ public class StocktakeDAO {
     public String createStocktake(int staffId, String stocktakeCode, LocalDateTime stocktakeDate,
                                   String notes, List<StocktakeRowItem> rows) throws SQLException {
         String insertHeaderSql = """
-                INSERT INTO Stocktake (staff_id, stocktake_code, stocktake_date, status, notes)
+                INSERT INTO Stocktake (employee_id, stocktake_code, stocktake_date, status, notes)
                 VALUES (?, ?, ?, 'InProgress', ?)
                 """;
         String insertDetailSql = """
@@ -154,13 +154,13 @@ public class StocktakeDAO {
                                                             String adjustmentReason) throws SQLException {
         List<StocktakeSessionView> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("""
-                SELECT st.stocktake_id, st.stocktake_code, st.stocktake_date, st.staff_id,
+                SELECT st.stocktake_id, st.stocktake_code, st.stocktake_date, st.employee_id,
                        sf.full_name AS staff_name, st.status, st.notes,
                        COUNT(d.stocktake_detail_id) AS total_batches,
                        SUM(CASE WHEN d.discrepancy_qty <> 0 THEN 1 ELSE 0 END) AS discrepancy_lines,
                        ISNULL(SUM(d.discrepancy_qty), 0) AS net_variance
                 FROM Stocktake st
-                JOIN Staff sf ON st.staff_id = sf.staff_id
+                JOIN Employees sf ON st.employee_id = sf.employee_id
                 LEFT JOIN StocktakeDetail d ON st.stocktake_id = d.stocktake_id
                 WHERE 1 = 1
                 """);
@@ -211,7 +211,7 @@ public class StocktakeDAO {
             params.add(adjustmentReason);
         }
         sql.append("""
-                GROUP BY st.stocktake_id, st.stocktake_code, st.stocktake_date, st.staff_id,
+                GROUP BY st.stocktake_id, st.stocktake_code, st.stocktake_date, st.employee_id,
                          sf.full_name, st.status, st.notes
                 ORDER BY st.stocktake_date DESC, st.stocktake_id DESC
                 """);
@@ -229,7 +229,7 @@ public class StocktakeDAO {
                             rs.getInt("stocktake_id"),
                             rs.getString("stocktake_code"),
                             dateStr,
-                            rs.getInt("staff_id"),
+                            rs.getInt("employee_id"),
                             rs.getString("staff_name"),
                             rs.getString("status"),
                             rs.getString("notes"),

@@ -180,22 +180,22 @@ public class SalesDAO {
     }
 
     public int resolveStaffIdByUsername(String username) throws SQLException {
-        String sql = "SELECT staff_id FROM Account WHERE username = ?";
+        String sql = "SELECT employee_id FROM Account WHERE username = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt("staff_id");
+                    return rs.getInt("employee_id");
                 }
             }
         }
         // Fallback: first active staff record
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement("SELECT TOP 1 staff_id FROM Staff ORDER BY staff_id");
+             PreparedStatement ps = conn.prepareStatement("SELECT TOP 1 employee_id FROM Employees ORDER BY employee_id");
              ResultSet rs = ps.executeQuery()) {
             if (rs.next()) {
-                return rs.getInt("staff_id");
+                return rs.getInt("employee_id");
             }
         }
         throw new SQLException("No staff record found in the Staff table.");
@@ -338,7 +338,7 @@ public class SalesDAO {
                        p.prescription_code, p.doctor_name, p.clinic_name, p.diagnosis
                 FROM Invoice i
                 LEFT JOIN Customer c ON i.customer_id = c.customer_id
-                JOIN Staff s ON i.staff_id = s.staff_id
+                JOIN Employees s ON i.employee_id = s.employee_id
                 OUTER APPLY (
                     SELECT TOP 1 pr.prescription_code, pr.doctor_name, pr.clinic_name, pr.diagnosis
                     FROM InvoicePrescription ip
@@ -403,7 +403,7 @@ public class SalesDAO {
                        p.prescription_code, p.doctor_name, p.clinic_name, p.diagnosis
                 FROM Invoice i
                 LEFT JOIN Customer c ON i.customer_id = c.customer_id
-                JOIN Staff s ON i.staff_id = s.staff_id
+                JOIN Employees s ON i.employee_id = s.employee_id
                 OUTER APPLY (
                     SELECT TOP 1 pr.prescription_code, pr.doctor_name, pr.clinic_name, pr.diagnosis
                     FROM InvoicePrescription ip
@@ -487,16 +487,16 @@ public class SalesDAO {
 
     private int resolveStaffIdInConnection(Connection conn, String username) throws SQLException {
         if (username != null && !username.isBlank()) {
-            try (PreparedStatement ps = conn.prepareStatement("SELECT staff_id FROM Account WHERE username = ?")) {
+            try (PreparedStatement ps = conn.prepareStatement("SELECT employee_id FROM Account WHERE username = ?")) {
                 ps.setString(1, username);
                 try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) return rs.getInt("staff_id");
+                    if (rs.next()) return rs.getInt("employee_id");
                 }
             }
         }
-        try (PreparedStatement ps = conn.prepareStatement("SELECT TOP 1 staff_id FROM Staff ORDER BY staff_id");
+        try (PreparedStatement ps = conn.prepareStatement("SELECT TOP 1 employee_id FROM Employees ORDER BY employee_id");
              ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) return rs.getInt("staff_id");
+            if (rs.next()) return rs.getInt("employee_id");
         }
         throw new SQLException("Unable to determine sales staff member.");
     }
@@ -505,7 +505,7 @@ public class SalesDAO {
         String todaySql = """
                 SELECT TOP 1 schedule_id
                 FROM WorkSchedule
-                WHERE staff_id = ? AND work_date = CAST(GETDATE() AS DATE)
+                WHERE employee_id = ? AND work_date = CAST(GETDATE() AS DATE)
                 ORDER BY schedule_id DESC
                 """;
         try (PreparedStatement ps = conn.prepareStatement(todaySql)) {
@@ -518,7 +518,7 @@ public class SalesDAO {
         String latestSql = """
                 SELECT TOP 1 schedule_id
                 FROM WorkSchedule
-                WHERE staff_id = ?
+                WHERE employee_id = ?
                 ORDER BY work_date DESC, schedule_id DESC
                 """;
         try (PreparedStatement ps = conn.prepareStatement(latestSql)) {
@@ -547,7 +547,7 @@ public class SalesDAO {
         }
 
         String insSched = """
-                INSERT INTO WorkSchedule (staff_id, shift_id, work_date, schedule_status, attendance_status)
+                INSERT INTO WorkSchedule (employee_id, shift_id, work_date, schedule_status, attendance_status)
                 VALUES (?, ?, CAST(GETDATE() AS DATE), N'Confirmed', N'OnTime')
                 """;
         try (PreparedStatement ps = conn.prepareStatement(insSched, Statement.RETURN_GENERATED_KEYS)) {
@@ -627,7 +627,7 @@ public class SalesDAO {
             String paymentMethod,
             String transactionCode) throws SQLException {
         String sql = """
-                INSERT INTO Invoice (customer_id, staff_id, schedule_id, promotion_id, invoice_code,
+                INSERT INTO Invoice (customer_id, employee_id, schedule_id, promotion_id, invoice_code,
                                      subtotal, discount_amount, total_amount, payment_method, transaction_code,
                                      payment_status, status)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, N'Paid', N'Completed')

@@ -103,10 +103,14 @@ public class ReportProductsByCategoryController {
 
                 if ("Medicines".equals(selected)) {
                     categoryBarChart.getData().setAll(medSeries);
+                    com.pharmio.util.ChartLabelHelper.attachBarLabels(medSeries);
                 } else if ("Dietary Supplements".equals(selected)) {
                     categoryBarChart.getData().setAll(supSeries);
+                    com.pharmio.util.ChartLabelHelper.attachBarLabels(supSeries);
                 } else {
                     categoryBarChart.getData().setAll(medSeries, supSeries);
+                    com.pharmio.util.ChartLabelHelper.attachBarLabels(medSeries);
+                    com.pharmio.util.ChartLabelHelper.attachBarLabels(supSeries);
                 }
             }
         } catch (Exception e) {

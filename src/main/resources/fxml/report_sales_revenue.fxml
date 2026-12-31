@@ -9,6 +9,8 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -29,6 +31,8 @@
         <DatePicker fx:id="fromDatePicker" prefWidth="150"/>
         <Label text="To:" styleClass="control-caption"/>
         <DatePicker fx:id="toDatePicker" prefWidth="150"/>
+        <Label text="Staff:" styleClass="control-caption"/>
+        <ComboBox fx:id="employeeCombo" prefWidth="210" promptText="All Staff"/>
         <Label text="Grouping:" styleClass="control-caption"/>
         <ComboBox fx:id="groupingCombo" prefWidth="120"/>
         <Button fx:id="applyBtn" text="Apply Filter" onAction="#handleApplyFilter" styleClass="btn-primary"/>
@@ -69,47 +73,88 @@
         </VBox>
     </GridPane>
 
-    <!-- 2 Side-by-Side Charts -->
-    <HBox spacing="14">
-        <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="250" spacing="6">
-            <padding><Insets top="12" right="14" bottom="8" left="14"/></padding>
-            <Label text="Revenue Over Time" styleClass="section-title"/>
-            <StackPane VBox.vgrow="ALWAYS">
-                <LineChart fx:id="revenueLineChart" legendVisible="false" animated="false" visible="false" managed="false">
-                    <xAxis><CategoryAxis/></xAxis>
-                    <yAxis><NumberAxis/></yAxis>
-                </LineChart>
-                <Label fx:id="revenueEmptyLbl" text="No revenue data found for the selected period." styleClass="text-secondary"/>
-            </StackPane>
-        </VBox>
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab text="Over Time">
+            <VBox spacing="14">
+                <padding><Insets top="12"/></padding>
+        <!-- 2 Side-by-Side Charts -->
+        <HBox spacing="14">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="250" spacing="6">
+                <padding><Insets top="12" right="14" bottom="8" left="14"/></padding>
+                <Label text="Revenue Over Time" styleClass="section-title"/>
+                <StackPane VBox.vgrow="ALWAYS">
+                    <LineChart fx:id="revenueLineChart" legendVisible="false" animated="false" visible="false" managed="false">
+                        <xAxis><CategoryAxis/></xAxis>
+                        <yAxis><NumberAxis/></yAxis>
+                    </LineChart>
+                    <Label fx:id="revenueEmptyLbl" text="No revenue data found for the selected period." styleClass="text-secondary"/>
+                </StackPane>
+            </VBox>
 
-        <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="250" spacing="6">
-            <padding><Insets top="12" right="14" bottom="8" left="14"/></padding>
-            <Label text="Orders Over Time" styleClass="section-title"/>
-            <StackPane VBox.vgrow="ALWAYS">
-                <BarChart fx:id="ordersBarChart" legendVisible="false" animated="false" visible="false" managed="false">
-                    <xAxis><CategoryAxis/></xAxis>
-                    <yAxis><NumberAxis fx:id="ordersYAxis" minorTickVisible="false" tickUnit="1"/></yAxis>
-                </BarChart>
-                <Label fx:id="ordersEmptyLbl" text="No order data found for the selected period." styleClass="text-secondary"/>
-            </StackPane>
-        </VBox>
-    </HBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="250" spacing="6">
+                <padding><Insets top="12" right="14" bottom="8" left="14"/></padding>
+                <Label text="Orders Over Time" styleClass="section-title"/>
+                <StackPane VBox.vgrow="ALWAYS">
+                    <BarChart fx:id="ordersBarChart" legendVisible="false" animated="false" visible="false" managed="false">
+                        <xAxis><CategoryAxis/></xAxis>
+                        <yAxis><NumberAxis fx:id="ordersYAxis" minorTickVisible="false" tickUnit="1"/></yAxis>
+                    </BarChart>
+                    <Label fx:id="ordersEmptyLbl" text="No order data found for the selected period." styleClass="text-secondary"/>
+                </StackPane>
+            </VBox>
+        </HBox>
 
-    <!-- Detailed Table -->
-    <TableView fx:id="salesTable" VBox.vgrow="ALWAYS">
-        <columnResizePolicy>
-            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-        </columnResizePolicy>
-        <columns>
-            <TableColumn fx:id="periodCol" text="Time Period" prefWidth="180"/>
-            <TableColumn fx:id="ordersCol" text="Orders" prefWidth="110"/>
-            <TableColumn fx:id="subtotalCol" text="Subtotal" prefWidth="150"/>
-            <TableColumn fx:id="discountCol" text="Discount" prefWidth="140"/>
-            <TableColumn fx:id="revenueCol" text="Total Revenue" prefWidth="160"/>
-        </columns>
-        <placeholder>
-            <Label text="No invoice records found for the selected range." styleClass="text-secondary"/>
-        </placeholder>
-    </TableView>
+        <!-- Detailed Table -->
+        <TableView fx:id="salesTable" VBox.vgrow="ALWAYS">
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="periodCol" text="Time Period" prefWidth="180"/>
+                <TableColumn fx:id="ordersCol" text="Orders" prefWidth="110"/>
+                <TableColumn fx:id="subtotalCol" text="Subtotal" prefWidth="150"/>
+                <TableColumn fx:id="discountCol" text="Discount" prefWidth="140"/>
+                <TableColumn fx:id="revenueCol" text="Total Revenue" prefWidth="160"/>
+            </columns>
+            <placeholder>
+                <Label text="No invoice records found for the selected range." styleClass="text-secondary"/>
+            </placeholder>
+        </TableView>
+            </VBox>
+        </Tab>
+        <Tab text="By Work Shift">
+            <VBox spacing="14">
+                <padding><Insets top="12"/></padding>
+                <VBox styleClass="card" prefHeight="250" minHeight="220" spacing="6">
+                    <padding><Insets top="12" right="14" bottom="8" left="14"/></padding>
+                    <Label text="Revenue by Work Shift" styleClass="section-title"/>
+                    <StackPane VBox.vgrow="ALWAYS">
+                        <BarChart fx:id="shiftBarChart" legendVisible="false" animated="false">
+                            <xAxis><CategoryAxis/></xAxis>
+                            <yAxis><NumberAxis/></yAxis>
+                        </BarChart>
+                        <Label fx:id="shiftEmptyLbl" text="No shift revenue found for the selected period." styleClass="text-secondary"/>
+                    </StackPane>
+                </VBox>
+                <TableView fx:id="shiftTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="shiftDateCol" text="Work Date" prefWidth="120"/>
+                        <TableColumn fx:id="shiftShiftCol" text="Shift" prefWidth="120"/>
+                        <TableColumn fx:id="shiftTimeCol" text="Hours" prefWidth="120"/>
+                        <TableColumn fx:id="shiftStaffCol" text="Staff" prefWidth="180"/>
+                        <TableColumn fx:id="shiftOrdersCol" text="Orders" prefWidth="120"/>
+                        <TableColumn fx:id="shiftSubtotalCol" text="Subtotal" prefWidth="120"/>
+                        <TableColumn fx:id="shiftDiscountCol" text="Discount" prefWidth="120"/>
+                        <TableColumn fx:id="shiftRevenueCol" text="Revenue" prefWidth="120"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No invoice records found for the selected range." styleClass="text-secondary"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </Tab>
+    </TabPane>
 </VBox>

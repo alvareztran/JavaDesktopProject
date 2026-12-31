@@ -14,7 +14,8 @@ public class ReportsService {
     private final ReportsDAO reportsDAO = new ReportsDAO();
 
     public record CustomerReportResult(int totalNewCustomers, List<ReportsDAO.CustomerPeriodStat> periods) {}
-    public record SalesRevenueReportResult(ReportsDAO.SalesRevenueSummary summary, List<ReportsDAO.SalesRevenuePeriodStat> periods) {}
+    public record SalesRevenueReportResult(ReportsDAO.SalesRevenueSummary summary, List<ReportsDAO.SalesRevenuePeriodStat> periods,
+                                           List<ReportsDAO.ShiftRevenueStat> shifts) {}
 
     public List<ReportsDAO.CategoryProductStat> getProductsByCategory(String uiProductTypeFilter) throws SQLException {
         String dbFilter = switch (uiProductTypeFilter) {
@@ -57,14 +58,19 @@ public class ReportsService {
     }
 
     public SalesRevenueReportResult getSalesAndRevenueOverTime(LocalDate from, LocalDate to, String grouping) throws SQLException {
+        return getSalesAndRevenueOverTime(from, to, grouping, null);
+    }
+
+    public SalesRevenueReportResult getSalesAndRevenueOverTime(LocalDate from, LocalDate to, String grouping, Integer staffId) throws SQLException {
         if (from == null || to == null) {
             throw new IllegalArgumentException("Both From Date and To Date are required.");
         }
         if (from.isAfter(to)) {
             throw new IllegalArgumentException("From Date cannot be later than To Date.");
         }
-        var summary = reportsDAO.getSalesRevenueSummary(from, to);
-        var periods = reportsDAO.getSalesAndRevenueOverTime(from, to, grouping);
-        return new SalesRevenueReportResult(summary, periods);
+        var summary = reportsDAO.getSalesRevenueSummary(from, to, staffId);
+        var periods = reportsDAO.getSalesAndRevenueOverTime(from, to, grouping, staffId);
+        var shifts = reportsDAO.getRevenueByWorkShift(from, to, staffId);
+        return new SalesRevenueReportResult(summary, periods, shifts);
     }
 }

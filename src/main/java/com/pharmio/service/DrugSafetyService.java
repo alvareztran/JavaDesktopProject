@@ -9,6 +9,7 @@ import com.pharmio.model.sales.SellableProduct;
 import com.pharmio.util.SalesFormatUtil;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
@@ -65,14 +66,33 @@ public class DrugSafetyService {
                                 + "Pharmacist confirmation is required if dispensing over the counter."
                 ));
             } else {
-                alerts.add(new SafetyAlert(
-                        Severity.INFO,
-                        "Prescription Verified (Rx)",
-                        "Doctor prescription attached: " + prescription.getPrescriptionCode(),
-                        "Prescribing Doctor: " + prescription.getDoctorName()
-                                + (prescription.getClinicName() != null && !prescription.getClinicName().isBlank()
-                                ? " (" + prescription.getClinicName() + ")" : "")
-                ));
+                LocalDate rxDate = prescription.getPrescriptionDate();
+                if (rxDate != null && rxDate.isAfter(LocalDate.now())) {
+                    alerts.add(new SafetyAlert(
+                            Severity.DANGER,
+                            "Invalid Prescription Date",
+                            "Prescription date is in the future (" + SalesFormatUtil.formatDate(rxDate) + ")",
+                            "Prescription date cannot be later than today (" + SalesFormatUtil.formatDate(LocalDate.now()) + ")."
+                    ));
+                } else {
+                    if (rxDate != null && ChronoUnit.DAYS.between(rxDate, LocalDate.now()) > 5) {
+                        long age = ChronoUnit.DAYS.between(rxDate, LocalDate.now());
+                        alerts.add(new SafetyAlert(
+                                Severity.WARNING,
+                                "Expired Prescription (>5 Days)",
+                                "Prescription dated " + SalesFormatUtil.formatDate(rxDate) + " (" + age + " days ago)",
+                                "Standard outpatient prescriptions are valid for 5 days. Please verify validity with the customer/doctor."
+                        ));
+                    }
+                    alerts.add(new SafetyAlert(
+                            Severity.INFO,
+                            "Prescription Verified (Rx)",
+                            "Doctor prescription attached: " + prescription.getPrescriptionCode(),
+                            "Prescribing Doctor: " + prescription.getDoctorName()
+                                    + (prescription.getClinicName() != null && !prescription.getClinicName().isBlank()
+                                    ? " (" + prescription.getClinicName() + ")" : "")
+                    ));
+                }
             }
         }
 

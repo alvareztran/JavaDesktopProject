@@ -3,6 +3,7 @@ package com.pharmio.model.sales;
 import javafx.beans.property.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
  * ViewModel for an invoice line item (used in Invoice Details, Invoice Export, and Return creation).
@@ -14,6 +15,7 @@ public class InvoiceItemView {
     private final StringProperty productName = new SimpleStringProperty();
     private final StringProperty unit = new SimpleStringProperty();
     private final StringProperty batchNumber = new SimpleStringProperty();
+    private final LocalDate batchExpiryDate;
     private final IntegerProperty quantity = new SimpleIntegerProperty();
     private final IntegerProperty alreadyReturnedQty = new SimpleIntegerProperty();
     private final ObjectProperty<BigDecimal> unitPrice = new SimpleObjectProperty<>();
@@ -38,18 +40,40 @@ public class InvoiceItemView {
             BigDecimal discountAmount,
             BigDecimal lineTotal,
             String dosage) {
+        this(invoiceDetailId, batchId, productCode, productName, unit, batchNumber, null,
+                quantity, alreadyReturnedQty, unitPrice, discountAmount, lineTotal, dosage);
+    }
+
+    public InvoiceItemView(
+            int invoiceDetailId,
+            int batchId,
+            String productCode,
+            String productName,
+            String unit,
+            String batchNumber,
+            LocalDate batchExpiryDate,
+            int quantity,
+            int alreadyReturnedQty,
+            BigDecimal unitPrice,
+            BigDecimal discountAmount,
+            BigDecimal lineTotal,
+            String dosage) {
         this.invoiceDetailId = invoiceDetailId;
         this.batchId = batchId;
         this.productCode.set(productCode);
         this.productName.set(productName);
         this.unit.set(unit);
         this.batchNumber.set(batchNumber);
+        this.batchExpiryDate = batchExpiryDate;
         this.quantity.set(quantity);
         this.alreadyReturnedQty.set(alreadyReturnedQty);
         this.unitPrice.set(unitPrice != null ? unitPrice : BigDecimal.ZERO);
         this.discountAmount.set(discountAmount != null ? discountAmount : BigDecimal.ZERO);
         this.lineTotal.set(lineTotal != null ? lineTotal : BigDecimal.ZERO);
         this.dosage.set(dosage != null ? dosage : "");
+        if (isBatchExpired()) {
+            this.itemCondition.set("Dispose");
+        }
     }
 
     public int getInvoiceDetailId() {
@@ -90,6 +114,14 @@ public class InvoiceItemView {
 
     public StringProperty batchNumberProperty() {
         return batchNumber;
+    }
+
+    public LocalDate getBatchExpiryDate() {
+        return batchExpiryDate;
+    }
+
+    public boolean isBatchExpired() {
+        return batchExpiryDate != null && !batchExpiryDate.isAfter(LocalDate.now());
     }
 
     public int getQuantity() {

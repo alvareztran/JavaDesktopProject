@@ -11,6 +11,7 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -125,8 +126,19 @@ public class ReturnDAO {
         return list;
     }
 
+    public BigDecimal findAlreadyRefundedAmount(int invoiceId) throws SQLException {
+        String sql = "SELECT ISNULL(SUM(refund_amount), 0) FROM ReturnReceipt WHERE invoice_id = ? AND status <> 'Rejected'";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, invoiceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getBigDecimal(1) : BigDecimal.ZERO;
+            }
+        }
+    }
+
     /**
-     * Creates a ReturnReceipt + ReturnDetail rows atomically.
+     * Creates a ReturnReceipt + ReturnDetail rows atomically with server-side return eligibility enforcement.
      * When initialStatus is "Completed", restocks items marked "Restock" into Batch immediately.
      * Always recalculates Invoice.status (PartiallyReturned / FullyReturned).
      */
@@ -148,6 +160,48 @@ public class ReturnDAO {
         try (Connection conn = DatabaseConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
+                // Server-side UC10 Return Eligibility Check
+                BigDecimal invoiceTotal;
+                String paymentStatus;
+                String invoiceStatus;
+                LocalDate invoiceDate;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT total_amount, payment_status, status, invoice_date FROM Invoice WHERE invoice_id = ?")) {
+                    ps.setInt(1, invoiceId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (!rs.next()) {
+                            throw new SQLException("Original invoice #" + invoiceId + " does not exist.");
+                        }
+                        invoiceTotal = rs.getBigDecimal("total_amount");
+                        paymentStatus = rs.getString("payment_status");
+                        invoiceStatus = rs.getString("status");
+                        Timestamp ts = rs.getTimestamp("invoice_date");
+                        invoiceDate = ts != null ? ts.toLocalDateTime().toLocalDate() : LocalDate.now();
+                    }
+                }
+
+                if ("FullyReturned".equalsIgnoreCase(invoiceStatus)) {
+                    throw new SQLException("Invoice is already marked 'FullyReturned' and cannot be returned again.");
+                }
+                if (!"Paid".equalsIgnoreCase(paymentStatus)) {
+                    throw new SQLException("Only Paid invoices are eligible for return (current payment status: " + paymentStatus + ").");
+                }
+                long daysSince = ChronoUnit.DAYS.between(invoiceDate, LocalDate.now());
+                if (daysSince > com.pharmio.service.ReturnEligibilityService.RETURN_WINDOW_DAYS) {
+                    throw new SQLException("Invoice exceeds the " + com.pharmio.service.ReturnEligibilityService.RETURN_WINDOW_DAYS
+                            + "-day return window (" + daysSince + " days since purchase).");
+                }
+
+                BigDecimal alreadyRefunded = BigDecimal.ZERO;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT ISNULL(SUM(refund_amount), 0) FROM ReturnReceipt WHERE invoice_id = ? AND status <> 'Rejected'")) {
+                    ps.setInt(1, invoiceId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) alreadyRefunded = rs.getBigDecimal(1);
+                    }
+                }
+                BigDecimal maxRefundable = invoiceTotal.subtract(alreadyRefunded).max(BigDecimal.ZERO);
+
                 int staffId = resolveStaffId(conn, username);
                 String returnCode = generateReturnCode(conn);
 
@@ -157,7 +211,14 @@ public class ReturnDAO {
                         throw new SQLException("Return quantity for '" + item.getProductName()
                                 + "' exceeds remaining returnable quantity (" + item.getRemainingReturnableQty() + ").");
                     }
+                    if (item.isBatchExpired() && "Restock".equalsIgnoreCase(item.getItemCondition())) {
+                        throw new SQLException("Batch '" + item.getBatchNumber()
+                                + "' has expired and cannot be restocked. Please choose 'Dispose'.");
+                    }
                     totalRefund = totalRefund.add(item.getRefundSubtotal());
+                }
+                if (totalRefund.compareTo(maxRefundable) > 0) {
+                    totalRefund = maxRefundable;
                 }
                 totalRefund = totalRefund.setScale(2, RoundingMode.HALF_UP);
 

@@ -165,6 +165,12 @@ public class SalesHistoryController {
 
     @FXML
     private void handleSearch() {
+        if (fromDatePicker.getValue() != null && toDatePicker.getValue() != null
+                && fromDatePicker.getValue().isAfter(toDatePicker.getValue())) {
+            showAlert(Alert.AlertType.WARNING, "Invalid Date Range",
+                    "'From' date must be earlier than or equal to 'To' date.");
+            return;
+        }
         try {
             List<InvoiceSummary> result = salesDAO.searchInvoices(
                     searchField.getText(),

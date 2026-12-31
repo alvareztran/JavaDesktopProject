@@ -432,6 +432,7 @@ public class SalesDAO {
                        COALESCE(m.medicine_name, ds.supplement_name) AS product_name,
                        COALESCE(m.unit, ds.unit) AS unit,
                        b.batch_number,
+                       b.expiry_date,
                        d.quantity,
                        ISNULL(ret.returned_qty, 0) AS already_returned,
                        d.unit_price, d.discount_amount, d.line_total,
@@ -456,6 +457,7 @@ public class SalesDAO {
             ps.setInt(1, invoiceId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    java.sql.Date expSql = rs.getDate("expiry_date");
                     list.add(new InvoiceItemView(
                             rs.getInt("invoice_detail_id"),
                             rs.getInt("batch_id"),
@@ -463,6 +465,7 @@ public class SalesDAO {
                             rs.getString("product_name"),
                             rs.getString("unit"),
                             rs.getString("batch_number"),
+                            expSql != null ? expSql.toLocalDate() : null,
                             rs.getInt("quantity"),
                             rs.getInt("already_returned"),
                             rs.getBigDecimal("unit_price"),

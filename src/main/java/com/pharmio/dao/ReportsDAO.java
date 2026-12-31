@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,8 @@ public class ReportsDAO {
     public record SupplierProductStat(int supplierId, String supplierName, int medicineCount, int supplementCount, int totalCount) {}
     public record SuppliedProductItem(String productName, String productType) {}
     public record CustomerPeriodStat(String periodLabel, int newCustomers) {}
+    public record ShiftRevenueStat(String workDate, String shiftName, String shiftTime, String staffName,
+                                   int orderCount, double subtotal, double discountAmount, double totalRevenue) {}
     public record SalesRevenueSummary(int totalOrders, double totalRevenue, double totalDiscount, double avgOrderValue) {}
     public record SalesRevenuePeriodStat(String periodLabel, int orderCount, double subtotal, double discountAmount, double totalRevenue) {}
 
@@ -140,18 +143,26 @@ public class ReportsDAO {
     }
 
     public SalesRevenueSummary getSalesRevenueSummary(LocalDate from, LocalDate to) throws SQLException {
+        return getSalesRevenueSummary(from, to, null);
+    }
+
+    public SalesRevenueSummary getSalesRevenueSummary(LocalDate from, LocalDate to, Integer staffId) throws SQLException {
         String sql = """
                 SELECT COUNT(*) AS total_orders,
-                       COALESCE(SUM(total_amount), 0) AS total_rev,
-                       COALESCE(SUM(discount_amount), 0) AS total_disc,
-                       COALESCE(AVG(total_amount), 0) AS avg_val
-                FROM Invoice
-                WHERE CAST(invoice_date AS DATE) BETWEEN ? AND ?
+                       COALESCE(SUM(i.total_amount), 0) AS total_rev,
+                       COALESCE(SUM(i.discount_amount), 0) AS total_disc,
+                       COALESCE(AVG(i.total_amount), 0) AS avg_val
+                FROM Invoice i
+                LEFT JOIN WorkSchedule ws ON ws.schedule_id = i.schedule_id
+                WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ?
+                  AND (? IS NULL OR ws.staff_id = ?)
                 """;
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, from.toString());
             ps.setString(2, to.toString());
+            setStaffFilter(ps, 3, staffId);
+            setStaffFilter(ps, 4, staffId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return new SalesRevenueSummary(
@@ -166,6 +177,10 @@ public class ReportsDAO {
     }
 
     public List<SalesRevenuePeriodStat> getSalesAndRevenueOverTime(LocalDate from, LocalDate to, String grouping) throws SQLException {
+        return getSalesAndRevenueOverTime(from, to, grouping, null);
+    }
+
+    public List<SalesRevenuePeriodStat> getSalesAndRevenueOverTime(LocalDate from, LocalDate to, String grouping, Integer staffId) throws SQLException {
         String groupExpr = switch (grouping) {
             case "Daily" -> "CONVERT(VARCHAR(10), invoice_date, 23)";
             case "Weekly" -> "CAST(YEAR(invoice_date) AS VARCHAR(4)) + '-W' + RIGHT('0' + CAST(DATEPART(ISO_WEEK, invoice_date) AS VARCHAR(2)), 2)";
@@ -177,8 +192,9 @@ public class ReportsDAO {
                 + "COALESCE(SUM(subtotal), 0) AS sub_amt, "
                 + "COALESCE(SUM(discount_amount), 0) AS disc_amt, "
                 + "COALESCE(SUM(total_amount), 0) AS rev_amt "
-                + "FROM Invoice "
-                + "WHERE CAST(invoice_date AS DATE) BETWEEN ? AND ? "
+                + "FROM Invoice i LEFT JOIN WorkSchedule ws ON ws.schedule_id = i.schedule_id "
+                + "WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ? "
+                + "AND (? IS NULL OR ws.staff_id = ?) "
                 + "GROUP BY " + groupExpr + " "
                 + "ORDER BY period_label ASC";
         List<SalesRevenuePeriodStat> list = new ArrayList<>();
@@ -186,6 +202,8 @@ public class ReportsDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, from.toString());
             ps.setString(2, to.toString());
+            setStaffFilter(ps, 3, staffId);
+            setStaffFilter(ps, 4, staffId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new SalesRevenuePeriodStat(
@@ -198,5 +216,57 @@ public class ReportsDAO {
             }
         }
         return list;
+    }
+
+    public List<ShiftRevenueStat> getRevenueByWorkShift(LocalDate from, LocalDate to) throws SQLException {
+        return getRevenueByWorkShift(from, to, null);
+    }
+
+    public List<ShiftRevenueStat> getRevenueByWorkShift(LocalDate from, LocalDate to, Integer staffId) throws SQLException {
+        String sql = """
+                SELECT ws.work_date,
+                       s.shift_name,
+                       CONVERT(VARCHAR(5), s.start_time, 108) + ' - ' + CONVERT(VARCHAR(5), s.end_time, 108) AS shift_time,
+                       st.full_name,
+                       COUNT(*) AS order_cnt,
+                       SUM(i.subtotal) AS sub_amt,
+                       SUM(i.discount_amount) AS disc_amt,
+                       SUM(i.total_amount) AS rev_amt
+                FROM Invoice i
+                JOIN WorkSchedule ws ON ws.schedule_id = i.schedule_id
+                JOIN WorkShift s ON s.shift_id = ws.shift_id
+                JOIN Staff st ON st.staff_id = ws.staff_id
+                WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ?
+                  AND (? IS NULL OR ws.staff_id = ?)
+                GROUP BY ws.work_date, s.shift_id, s.shift_name, s.start_time, s.end_time, st.staff_id, st.full_name
+                ORDER BY ws.work_date DESC, s.start_time, st.full_name
+                """;
+        List<ShiftRevenueStat> list = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, from.toString());
+            ps.setString(2, to.toString());
+            setStaffFilter(ps, 3, staffId);
+            setStaffFilter(ps, 4, staffId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new ShiftRevenueStat(
+                            rs.getString("work_date"),
+                            rs.getString("shift_name"),
+                            rs.getString("shift_time"),
+                            rs.getString("full_name"),
+                            rs.getInt("order_cnt"),
+                            rs.getDouble("sub_amt"),
+                            rs.getDouble("disc_amt"),
+                            rs.getDouble("rev_amt")));
+                }
+            }
+        }
+        return list;
+    }
+
+    private void setStaffFilter(PreparedStatement ps, int index, Integer staffId) throws SQLException {
+        if (staffId == null) ps.setNull(index, Types.INTEGER);
+        else ps.setInt(index, staffId);
     }
 }

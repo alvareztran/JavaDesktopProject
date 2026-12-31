@@ -36,7 +36,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Business logic, validation, and Apache POI Excel import/export for Batch Import & Inventory (UC11).
+ * Business logic, validation, and Apache POI Excel import/export for Batch
+ * Import & Inventory (UC11).
  */
 public class BatchImportService {
 
@@ -78,14 +79,14 @@ public class BatchImportService {
     }
 
     public List<ImportReceiptView> getImportReceipts(LocalDate fromDate, LocalDate toDate,
-                                                     Integer supplierId, String search) throws SQLException {
+            Integer supplierId, String search) throws SQLException {
         return getImportReceipts(fromDate, toDate, supplierId, search, null, null, null);
     }
 
     public List<ImportReceiptView> getImportReceipts(LocalDate fromDate, LocalDate toDate,
-                                                     Integer supplierId, String search,
-                                                     String categoryName, String productName,
-                                                     String productCode) throws SQLException {
+            Integer supplierId, String search,
+            String categoryName, String productName,
+            String productCode) throws SQLException {
         return dao.findImportReceipts(fromDate, toDate, supplierId, search, categoryName, productName, productCode);
     }
 
@@ -113,8 +114,8 @@ public class BatchImportService {
      * Validates a single batch line item according to BR-13.
      */
     public String validateRow(ProductOption product, String batchNumber,
-                              LocalDate mfgDate, LocalDate expiryDate,
-                              int quantity, double unitPrice) {
+            LocalDate mfgDate, LocalDate expiryDate,
+            int quantity, double unitPrice) {
         List<String> errs = new ArrayList<>();
         LocalDate today = LocalDate.now();
 
@@ -149,8 +150,8 @@ public class BatchImportService {
      * Validates receipt header & rows and commits them in a single transaction.
      */
     public String saveImportReceipt(Supplier supplier, int staffId, String importCode,
-                                    LocalDate importDate, String importSource, String notes,
-                                    List<ImportRowItem> rows, int nearExpiryDays) throws SQLException {
+            LocalDate importDate, String importSource, String notes,
+            List<ImportRowItem> rows, int nearExpiryDays) throws SQLException {
         if (supplier == null) {
             throw new IllegalArgumentException("Please select an active supplier.");
         }
@@ -159,7 +160,8 @@ public class BatchImportService {
             throw new IllegalArgumentException("Selected supplier is inactive and cannot be used for imports.");
         }
         if (staffId <= 0) {
-            throw new IllegalArgumentException("Unable to determine the logged-in staff account. Please sign in again.");
+            throw new IllegalArgumentException(
+                    "Unable to determine the logged-in staff account. Please sign in again.");
         }
         if (rows == null || rows.isEmpty()) {
             throw new IllegalArgumentException("Please add at least one batch row before saving.");
@@ -181,19 +183,21 @@ public class BatchImportService {
                 .atTime(LocalDateTime.now().toLocalTime().withNano(0));
         String source = "ExcelImport".equals(importSource) ? "ExcelImport" : "ManualEntry";
 
-        return dao.saveImportReceipt(supplierId, staffId, importCode, receiptDateTime, source, notes, rows, nearExpiryDays);
+        return dao.saveImportReceipt(supplierId, staffId, importCode, receiptDateTime, source, notes, rows,
+                nearExpiryDays);
     }
 
     /**
-     * Parses an .xlsx file via Apache POI and validates each row against active products in the database.
+     * Parses an .xlsx file via Apache POI and validates each row against active
+     * products in the database.
      * Expected columns (row 0 = header):
-     *   0: ProductType (Medicine | DietarySupplement)
-     *   1: ProductCode (e.g. PARA500)
-     *   2: BatchNumber
-     *   3: MfgDate (yyyy-MM-dd or dd/MM/yyyy or Excel Date)
-     *   4: ExpiryDate (yyyy-MM-dd or dd/MM/yyyy or Excel Date)
-     *   5: Quantity (> 0)
-     *   6: UnitPrice (> 0)
+     * 0: ProductType (Medicine | DietarySupplement)
+     * 1: ProductCode (e.g. PARA500)
+     * 2: BatchNumber
+     * 3: MfgDate (yyyy-MM-dd or dd/MM/yyyy or Excel Date)
+     * 4: ExpiryDate (yyyy-MM-dd or dd/MM/yyyy or Excel Date)
+     * 5: Quantity (> 0)
+     * 6: UnitPrice (> 0)
      */
     public ExcelImportResult parseExcelFile(File file) throws IOException, SQLException {
         List<ProductOption> products = dao.findActiveProducts();
@@ -207,7 +211,7 @@ public class BatchImportService {
         DataFormatter formatter = new DataFormatter();
 
         try (FileInputStream fis = new FileInputStream(file);
-             Workbook workbook = new XSSFWorkbook(fis)) {
+                Workbook workbook = new XSSFWorkbook(fis)) {
             Sheet sheet = workbook.getSheetAt(0);
             if (sheet == null || sheet.getLastRowNum() < 1) {
                 errors.add("The Excel file has no data rows.");
@@ -234,7 +238,8 @@ public class BatchImportService {
                 if (matched == null) {
                     rowErrors.add("Unknown/inactive ProductCode '" + codeText + "'");
                 } else if (!typeText.isEmpty() && !matched.getProductType().equalsIgnoreCase(typeText)
-                        && !(typeText.equalsIgnoreCase("Supplement") && matched.getProductType().equals("DietarySupplement"))) {
+                        && !(typeText.equalsIgnoreCase("Supplement")
+                                && matched.getProductType().equals("DietarySupplement"))) {
                     rowErrors.add("ProductType mismatch (expected '" + matched.getProductType() + "')");
                 }
 
@@ -264,8 +269,7 @@ public class BatchImportService {
                         Math.max(0, qty),
                         Math.max(0.0, unitPrice),
                         combinedError,
-                        displayRow
-                ));
+                        displayRow));
             }
         }
 
@@ -349,7 +353,8 @@ public class BatchImportService {
     }
 
     private String getCellText(Cell cell, DataFormatter formatter) {
-        if (cell == null) return "";
+        if (cell == null)
+            return "";
         return formatter.formatCellValue(cell).trim();
     }
 

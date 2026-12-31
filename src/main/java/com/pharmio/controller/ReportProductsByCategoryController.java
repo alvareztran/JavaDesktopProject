@@ -52,7 +52,14 @@ public class ReportProductsByCategoryController {
         productTypeFilter.setValue("All Products");
 
         categoryXAxis.setTickLabelRotation(-45);
-        categoryXAxis.setTickLabelGap(4);
+        categoryXAxis.setTickLabelGap(8);
+        categoryXAxis.tickLabelRotationProperty().addListener((obs, o, n) -> {
+            if (n.doubleValue() != -45.0) {
+                javafx.application.Platform.runLater(() -> categoryXAxis.setTickLabelRotation(-45));
+                com.pharmio.util.ChartLabelHelper.forceTickRotation(categoryXAxis, -45);
+            }
+        });
+        categoryBarChart.setAnimated(false);
 
         countYAxis.setTickLabelFormatter(new StringConverter<>() {
             @Override
@@ -101,16 +108,31 @@ public class ReportProductsByCategoryController {
                     supSeries.getData().add(new XYChart.Data<>(r.categoryName(), r.supplementCount()));
                 }
 
+                int maxCount = rows.stream()
+                        .mapToInt(r -> Math.max(r.medicineCount(), r.supplementCount()))
+                        .max().orElse(0);
+                countYAxis.setAutoRanging(false);
+                countYAxis.setLowerBound(0);
+                countYAxis.setUpperBound(Math.max(2, maxCount + Math.max(1, (int) Math.ceil(maxCount * 0.3))));
+                countYAxis.setTickUnit(Math.max(1, Math.ceil(countYAxis.getUpperBound() / 5.0)));
+                categoryXAxis.setTickLabelRotation(-45);
+                javafx.application.Platform.runLater(() -> categoryXAxis.setTickLabelRotation(-45));
+                com.pharmio.util.ChartLabelHelper.forceTickRotation(categoryXAxis, -45);
+
                 if ("Medicines".equals(selected)) {
                     categoryBarChart.getData().setAll(medSeries);
                     com.pharmio.util.ChartLabelHelper.attachBarLabels(medSeries);
+                    com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(medSeries);
                 } else if ("Dietary Supplements".equals(selected)) {
                     categoryBarChart.getData().setAll(supSeries);
                     com.pharmio.util.ChartLabelHelper.attachBarLabels(supSeries);
+                    com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(supSeries);
                 } else {
                     categoryBarChart.getData().setAll(medSeries, supSeries);
                     com.pharmio.util.ChartLabelHelper.attachBarLabels(medSeries);
                     com.pharmio.util.ChartLabelHelper.attachBarLabels(supSeries);
+                    com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(medSeries);
+                    com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(supSeries);
                 }
             }
         } catch (Exception e) {

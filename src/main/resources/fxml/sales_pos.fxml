@@ -134,7 +134,7 @@
                             styleClass="btn-icon"/>
                 </HBox>
                 <Label fx:id="safetySummaryLabel"
-                       text="Automatically checks allergies, medical history, drug interactions, duplicate ingredients &amp; Rx status."
+                       text="Displays the selected customer's recorded allergy information."
                        style="-fx-font-size: 12px; -fx-text-fill: #475569;" wrapText="true"/>
             </VBox>
 

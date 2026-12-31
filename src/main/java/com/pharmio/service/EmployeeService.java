@@ -7,7 +7,10 @@ import org.mindrot.jbcrypt.BCrypt;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Business rules for staff management: managers only handle Pharmacist and WarehouseStaff. */
+/**
+ * Business rules for staff management: managers only handle Pharmacist and
+ * WarehouseStaff.
+ */
 public class EmployeeService {
 
     public static final List<String> ROLES = List.of("Admin", "Manager", "Pharmacist", "WarehouseStaff");
@@ -43,8 +46,8 @@ public class EmployeeService {
 
     void validate(Employee e) {
         requireRole(e.role());
-        if (isBlank(e.fullName()) || e.dateHired() == null || isBlank(e.username())
-                || e.phone() == null || !e.phone().matches("0\\d{9}")) {
+        if (isBlank(e.fullName()) || e.dateHired() == null || isBlank(e.username()) || e.phone() == null
+                || !e.phone().matches("0\\d{9}")) {
             throw new IllegalArgumentException("Fill in all * fields. Phone must be 10 digits starting with 0.");
         }
     }

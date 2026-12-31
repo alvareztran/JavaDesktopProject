@@ -24,7 +24,7 @@ public class EmployeeDAO {
                 SELECT COALESCE(a.account_id, 0), s.employee_id, s.employee_code, COALESCE(a.username, ''), s.full_name,
                        COALESCE(a.role, s.job_title), s.gender, s.dob, s.phone, s.email, s.address, s.date_hired,
                        CASE WHEN s.status = 1 AND (a.account_id IS NULL OR a.status = 1) THEN 1 ELSE 0 END
-                FROM Employees s LEFT JOIN Account a ON s.employee_id = a.employee_id
+                FROM Employee s LEFT JOIN Account a ON s.employee_id = a.employee_id
                 ORDER BY s.employee_code""";
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql);
@@ -45,14 +45,14 @@ public class EmployeeDAO {
                 String code;
                 try (PreparedStatement ps = c.prepareStatement("""
                              SELECT ISNULL(MAX(TRY_CAST(SUBSTRING(employee_code, 5, 10) AS INT)), 0) + 1
-                             FROM Employees WITH (UPDLOCK, HOLDLOCK) WHERE employee_code LIKE 'STF-%'""");
+                             FROM Employee WITH (UPDLOCK, HOLDLOCK) WHERE employee_code LIKE 'STF-%'""");
                      ResultSet r = ps.executeQuery()) {
                     r.next();
                     code = String.format("STF-%03d", r.getInt(1));
                 }
                 int staffId;
                 try (PreparedStatement ps = c.prepareStatement(
-                        "INSERT INTO Employees (employee_code, full_name, gender, dob, phone, email, address, job_title, date_hired) "
+                        "INSERT INTO Employee (employee_code, full_name, gender, dob, phone, email, address, job_title, date_hired) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS)) {
                     Object[] v = {code, e.fullName(), e.gender(), e.dob(), e.phone(), e.email(), e.address(),
                             jobTitle, e.dateHired()};
@@ -88,7 +88,7 @@ public class EmployeeDAO {
                         e.role(), e.accountId()) == 0) {
                     throw new SQLException("You are not allowed to edit this account.");
                 }
-                run(c, "UPDATE Employees SET full_name = ?, gender = ?, dob = ?, phone = ?, email = ?, address = ?, "
+                run(c, "UPDATE Employee SET full_name = ?, gender = ?, dob = ?, phone = ?, email = ?, address = ?, "
                         + "job_title = ?, date_hired = ? WHERE employee_id = ?", e.fullName(), e.gender(), e.dob(),
                         e.phone(), e.email(), e.address(), jobTitle, e.dateHired(), e.staffId());
                 c.commit();
@@ -105,7 +105,7 @@ public class EmployeeDAO {
             try {
                 run(c, "UPDATE Account SET status = ? WHERE account_id = ?", active, e.accountId());
                 if (!isShared(c, e.staffId())) {
-                    run(c, "UPDATE Employees SET status = ? WHERE employee_id = ?", active, e.staffId());
+                    run(c, "UPDATE Employee SET status = ? WHERE employee_id = ?", active, e.staffId());
                 }
                 c.commit();
             } catch (SQLException ex) {

@@ -34,7 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Controller for Medicine Management (UI-first stage with mock data).
+ * Controller for Medicine Management.
  */
 public class MedicineManagementController {
 
@@ -92,7 +92,7 @@ public class MedicineManagementController {
     public void initialize() {
         setupFilters();
         setupTable();
-        loadMockData();
+        loadData();
         setupSelectionListener();
     }
 
@@ -158,7 +158,7 @@ public class MedicineManagementController {
                 com.pharmio.util.TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
-    private void loadMockData() {
+    private void loadData() {
         try {
             masterData.setAll(new MedicineDAO().findAll());
         } catch (Exception e) {
@@ -356,7 +356,7 @@ public class MedicineManagementController {
                             interactField.getText().trim()
                     );
                 }
-                loadMockData();
+                loadData();
                 medicineTable.refresh();
             } catch (Exception ex) {
                 new Alert(Alert.AlertType.ERROR,

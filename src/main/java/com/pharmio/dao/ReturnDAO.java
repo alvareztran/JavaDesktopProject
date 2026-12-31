@@ -33,7 +33,7 @@ public class ReturnDAO {
                 FROM ReturnReceipt r
                 JOIN Invoice i ON r.invoice_id = i.invoice_id
                 LEFT JOIN Customer c ON i.customer_id = c.customer_id
-                JOIN Employees s ON r.employee_id = s.employee_id
+                JOIN Employee s ON r.employee_id = s.employee_id
                 LEFT JOIN (
                     SELECT return_id, SUM(quantity_returned) AS total_qty
                     FROM ReturnDetail
@@ -403,7 +403,7 @@ public class ReturnDAO {
                 }
             }
         }
-        try (PreparedStatement ps = conn.prepareStatement("SELECT TOP 1 employee_id FROM Employees ORDER BY employee_id");
+                try (PreparedStatement ps = conn.prepareStatement("SELECT TOP 1 employee_id FROM Employee ORDER BY employee_id");
              ResultSet rs = ps.executeQuery()) {
             if (rs.next()) return rs.getInt("employee_id");
         }

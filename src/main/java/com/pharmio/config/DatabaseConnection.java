@@ -8,27 +8,27 @@ import java.util.logging.Logger;
 
 public class DatabaseConnection {
 
-        private static final Logger LOGGER = Logger.getLogger(DatabaseConnection.class.getName());
+  private static final Logger LOGGER = Logger.getLogger(DatabaseConnection.class.getName());
 
-        private static final String URL = "jdbc:sqlserver://localhost:1433;"
-                        + "databaseName=PHARMIO;"
-                        + "encrypt=true;"
-                        + "trustServerCertificate=true;";
+  private static final String URL =
+      "jdbc:sqlserver://localhost:1433;"
+          + "databaseName=PHARMIO;"
+          + "encrypt=true;"
+          + "trustServerCertificate=true;";
 
-        private static final String USER = System.getenv("sqlserver");
+  private static final String USER = System.getenv("sqlserver");
 
-        private static final String PASSWORD = System.getenv("sqlserverpw");
+  private static final String PASSWORD = System.getenv("sqlserverpw");
 
-        public static Connection getConnection()
-                        throws SQLException {
+  public static Connection getConnection() throws SQLException {
 
-                try {
-                        // Connection conn = DriverManager.getConnection(URL, "sa", "sqladmin");
-                        Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
-                        return conn;
-                } catch (SQLException e) {
-                        LOGGER.log(Level.SEVERE, "Failed to connect to SQL Server database: " + e.getMessage(), e);
-                        throw e;
-                }
-        }
+    try {
+      // Connection conn = DriverManager.getConnection(URL, "sa", "sqladmin");
+      Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+      return conn;
+    } catch (SQLException e) {
+      LOGGER.log(Level.SEVERE, "Failed to connect to SQL Server database: " + e.getMessage(), e);
+      throw e;
+    }
+  }
 }

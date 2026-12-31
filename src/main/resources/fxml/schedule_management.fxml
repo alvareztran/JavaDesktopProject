@@ -20,7 +20,7 @@
                     <ComboBox fx:id="weekBox" prefWidth="270"/>
                     <ComboBox fx:id="dayBox" prefWidth="140"/>
                     <ComboBox fx:id="shiftBox" promptText="Shift" prefWidth="220"/>
-                    <ComboBox fx:id="employeeBox" promptText="Staff" prefWidth="300"/>
+                    <ComboBox fx:id="employeeBox" promptText="Employee" prefWidth="300"/>
                     <TextField fx:id="noteField" promptText="Note (optional)" prefWidth="260"/>
                     <Button text="Create Schedule" onAction="#handleCreate" styleClass="btn-primary"/>
                 </FlowPane>

@@ -44,6 +44,7 @@ public final class ReportCharts {
             }
         });
         chart.getData().setAll(series);
+        ChartLabelHelper.attachInlineBarLabels(series);
     }
 
     public static void pie(PieChart chart, Label empty, Map<String, Integer> data) {

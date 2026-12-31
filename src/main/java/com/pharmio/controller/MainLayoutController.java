@@ -256,7 +256,7 @@ public class MainLayoutController {
 
     @FXML
     private void showEmployees() {
-        setActiveNav(navEmployees, "Staff Management");
+        setActiveNav(navEmployees, "Employees Management");
         loadView("/fxml/employee_management.fxml");
     }
 

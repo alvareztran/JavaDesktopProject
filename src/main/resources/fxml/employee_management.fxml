@@ -7,10 +7,11 @@
       fx:controller="com.pharmio.controller.EmployeeManagementController" spacing="14">
     <FlowPane hgap="10" vgap="10" styleClass="card" style="-fx-padding: 14;">
         <TextField fx:id="searchField" promptText="Search name or username..." prefWidth="260"/>
-        <Button text="+ Create Staff" onAction="#handleCreate" styleClass="btn-primary"/>
+        <Button text="+ Create Employee" onAction="#handleCreate" styleClass="btn-primary"/>
         <Button text="Update" onAction="#handleUpdate" styleClass="btn-secondary"/>
         <Button text="Reset Password" onAction="#handleReset" styleClass="btn-secondary"/>
         <Button text="Activate / Deactivate" onAction="#handleToggle" styleClass="btn-danger-outline"/>
     </FlowPane>
     <TableView fx:id="table" VBox.vgrow="ALWAYS"/>
+    <Pagination fx:id="pagination" prefHeight="45" maxHeight="45" maxPageIndicatorCount="7"/>
 </VBox>

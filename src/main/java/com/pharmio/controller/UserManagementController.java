@@ -30,7 +30,7 @@ import javafx.scene.layout.VBox;
 import java.util.Optional;
 
 /**
- * Controller for User Account Management (UI-first stage with mock data).
+ * Controller for User Account Management.
  */
 public class UserManagementController {
 
@@ -76,7 +76,7 @@ public class UserManagementController {
     public void initialize() {
         setupFilters();
         setupTable();
-        loadMockData();
+        loadData();
         setupSelectionListener();
     }
 
@@ -122,7 +122,7 @@ public class UserManagementController {
         TablePaginationHelper.bind(accountTable, pagination, filteredData, TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
-    private void loadMockData() {
+    private void loadData() {
         try {
             masterData.setAll(new AccountDAO().findAll());
         } catch (Exception e) {
@@ -247,7 +247,7 @@ public class UserManagementController {
                         dao.insert(staffBox.getValue().getStaffId(), usernameField.getText().trim(),
                                 pwdField.getText(), roleBox.getValue(), active);
                     }
-                    loadMockData();
+                    loadData();
                 } catch (Exception e) {
                     new Alert(Alert.AlertType.ERROR, "Database error: " + e.getMessage(), ButtonType.OK).showAndWait();
                 }

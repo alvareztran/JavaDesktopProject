@@ -11,7 +11,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
 /**
- * Controller for the Login Screen (UI-first stage with mock authentication).
+ * Controller for the Login Screen. Authentication is performed against the database.
  */
 public class LoginController {
 

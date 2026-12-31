@@ -10,6 +10,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Region;
 
 import java.time.LocalDate;
 
@@ -19,9 +20,13 @@ public class EmployeeManagementController {
     private TextField searchField;
     @FXML
     private TableView<Employee> table;
+    @FXML
+    private Pagination pagination;
 
     private final EmployeeService service = new EmployeeService();
     private final ObservableList<Employee> data = FXCollections.observableArrayList();
+    private FilteredList<Employee> filtered;
+    private static final int PAGE_SIZE = 10;
 
     @FXML
     public void initialize() {
@@ -33,11 +38,33 @@ public class EmployeeManagementController {
         FxUtil.column(table, "Hired", e -> e.dateHired() == null ? "" : FxUtil.DATE.format(e.dateHired()));
         FxUtil.column(table, "Status", e -> e.active() ? "Active" : "Inactive");
         colorStatusColumn();
-        FilteredList<Employee> filtered = new FilteredList<>(data);
+        filtered = new FilteredList<>(data);
         searchField.textProperty().addListener((o, a, text) -> filtered.setPredicate(
                 e -> (e.fullName() + " " + e.username()).toLowerCase().contains(text.trim().toLowerCase())));
-        table.setItems(filtered);
+        filtered.addListener((javafx.collections.ListChangeListener<Employee>) change -> refreshPagination());
+        pagination.setPageFactory(this::createPage);
+        refreshPagination();
         load();
+    }
+
+    private Region createPage(int pageIndex) {
+        int from = pageIndex * PAGE_SIZE;
+        int to = Math.min(from + PAGE_SIZE, filtered.size());
+        table.setItems(FXCollections.observableArrayList(
+                from < to ? filtered.subList(from, to) : java.util.List.of()));
+        // The table is already placed in the FXML layout. Pagination only controls
+        // the active page; returning the table here would render a second table
+        // inside Pagination and overlap the original header.
+        return new Region();
+    }
+
+    private void refreshPagination() {
+        if (pagination == null || filtered == null) return;
+        int pages = Math.max(1, (int) Math.ceil(filtered.size() / (double) PAGE_SIZE));
+        int current = Math.min(pagination.getCurrentPageIndex(), pages - 1);
+        pagination.setPageCount(pages);
+        pagination.setCurrentPageIndex(current);
+        createPage(current);
     }
 
     /** Same status colors as the User Accounts page. */
@@ -107,7 +134,7 @@ public class EmployeeManagementController {
         }
 
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle(edit ? "Update Staff" : "Create Staff");
+        dialog.setTitle(edit ? "Update Employee" : "Create Employee");
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         // Keep the dialog open when input is invalid or saving fails

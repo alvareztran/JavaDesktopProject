@@ -36,10 +36,11 @@ import java.util.List;
 public class InvoiceExportService {
 
     /**
-     * Opens a clean, themed modal Stage displaying the visual invoice with Save (.html/.txt), Print, and Close actions.
+     * Opens a clean, themed modal Stage displaying the visual invoice with Save
+     * (.html/.txt), Print, and Close actions.
      */
     public void showInvoiceDialog(Window owner, InvoiceSummary invoice, List<InvoiceItemView> items,
-                                  BigDecimal cashReceived, String subtitleMessage) {
+            BigDecimal cashReceived, String subtitleMessage) {
         Stage stage = new Stage();
         if (owner != null) {
             stage.initOwner(owner);
@@ -55,7 +56,8 @@ public class InvoiceExportService {
         HBox topStrip = new HBox(10);
         topStrip.setAlignment(Pos.CENTER_LEFT);
         topStrip.setPadding(new Insets(12, 20, 12, 20));
-        topStrip.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E2E8F0 transparent; -fx-border-width: 0 0 1 0;");
+        topStrip.setStyle(
+                "-fx-background-color: #FFFFFF; -fx-border-color: transparent transparent #E2E8F0 transparent; -fx-border-width: 0 0 1 0;");
 
         StackPane checkBadge = new StackPane(PharmacistIcons.create(PharmacistIcons.Icon.SHIELD_CHECK, 16, "#15803D"));
         checkBadge.setPrefSize(28, 28);
@@ -89,7 +91,8 @@ public class InvoiceExportService {
             try {
                 File saved = saveInvoiceToFile(stage, invoice, items, cashReceived);
                 if (saved != null) {
-                    Alert ok = new Alert(Alert.AlertType.INFORMATION, "Saved invoice to:\n" + saved.getAbsolutePath(), ButtonType.OK);
+                    Alert ok = new Alert(Alert.AlertType.INFORMATION, "Saved invoice to:\n" + saved.getAbsolutePath(),
+                            ButtonType.OK);
                     ok.setTitle("Invoice Exported");
                     ok.setHeaderText(null);
                     ok.initOwner(stage);
@@ -111,7 +114,8 @@ public class InvoiceExportService {
         printBtn.setOnAction(e -> {
             boolean printed = printVisualInvoice(stage, invoice, items, cashReceived);
             if (printed) {
-                Alert ok = new Alert(Alert.AlertType.INFORMATION, "Invoice sent to printer successfully.", ButtonType.OK);
+                Alert ok = new Alert(Alert.AlertType.INFORMATION, "Invoice sent to printer successfully.",
+                        ButtonType.OK);
                 ok.setTitle("Print Invoice");
                 ok.setHeaderText(null);
                 ok.initOwner(stage);
@@ -130,7 +134,8 @@ public class InvoiceExportService {
         HBox actionBar = new HBox(10, exportBtn, printBtn, footerSpacer, closeBtn);
         actionBar.setAlignment(Pos.CENTER_LEFT);
         actionBar.setPadding(new Insets(12, 20, 14, 20));
-        actionBar.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0 transparent transparent transparent; -fx-border-width: 1 0 0 0;");
+        actionBar.setStyle(
+                "-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0 transparent transparent transparent; -fx-border-width: 1 0 0 0;");
 
         VBox root = new VBox(topStrip, scrollPane, actionBar);
         root.setStyle("-fx-background-color: #F1F5F9;");
@@ -154,7 +159,8 @@ public class InvoiceExportService {
     }
 
     /**
-     * Builds a clean, publication-grade JavaFX paper-style invoice node for in-app preview & printing.
+     * Builds a clean, publication-grade JavaFX paper-style invoice node for in-app
+     * preview & printing.
      */
     public VBox buildVisualInvoiceNode(InvoiceSummary invoice, List<InvoiceItemView> items, BigDecimal cashReceived) {
         VBox paper = new VBox(0);
@@ -166,10 +172,10 @@ public class InvoiceExportService {
                         + "-fx-border-width: 1;"
                         + "-fx-border-radius: 10;"
                         + "-fx-background-radius: 10;"
-                        + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 16, 0, 0, 4);"
-        );
+                        + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 16, 0, 0, 4);");
 
-        // 1. Deep Enterprise Blue Header Banner (matches Pharmio Flat Enterprise sidebar)
+        // 1. Deep Enterprise Blue Header Banner (matches Pharmio Flat Enterprise
+        // sidebar)
         HBox banner = new HBox(14);
         banner.setAlignment(Pos.CENTER_LEFT);
         banner.setPadding(new Insets(20, 26, 20, 26));
@@ -215,8 +221,7 @@ public class InvoiceExportService {
                         + "-fx-font-size: 12px;"
                         + "-fx-font-weight: bold;"
                         + "-fx-padding: 3 10 3 10;"
-                        + "-fx-background-radius: 6;"
-        );
+                        + "-fx-background-radius: 6;");
         Label invDate = new Label(SalesFormatUtil.formatDateTime(invoice.getInvoiceDate()));
         invDate.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #DBEAFE;");
         titleBox.getChildren().addAll(docTitle, invNoBadge, invDate);
@@ -231,7 +236,8 @@ public class InvoiceExportService {
         GridPane metaGrid = new GridPane();
         metaGrid.setHgap(14);
         metaGrid.setPadding(new Insets(12, 14, 12, 14));
-        metaGrid.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;");
+        metaGrid.setStyle(
+                "-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;");
 
         for (int i = 0; i < 4; i++) {
             ColumnConstraints cc = new ColumnConstraints();
@@ -240,11 +246,13 @@ public class InvoiceExportService {
         }
 
         String custSub = invoice.getCustomerPhone().isBlank() ? "Retail sale" : invoice.getCustomerPhone();
-        String paySub = invoice.getTransactionCode().isBlank() ? "Paid in full" : "Ref: " + invoice.getTransactionCode();
+        String paySub = invoice.getTransactionCode().isBlank() ? "Paid in full"
+                : "Ref: " + invoice.getTransactionCode();
 
         metaGrid.add(buildMetaColumn("CUSTOMER", invoice.getCustomerName(), custSub), 0, 0);
         metaGrid.add(buildMetaColumn("PHARMACIST", invoice.getStaffName(), "Dispensing Staff"), 1, 0);
-        metaGrid.add(buildMetaColumn("PAYMENT", SalesFormatUtil.paymentMethodLabel(invoice.getPaymentMethod()), paySub), 2, 0);
+        metaGrid.add(buildMetaColumn("PAYMENT", SalesFormatUtil.paymentMethodLabel(invoice.getPaymentMethod()), paySub),
+                2, 0);
         metaGrid.add(buildStatusColumn(invoice.getStatus()), 3, 0);
 
         body.getChildren().add(metaGrid);
@@ -253,7 +261,8 @@ public class InvoiceExportService {
         if (invoice.hasPrescription()) {
             VBox rxBox = new VBox(4);
             rxBox.setPadding(new Insets(10, 14, 10, 14));
-            rxBox.setStyle("-fx-background-color: #FFFBEB; -fx-border-color: #FCD34D; -fx-border-radius: 8; -fx-background-radius: 8;");
+            rxBox.setStyle(
+                    "-fx-background-color: #FFFBEB; -fx-border-color: #FCD34D; -fx-border-radius: 8; -fx-background-radius: 8;");
             Label rxTitle = new Label("PRESCRIPTION DETAILS (Rx)  •  " + invoice.getPrescriptionCode());
             rxTitle.setStyle("-fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #B45309;");
             StringBuilder rxLine = new StringBuilder("Doctor: ").append(invoice.getDoctorName());
@@ -307,19 +316,25 @@ public class InvoiceExportService {
             String rowStyle = (shaded ? "-fx-background-color: #F8FAFC;" : "-fx-background-color: #FFFFFF;")
                     + "-fx-border-color: #E2E8F0 transparent transparent transparent; -fx-border-width: 1 0 0 0;";
 
-            addStyledCell(itemsGrid, 0, rowNum, new Label(String.valueOf(rowNum)), Pos.CENTER, rowStyle, "-fx-font-size: 12px; -fx-text-fill: #64748B;");
+            addStyledCell(itemsGrid, 0, rowNum, new Label(String.valueOf(rowNum)), Pos.CENTER, rowStyle,
+                    "-fx-font-size: 12px; -fx-text-fill: #64748B;");
             addStyledNodeCell(itemsGrid, 1, rowNum, productCell, Pos.CENTER_LEFT, rowStyle);
-            addStyledCell(itemsGrid, 2, rowNum, new Label(item.getUnit()), Pos.CENTER, rowStyle, "-fx-font-size: 12px; -fx-text-fill: #475569;");
-            addStyledCell(itemsGrid, 3, rowNum, new Label(String.valueOf(item.getQuantity())), Pos.CENTER, rowStyle, "-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
-            addStyledCell(itemsGrid, 4, rowNum, new Label(SalesFormatUtil.formatVnd(item.getUnitPrice())), Pos.CENTER_RIGHT, rowStyle, "-fx-font-size: 12px; -fx-text-fill: #475569;");
-            addStyledCell(itemsGrid, 5, rowNum, new Label(SalesFormatUtil.formatVnd(item.getLineTotal())), Pos.CENTER_RIGHT, rowStyle, "-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+            addStyledCell(itemsGrid, 2, rowNum, new Label(item.getUnit()), Pos.CENTER, rowStyle,
+                    "-fx-font-size: 12px; -fx-text-fill: #475569;");
+            addStyledCell(itemsGrid, 3, rowNum, new Label(String.valueOf(item.getQuantity())), Pos.CENTER, rowStyle,
+                    "-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+            addStyledCell(itemsGrid, 4, rowNum, new Label(SalesFormatUtil.formatVnd(item.getUnitPrice())),
+                    Pos.CENTER_RIGHT, rowStyle, "-fx-font-size: 12px; -fx-text-fill: #475569;");
+            addStyledCell(itemsGrid, 5, rowNum, new Label(SalesFormatUtil.formatVnd(item.getLineTotal())),
+                    Pos.CENTER_RIGHT, rowStyle, "-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
             rowNum++;
         }
 
         tableWrapper.getChildren().add(itemsGrid);
         body.getChildren().add(tableWrapper);
 
-        // 5. Balanced Two-Column Bottom Section (Left: Notes & Policy | Right: Totals Summary)
+        // 5. Balanced Two-Column Bottom Section (Left: Notes & Policy | Right: Totals
+        // Summary)
         HBox bottomSplit = new HBox(18);
         bottomSplit.setAlignment(Pos.TOP_LEFT);
 
@@ -327,7 +342,8 @@ public class InvoiceExportService {
         VBox notesBox = new VBox(8);
         HBox.setHgrow(notesBox, Priority.ALWAYS);
         notesBox.setPadding(new Insets(14, 16, 14, 16));
-        notesBox.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;");
+        notesBox.setStyle(
+                "-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;");
 
         Label noteHeading = new Label("DISPENSING & RETURN POLICY");
         noteHeading.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #64748B;");
@@ -335,8 +351,7 @@ public class InvoiceExportService {
         Label noteBody = new Label(
                 "• Please check your medications and change before leaving the counter.\n"
                         + "• Retain this invoice for pharmacist consultations or eligible returns.\n"
-                        + "• Store medicines in a cool, dry place out of reach of children."
-        );
+                        + "• Store medicines in a cool, dry place out of reach of children.");
         noteBody.setWrapText(true);
         noteBody.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #475569; -fx-line-spacing: 2;");
 
@@ -345,8 +360,8 @@ public class InvoiceExportService {
         verifiedRow.setPadding(new Insets(4, 0, 0, 0));
         verifiedRow.getChildren().addAll(
                 PharmacistIcons.create(PharmacistIcons.Icon.SHIELD_CHECK, 14, "#15803D"),
-                styledLabel("Verified by PHARMIO POS System", "-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #15803D;")
-        );
+                styledLabel("Verified by PHARMIO POS System",
+                        "-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #15803D;"));
         notesBox.getChildren().addAll(noteHeading, noteBody, verifiedRow);
 
         // Right: Totals Summary Card
@@ -354,32 +369,34 @@ public class InvoiceExportService {
         totalsCard.setPrefWidth(275);
         totalsCard.setMinWidth(275);
         totalsCard.setPadding(new Insets(12, 16, 12, 16));
-        totalsCard.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8;");
+        totalsCard.setStyle(
+                "-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8;");
 
-        boolean hasDiscount = invoice.getDiscountAmount() != null && invoice.getDiscountAmount().compareTo(BigDecimal.ZERO) > 0;
+        boolean hasDiscount = invoice.getDiscountAmount() != null
+                && invoice.getDiscountAmount().compareTo(BigDecimal.ZERO) > 0;
         String discountText = hasDiscount ? "-" + SalesFormatUtil.formatVnd(invoice.getDiscountAmount()) : "0 VND";
         String discountColor = hasDiscount ? "#15803D" : "#64748B";
 
         // Highlighted Total Bar
-        HBox totalHighlight = buildSummaryRow("TOTAL AMOUNT", SalesFormatUtil.formatVnd(invoice.getTotalAmount()), true, "#1D4ED8");
+        HBox totalHighlight = buildSummaryRow("TOTAL AMOUNT", SalesFormatUtil.formatVnd(invoice.getTotalAmount()), true,
+                "#1D4ED8");
         totalHighlight.setPadding(new Insets(8, 10, 8, 10));
         totalHighlight.setStyle("-fx-background-color: #EFF6FF; -fx-background-radius: 6;");
 
         totalsCard.getChildren().addAll(
                 buildSummaryRow("Subtotal", SalesFormatUtil.formatVnd(invoice.getSubtotal()), false, "#334155"),
                 buildSummaryRow("Discount", discountText, false, discountColor),
-                totalHighlight
-        );
+                totalHighlight);
 
         BigDecimal effectiveCash = cashReceived != null && cashReceived.compareTo(BigDecimal.ZERO) > 0
-                ? cashReceived : invoice.getCashReceived();
+                ? cashReceived
+                : invoice.getCashReceived();
         if (effectiveCash != null && effectiveCash.compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal change = effectiveCash.subtract(invoice.getTotalAmount()).max(BigDecimal.ZERO);
             totalsCard.getChildren().addAll(
                     new Separator(),
                     buildSummaryRow("Cash Received", SalesFormatUtil.formatVnd(effectiveCash), false, "#334155"),
-                    buildSummaryRow("Change Returned", SalesFormatUtil.formatVnd(change), false, "#15803D")
-            );
+                    buildSummaryRow("Change Returned", SalesFormatUtil.formatVnd(change), false, "#15803D"));
         }
 
         bottomSplit.getChildren().addAll(notesBox, totalsCard);
@@ -389,7 +406,8 @@ public class InvoiceExportService {
         HBox footerBar = new HBox();
         footerBar.setAlignment(Pos.CENTER);
         footerBar.setPadding(new Insets(10, 26, 12, 26));
-        footerBar.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0 transparent transparent transparent; -fx-border-width: 1 0 0 0; -fx-background-radius: 0 0 9 9;");
+        footerBar.setStyle(
+                "-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0 transparent transparent transparent; -fx-border-width: 1 0 0 0; -fx-background-radius: 0 0 9 9;");
         Label thanks = new Label("Thank you for trusting PHARMIO Pharmacy — Wishing you good health!");
         thanks.setStyle("-fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #475569;");
         footerBar.getChildren().add(thanks);
@@ -399,7 +417,8 @@ public class InvoiceExportService {
     }
 
     /**
-     * Generates a cleanly aligned 68-character fixed-width plain-text invoice receipt.
+     * Generates a cleanly aligned 68-character fixed-width plain-text invoice
+     * receipt.
      */
     public String buildReceiptText(InvoiceSummary invoice, List<InvoiceItemView> items, BigDecimal cashReceived) {
         final String doubleLine = "====================================================================";
@@ -413,7 +432,8 @@ public class InvoiceExportService {
         sb.append(doubleLine).append("\n");
 
         sb.append(String.format("%-16s: %s%n", "Invoice No.", invoice.getInvoiceCode()));
-        sb.append(String.format("%-16s: %s%n", "Date & Time", SalesFormatUtil.formatDateTime(invoice.getInvoiceDate())));
+        sb.append(
+                String.format("%-16s: %s%n", "Date & Time", SalesFormatUtil.formatDateTime(invoice.getInvoiceDate())));
         sb.append(String.format("%-16s: %s%n", "Pharmacist", invoice.getStaffName()));
         sb.append(String.format("%-16s: %s%s%n", "Customer",
                 invoice.getCustomerName(),
@@ -460,13 +480,16 @@ public class InvoiceExportService {
         }
 
         sb.append(singleLine).append("\n");
-        boolean hasDiscount = invoice.getDiscountAmount() != null && invoice.getDiscountAmount().compareTo(BigDecimal.ZERO) > 0;
+        boolean hasDiscount = invoice.getDiscountAmount() != null
+                && invoice.getDiscountAmount().compareTo(BigDecimal.ZERO) > 0;
         sb.append(String.format("%48s %19s%n", "Subtotal:", SalesFormatUtil.formatVnd(invoice.getSubtotal())));
-        sb.append(String.format("%48s %19s%n", "Discount:", hasDiscount ? "-" + SalesFormatUtil.formatVnd(invoice.getDiscountAmount()) : "0 VND"));
+        sb.append(String.format("%48s %19s%n", "Discount:",
+                hasDiscount ? "-" + SalesFormatUtil.formatVnd(invoice.getDiscountAmount()) : "0 VND"));
         sb.append(String.format("%48s %19s%n", "TOTAL AMOUNT:", SalesFormatUtil.formatVnd(invoice.getTotalAmount())));
 
         BigDecimal effectiveCash = cashReceived != null && cashReceived.compareTo(BigDecimal.ZERO) > 0
-                ? cashReceived : invoice.getCashReceived();
+                ? cashReceived
+                : invoice.getCashReceived();
         if (effectiveCash != null && effectiveCash.compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal change = effectiveCash.subtract(invoice.getTotalAmount()).max(BigDecimal.ZERO);
             sb.append(String.format("%48s %19s%n", "Cash Received:", SalesFormatUtil.formatVnd(effectiveCash)));
@@ -481,7 +504,8 @@ public class InvoiceExportService {
     }
 
     /**
-     * Generates a clean, print-ready HTML invoice matching the exact blue-banner visual design.
+     * Generates a clean, print-ready HTML invoice matching the exact blue-banner
+     * visual design.
      */
     public String buildReceiptHtml(InvoiceSummary invoice, List<InvoiceItemView> items, BigDecimal cashReceived) {
         StringBuilder rows = new StringBuilder();
@@ -496,8 +520,10 @@ public class InvoiceExportService {
                     .append("</div></td>")
                     .append("<td class='center'>").append(escapeHtml(item.getUnit())).append("</td>")
                     .append("<td class='center bold'>").append(item.getQuantity()).append("</td>")
-                    .append("<td class='right num'>").append(SalesFormatUtil.formatVnd(item.getUnitPrice())).append("</td>")
-                    .append("<td class='right num bold'>").append(SalesFormatUtil.formatVnd(item.getLineTotal())).append("</td>")
+                    .append("<td class='right num'>").append(SalesFormatUtil.formatVnd(item.getUnitPrice()))
+                    .append("</td>")
+                    .append("<td class='right num bold'>").append(SalesFormatUtil.formatVnd(item.getLineTotal()))
+                    .append("</td>")
                     .append("</tr>");
         }
 
@@ -515,19 +541,22 @@ public class InvoiceExportService {
                     """.formatted(
                     escapeHtml(invoice.getPrescriptionCode()),
                     escapeHtml(invoice.getDoctorName()),
-                    invoice.getClinicName().isBlank() ? "" : "<span><strong>Clinic:</strong> " + escapeHtml(invoice.getClinicName()) + "</span>",
-                    invoice.getDiagnosis().isBlank() ? "" : "<span><strong>Diagnosis:</strong> " + escapeHtml(invoice.getDiagnosis()) + "</span>"
-            );
+                    invoice.getClinicName().isBlank() ? ""
+                            : "<span><strong>Clinic:</strong> " + escapeHtml(invoice.getClinicName()) + "</span>",
+                    invoice.getDiagnosis().isBlank() ? ""
+                            : "<span><strong>Diagnosis:</strong> " + escapeHtml(invoice.getDiagnosis()) + "</span>");
         }
 
-        boolean hasDiscount = invoice.getDiscountAmount() != null && invoice.getDiscountAmount().compareTo(BigDecimal.ZERO) > 0;
+        boolean hasDiscount = invoice.getDiscountAmount() != null
+                && invoice.getDiscountAmount().compareTo(BigDecimal.ZERO) > 0;
         String discountHtml = hasDiscount
                 ? "<span class='num green'>-" + SalesFormatUtil.formatVnd(invoice.getDiscountAmount()) + "</span>"
                 : "<span class='num muted'>0 VND</span>";
 
         String cashBlock = "";
         BigDecimal effectiveCash = cashReceived != null && cashReceived.compareTo(BigDecimal.ZERO) > 0
-                ? cashReceived : invoice.getCashReceived();
+                ? cashReceived
+                : invoice.getCashReceived();
         if (effectiveCash != null && effectiveCash.compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal change = effectiveCash.subtract(invoice.getTotalAmount()).max(BigDecimal.ZERO);
             cashBlock = """
@@ -681,35 +710,35 @@ public class InvoiceExportService {
                     </div>
                 </body>
                 </html>
-                """.formatted(
-                escapeHtml(invoice.getInvoiceCode()),
-                escapeHtml(invoice.getInvoiceCode()),
-                SalesFormatUtil.formatDateTime(invoice.getInvoiceDate()),
-                escapeHtml(invoice.getCustomerName()),
-                invoice.getCustomerPhone().isBlank() ? "Retail sale" : escapeHtml(invoice.getCustomerPhone()),
-                escapeHtml(invoice.getStaffName()),
-                escapeHtml(payDisplay),
-                escapeHtml(SalesFormatUtil.invoiceStatusLabel(invoice.getStatus())),
-                rxBlock,
-                rows.toString(),
-                SalesFormatUtil.formatVnd(invoice.getSubtotal()),
-                discountHtml,
-                SalesFormatUtil.formatVnd(invoice.getTotalAmount()),
-                cashBlock,
-                escapeHtml(invoice.getCustomerName()),
-                escapeHtml(invoice.getStaffName())
-        );
+                """
+                .formatted(
+                        escapeHtml(invoice.getInvoiceCode()),
+                        escapeHtml(invoice.getInvoiceCode()),
+                        SalesFormatUtil.formatDateTime(invoice.getInvoiceDate()),
+                        escapeHtml(invoice.getCustomerName()),
+                        invoice.getCustomerPhone().isBlank() ? "Retail sale" : escapeHtml(invoice.getCustomerPhone()),
+                        escapeHtml(invoice.getStaffName()),
+                        escapeHtml(payDisplay),
+                        escapeHtml(SalesFormatUtil.invoiceStatusLabel(invoice.getStatus())),
+                        rxBlock,
+                        rows.toString(),
+                        SalesFormatUtil.formatVnd(invoice.getSubtotal()),
+                        discountHtml,
+                        SalesFormatUtil.formatVnd(invoice.getTotalAmount()),
+                        cashBlock,
+                        escapeHtml(invoice.getCustomerName()),
+                        escapeHtml(invoice.getStaffName()));
     }
 
-    public File saveInvoiceToFile(Window owner, InvoiceSummary invoice, List<InvoiceItemView> items, BigDecimal cashReceived)
+    public File saveInvoiceToFile(Window owner, InvoiceSummary invoice, List<InvoiceItemView> items,
+            BigDecimal cashReceived)
             throws IOException {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Export Invoice " + invoice.getInvoiceCode());
         chooser.setInitialFileName(invoice.getInvoiceCode() + ".html");
         chooser.getExtensionFilters().addAll(
                 new FileChooser.ExtensionFilter("Printable HTML Invoice (*.html)", "*.html"),
-                new FileChooser.ExtensionFilter("Plain Text Receipt (*.txt)", "*.txt")
-        );
+                new FileChooser.ExtensionFilter("Plain Text Receipt (*.txt)", "*.txt"));
         File file = chooser.showSaveDialog(owner);
         if (file == null) {
             return null;
@@ -722,9 +751,11 @@ public class InvoiceExportService {
     }
 
     /**
-     * Prints the visual JavaFX invoice layout scaled neatly to the printer's page width.
+     * Prints the visual JavaFX invoice layout scaled neatly to the printer's page
+     * width.
      */
-    public boolean printVisualInvoice(Window owner, InvoiceSummary invoice, List<InvoiceItemView> items, BigDecimal cashReceived) {
+    public boolean printVisualInvoice(Window owner, InvoiceSummary invoice, List<InvoiceItemView> items,
+            BigDecimal cashReceived) {
         PrinterJob job = PrinterJob.createPrinterJob();
         if (job == null) {
             return false;
@@ -777,7 +808,8 @@ public class InvoiceExportService {
             case "PartiallyReturned" -> "-fx-background-color: #FEF3C7; -fx-text-fill: #B45309;";
             default -> "-fx-background-color: #FEE2E2; -fx-text-fill: #B91C1C;";
         };
-        pill.setStyle(pillStyle + " -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-padding: 3 10 3 10; -fx-background-radius: 12;");
+        pill.setStyle(pillStyle
+                + " -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-padding: 3 10 3 10; -fx-background-radius: 12;");
         box.getChildren().addAll(lbl, pill);
         return box;
     }
@@ -785,13 +817,14 @@ public class InvoiceExportService {
     private void addTableHeaderRow(GridPane grid, String... headers) {
         String bg = "-fx-background-color: #F1F5F9; -fx-border-color: transparent transparent #CBD5E1 transparent; -fx-border-width: 0 0 1 0;";
         String textStyle = "-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #475569;";
-        Pos[] aligns = {Pos.CENTER, Pos.CENTER_LEFT, Pos.CENTER, Pos.CENTER, Pos.CENTER_RIGHT, Pos.CENTER_RIGHT};
+        Pos[] aligns = { Pos.CENTER, Pos.CENTER_LEFT, Pos.CENTER, Pos.CENTER, Pos.CENTER_RIGHT, Pos.CENTER_RIGHT };
         for (int c = 0; c < headers.length; c++) {
             addStyledCell(grid, c, 0, new Label(headers[c]), aligns[c], bg, textStyle);
         }
     }
 
-    private void addStyledCell(GridPane grid, int col, int row, Label label, Pos align, String containerStyle, String labelStyle) {
+    private void addStyledCell(GridPane grid, int col, int row, Label label, Pos align, String containerStyle,
+            String labelStyle) {
         label.setStyle(labelStyle);
         addStyledNodeCell(grid, col, row, label, align, containerStyle);
     }
@@ -817,7 +850,8 @@ public class InvoiceExportService {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Label v = new Label(value);
-        v.setStyle((emphasize ? "-fx-font-size: 15px; -fx-font-weight: bold;" : "-fx-font-size: 12.5px; -fx-font-weight: bold;")
+        v.setStyle((emphasize ? "-fx-font-size: 15px; -fx-font-weight: bold;"
+                : "-fx-font-size: 12.5px; -fx-font-weight: bold;")
                 + " -fx-text-fill: " + valueColorHex + ";");
         row.getChildren().addAll(l, spacer, v);
         return row;
@@ -830,14 +864,17 @@ public class InvoiceExportService {
     }
 
     private String centerText(String text, int width) {
-        if (text == null) return "";
-        if (text.length() >= width) return text;
+        if (text == null)
+            return "";
+        if (text.length() >= width)
+            return text;
         int pad = (width - text.length()) / 2;
         return " ".repeat(pad) + text;
     }
 
     private String escapeHtml(String s) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")

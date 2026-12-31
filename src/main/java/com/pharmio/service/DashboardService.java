@@ -21,8 +21,8 @@ public class DashboardService {
             int lowStockProducts,
             List<DashboardDAO.DailyOverview> last7Days,
             List<DashboardDAO.InventoryAlert> alerts,
-            List<DashboardDAO.RecentActivity> recentActivities
-    ) {}
+            List<DashboardDAO.RecentActivity> recentActivities) {
+    }
 
     public DashboardSummary loadOperationalOverview() throws SQLException {
         return new DashboardSummary(
@@ -34,7 +34,6 @@ public class DashboardService {
                 dashboardDAO.getLowStockProductCount(),
                 dashboardDAO.getLast7DaysOverview(),
                 dashboardDAO.getInventoryAlerts(),
-                dashboardDAO.getRecentActivities()
-        );
+                dashboardDAO.getRecentActivities());
     }
 }

@@ -160,7 +160,7 @@ public class StocktakeDAO {
                        SUM(CASE WHEN d.discrepancy_qty <> 0 THEN 1 ELSE 0 END) AS discrepancy_lines,
                        ISNULL(SUM(d.discrepancy_qty), 0) AS net_variance
                 FROM Stocktake st
-                JOIN Employees sf ON st.employee_id = sf.employee_id
+                JOIN Employee sf ON st.employee_id = sf.employee_id
                 LEFT JOIN StocktakeDetail d ON st.stocktake_id = d.stocktake_id
                 WHERE 1 = 1
                 """);

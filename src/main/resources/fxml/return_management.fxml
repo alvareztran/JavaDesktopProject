@@ -56,7 +56,7 @@
             <TableColumn fx:id="invoiceCodeCol" text="Invoice Code" prefWidth="135"/>
             <TableColumn fx:id="dateCol" text="Return Date" prefWidth="130"/>
             <TableColumn fx:id="customerCol" text="Customer" prefWidth="145"/>
-            <TableColumn fx:id="staffCol" text="Staff" prefWidth="135"/>
+            <TableColumn fx:id="staffCol" text="Employee" prefWidth="135"/>
             <TableColumn fx:id="qtyCol" text="Qty" prefWidth="60"/>
             <TableColumn fx:id="refundCol" text="Refund Amount" prefWidth="125"/>
             <TableColumn fx:id="methodCol" text="Refund Method" prefWidth="120"/>

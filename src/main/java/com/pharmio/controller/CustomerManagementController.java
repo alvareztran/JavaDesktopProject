@@ -26,8 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Controller for Customer Information Management (UI-first stage with mock
- * data).
+ * Controller for Customer Information Management.
  */
 public class CustomerManagementController {
 
@@ -60,8 +59,6 @@ public class CustomerManagementController {
     @FXML
     private TableColumn<Customer, String> phoneCol;
     @FXML
-    private TableColumn<Customer, String> emailCol;
-    @FXML
     private TableColumn<Customer, String> addressCol;
     @FXML
     private TableColumn<Customer, String> createdCol;
@@ -72,7 +69,7 @@ public class CustomerManagementController {
     @FXML
     public void initialize() {
         setupTable();
-        loadMockData();
+        loadData();
         setupSearch();
         setupSelectionListener();
     }
@@ -83,7 +80,6 @@ public class CustomerManagementController {
         genderCol.setCellValueFactory(c -> c.getValue().genderProperty());
         dobCol.setCellValueFactory(c -> c.getValue().dateOfBirthProperty());
         phoneCol.setCellValueFactory(c -> c.getValue().phoneNumberProperty());
-        emailCol.setCellValueFactory(c -> c.getValue().emailProperty());
         addressCol.setCellValueFactory(c -> c.getValue().addressProperty());
         createdCol.setCellValueFactory(c -> c.getValue().createdDateProperty());
 
@@ -92,7 +88,7 @@ public class CustomerManagementController {
                 com.pharmio.util.TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
-    private void loadMockData() {
+    private void loadData() {
         try {
             masterData.setAll(new CustomerDAO().findAll());
         } catch (Exception e) {
@@ -228,7 +224,7 @@ public class CustomerManagementController {
                             historyField.getText().trim()
                     );
                 }
-                loadMockData();
+                loadData();
                 customerTable.refresh();
             } catch (Exception ex) {
                 new Alert(Alert.AlertType.ERROR, "Failed to save customer:\n" + ex.getMessage(), ButtonType.OK).showAndWait();

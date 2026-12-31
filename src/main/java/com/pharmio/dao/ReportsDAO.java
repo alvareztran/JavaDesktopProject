@@ -155,7 +155,7 @@ public class ReportsDAO {
                 FROM Invoice i
                 LEFT JOIN WorkSchedule ws ON ws.schedule_id = i.schedule_id
                 WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ?
-                  AND (? IS NULL OR ws.staff_id = ?)
+                  AND (? IS NULL OR ws.employee_id = ?)
                 """;
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -194,7 +194,7 @@ public class ReportsDAO {
                 + "COALESCE(SUM(total_amount), 0) AS rev_amt "
                 + "FROM Invoice i LEFT JOIN WorkSchedule ws ON ws.schedule_id = i.schedule_id "
                 + "WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ? "
-                + "AND (? IS NULL OR ws.staff_id = ?) "
+                + "AND (? IS NULL OR ws.employee_id = ?) "
                 + "GROUP BY " + groupExpr + " "
                 + "ORDER BY period_label ASC";
         List<SalesRevenuePeriodStat> list = new ArrayList<>();
@@ -235,10 +235,10 @@ public class ReportsDAO {
                 FROM Invoice i
                 JOIN WorkSchedule ws ON ws.schedule_id = i.schedule_id
                 JOIN WorkShift s ON s.shift_id = ws.shift_id
-                JOIN Staff st ON st.staff_id = ws.staff_id
+                JOIN Employee st ON st.employee_id = ws.employee_id
                 WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ?
-                  AND (? IS NULL OR ws.staff_id = ?)
-                GROUP BY ws.work_date, s.shift_id, s.shift_name, s.start_time, s.end_time, st.staff_id, st.full_name
+                  AND (? IS NULL OR ws.employee_id = ?)
+                GROUP BY ws.work_date, s.shift_id, s.shift_name, s.start_time, s.end_time, st.employee_id, st.full_name
                 ORDER BY ws.work_date DESC, s.start_time, st.full_name
                 """;
         List<ShiftRevenueStat> list = new ArrayList<>();

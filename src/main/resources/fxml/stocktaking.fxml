@@ -56,7 +56,7 @@
 
                         <Label text="Stocktake Code" styleClass="sub-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
                         <Label text="Count Date *" styleClass="sub-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                        <Label text="Staff" styleClass="sub-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <Label text="Employee" styleClass="sub-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
                         <Label text="Notes" styleClass="sub-label" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
 
                         <TextField fx:id="stocktakeCodeField" editable="false" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
@@ -144,7 +144,7 @@
                     <columns>
                         <TableColumn fx:id="ipCodeCol" text="Stocktake Code" prefWidth="130"/>
                         <TableColumn fx:id="ipDateCol" text="Date" prefWidth="140"/>
-                        <TableColumn fx:id="ipStaffCol" text="Staff" prefWidth="150"/>
+                        <TableColumn fx:id="ipStaffCol" text="Employee" prefWidth="150"/>
                         <TableColumn fx:id="ipBatchesCol" text="Total Batches" prefWidth="105"/>
                         <TableColumn fx:id="ipDiffLinesCol" text="Discrepancy Lines" prefWidth="125"/>
                         <TableColumn fx:id="ipVarianceCol" text="Net Variance" prefWidth="105"/>
@@ -220,7 +220,7 @@
                     <padding>
                         <Insets top="12" right="16" bottom="12" left="16"/>
                     </padding>
-                    <TextField fx:id="histSearchField" promptText="Search code, staff, product, batch..." prefWidth="240"/>
+                        <TextField fx:id="histSearchField" promptText="Search code, employee, product, batch..." prefWidth="240"/>
                     <ComboBox fx:id="histStatusFilter" prefWidth="140"/>
                     <DatePicker fx:id="histFromDate" prefWidth="135" promptText="From date"/>
                     <DatePicker fx:id="histToDate" prefWidth="135" promptText="To date"/>
@@ -237,7 +237,7 @@
                     <columns>
                         <TableColumn fx:id="hsCodeCol" text="Stocktake Code" prefWidth="130"/>
                         <TableColumn fx:id="hsDateCol" text="Date" prefWidth="140"/>
-                        <TableColumn fx:id="hsStaffCol" text="Staff" prefWidth="150"/>
+                        <TableColumn fx:id="hsStaffCol" text="Employee" prefWidth="150"/>
                         <TableColumn fx:id="hsBatchesCol" text="Total Batches" prefWidth="105"/>
                         <TableColumn fx:id="hsDiffLinesCol" text="Discrepancy Lines" prefWidth="125"/>
                         <TableColumn fx:id="hsVarianceCol" text="Net Variance" prefWidth="105"/>

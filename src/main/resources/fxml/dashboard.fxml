@@ -89,9 +89,9 @@
             </HBox>
         </GridPane>
 
-        <!-- Section 2: Business Overview Charts (Last 7 Days, Side-by-Side) -->
-        <HBox spacing="16">
-            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="270" spacing="6">
+        <!-- Section 2: Business Overview Charts (Last 7 Days, Stacked) -->
+        <VBox spacing="16">
+            <VBox styleClass="card" prefHeight="290" spacing="6">
                 <padding><Insets top="14" right="16" bottom="10" left="16"/></padding>
                 <HBox alignment="CENTER_LEFT">
                     <Label text="Revenue Overview" styleClass="section-title"/>
@@ -107,7 +107,7 @@
                 </StackPane>
             </VBox>
 
-            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="270" spacing="6">
+            <VBox styleClass="card" prefHeight="290" spacing="6">
                 <padding><Insets top="14" right="16" bottom="10" left="16"/></padding>
                 <HBox alignment="CENTER_LEFT">
                     <Label text="Sales Overview" styleClass="section-title"/>
@@ -122,7 +122,7 @@
                     <Label fx:id="salesEmptyLbl" text="No sales invoices recorded in the last 7 days." styleClass="text-secondary"/>
                 </StackPane>
             </VBox>
-        </HBox>
+        </VBox>
 
         <!-- Section 3: Alerts & Recent Activities (2 Panels Side-by-Side) -->
         <HBox spacing="16">

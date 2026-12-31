@@ -44,7 +44,7 @@ public class ReportAttendanceController {
                     e -> AttendanceService.staffKey(e.code(), e.name()), ScheduleDAO.Employee::role, (a, b) -> a));
         });
         FxUtil.column(issueTable, "Date", r -> FxUtil.DATE.format(r.workDate()));
-        FxUtil.column(issueTable, "Staff", AttendanceRecord::fullName);
+        FxUtil.column(issueTable, "Employee", AttendanceRecord::fullName);
         FxUtil.column(issueTable, "Role", AttendanceRecord::role);
         FxUtil.column(issueTable, "Shift", AttendanceRecord::shiftTime);
         FxUtil.column(issueTable, "Check-in", AttendanceRecord::checkInText);

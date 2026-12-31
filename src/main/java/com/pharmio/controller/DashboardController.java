@@ -150,7 +150,11 @@ public class DashboardController {
                 salesSeries.getData().add(salesData);
             }
             revenueLineChart.getData().setAll(revSeries);
+            com.pharmio.util.ChartLabelHelper.attachInlineLineLabels(revSeries);
             salesBarChart.getData().setAll(salesSeries);
+            com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(salesSeries);
+            com.pharmio.util.ChartLabelHelper.attachInlineLineLabels(revSeries);
+            com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(salesSeries);
 
             for (XYChart.Data<String, Number> data : revSeries.getData()) {
                 if (data.getNode() != null) {

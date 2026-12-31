@@ -25,7 +25,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Controller for Medicine Category Management (UI-first stage with mock data).
+ * Controller for Medicine Category Management.
  */
 public class CategoryManagementController {
 
@@ -67,7 +67,7 @@ public class CategoryManagementController {
     public void initialize() {
         setupFilters();
         setupTable();
-        loadMockData();
+        loadData();
         setupSelectionListener();
     }
 
@@ -92,7 +92,7 @@ public class CategoryManagementController {
                 com.pharmio.util.TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
-    private void loadMockData() {
+    private void loadData() {
         try {
             masterData.setAll(new CategoryDAO().findAll());
         } catch (Exception e) {
@@ -184,7 +184,7 @@ public class CategoryManagementController {
                 } else {
                     dao.insert(name, type, desc);
                 }
-                loadMockData();
+                loadData();
                 categoryTable.refresh();
             } catch (Exception ex) {
                 new Alert(Alert.AlertType.ERROR, "Failed to save category:\n" + ex.getMessage(), ButtonType.OK).showAndWait();

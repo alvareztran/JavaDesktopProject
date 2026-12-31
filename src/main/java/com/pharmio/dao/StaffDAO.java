@@ -14,7 +14,7 @@ public class StaffDAO {
 
     public List<Staff> findAllActive() throws SQLException {
         List<Staff> list = new ArrayList<>();
-        String sql = "SELECT employee_id, employee_code, full_name, job_title FROM Employees WHERE status = 1 ORDER BY employee_id";
+        String sql = "SELECT employee_id, employee_code, full_name, job_title FROM Employee WHERE status = 1 ORDER BY employee_id";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {

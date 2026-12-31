@@ -55,6 +55,21 @@ public class ReportProductsBySupplierController {
 
         supplierXAxis.setTickLabelRotation(-45);
         supplierXAxis.setTickLabelGap(4);
+        supplierXAxis.tickLabelRotationProperty().addListener((obs, o, n) -> {
+            if (n.doubleValue() != -45.0) {
+                javafx.application.Platform.runLater(() -> supplierXAxis.setTickLabelRotation(-45));
+                com.pharmio.util.ChartLabelHelper.forceTickRotation(supplierXAxis, -45);
+            }
+        });
+
+        supplierXAxis.setTickLabelRotation(-45);
+        supplierXAxis.setTickLabelGap(8);
+        supplierBarChart.setCategoryGap(18);
+        supplierBarChart.setBarGap(6);
+        countYAxis.setAutoRanging(false);
+        countYAxis.setLowerBound(0);
+        countYAxis.setUpperBound(2);
+        countYAxis.setTickUnit(1);
 
         countYAxis.setTickLabelFormatter(new StringConverter<>() {
             @Override
@@ -104,6 +119,12 @@ public class ReportProductsBySupplierController {
                     medSeries.getData().add(new XYChart.Data<>(chartName, r.medicineCount()));
                     supSeries.getData().add(new XYChart.Data<>(chartName, r.supplementCount()));
                 }
+
+                int maxCount = rows.stream().mapToInt(r -> Math.max(r.medicineCount(), r.supplementCount())).max().orElse(0);
+                countYAxis.setUpperBound(Math.max(2, maxCount + Math.max(1, (int) Math.ceil(maxCount * 0.3))));
+                supplierXAxis.setTickLabelRotation(-45);
+                javafx.application.Platform.runLater(() -> supplierXAxis.setTickLabelRotation(-45));
+                com.pharmio.util.ChartLabelHelper.forceTickRotation(supplierXAxis, -45);
 
                 if ("Medicines".equals(selected)) {
                     supplierBarChart.getData().setAll(medSeries);

@@ -1,11 +1,10 @@
 CREATE DATABASE PHARMIO;
-GO
 
-USE PHARMIO;
-GO
+GO USE PHARMIO;
 
+GO
 CREATE TABLE
-    Employees (
+    Employee (
         employee_id INT IDENTITY (1, 1) PRIMARY KEY,
         employee_code NVARCHAR (20) NOT NULL UNIQUE,
         full_name NVARCHAR (100) NOT NULL,
@@ -17,7 +16,7 @@ CREATE TABLE
         job_title NVARCHAR (50) NOT NULL,
         date_hired DATE NOT NULL,
         status BIT NOT NULL DEFAULT 1,
-        CONSTRAINT CK_Employees_Gender CHECK (
+        CONSTRAINT CK_Employee_Gender CHECK (
             gender IS NULL
             OR gender IN (N'Male', N'Female', N'Other')
         )
@@ -49,7 +48,7 @@ CREATE TABLE
         role NVARCHAR (30) NOT NULL,
         status BIT NOT NULL DEFAULT 1,
         created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME (),
-        CONSTRAINT FK_Account_Employees FOREIGN KEY (employee_id) REFERENCES Employees (employee_id),
+        CONSTRAINT FK_Account_Employee FOREIGN KEY (employee_id) REFERENCES Employee (employee_id),
         CONSTRAINT CK_Account_Role CHECK (
             role IN (
                 'Admin',
@@ -183,7 +182,7 @@ CREATE TABLE
         check_out_time DATETIME2 NULL,
         attendance_status NVARCHAR (30) NULL,
         notes NVARCHAR (255) NULL,
-        CONSTRAINT FK_WorkSchedule_Employees FOREIGN KEY (employee_id) REFERENCES Employees (employee_id),
+        CONSTRAINT FK_WorkSchedule_Employee FOREIGN KEY (employee_id) REFERENCES Employee (employee_id),
         CONSTRAINT FK_WorkSchedule_WorkShift FOREIGN KEY (shift_id) REFERENCES WorkShift (shift_id),
         CONSTRAINT CK_WorkSchedule_ScheduleStatus CHECK (
             schedule_status IN ('Planned', 'Confirmed', 'Cancelled')
@@ -241,7 +240,7 @@ CREATE TABLE
         notes NVARCHAR (255) NULL,
         status NVARCHAR (30) NOT NULL DEFAULT 'Draft',
         CONSTRAINT FK_ImportReceipt_Supplier FOREIGN KEY (supplier_id) REFERENCES Supplier (supplier_id),
-        CONSTRAINT FK_ImportReceipt_Employees FOREIGN KEY (employee_id) REFERENCES Employees (employee_id),
+        CONSTRAINT FK_ImportReceipt_Employee FOREIGN KEY (employee_id) REFERENCES Employee (employee_id),
         CONSTRAINT CK_ImportReceipt_TotalAmount CHECK (total_amount >= 0),
         CONSTRAINT CK_ImportReceipt_Source CHECK (import_source IN ('ManualEntry', 'ExcelImport')),
         CONSTRAINT CK_ImportReceipt_Status CHECK (status IN ('Draft', 'Completed', 'Cancelled'))
@@ -271,7 +270,7 @@ CREATE TABLE
         stocktake_date DATETIME2 NOT NULL DEFAULT SYSDATETIME (),
         status NVARCHAR (30) NOT NULL DEFAULT 'InProgress',
         notes NVARCHAR (255) NULL,
-        CONSTRAINT FK_Stocktake_Employees FOREIGN KEY (employee_id) REFERENCES Employees (employee_id),
+        CONSTRAINT FK_Stocktake_Employee FOREIGN KEY (employee_id) REFERENCES Employee (employee_id),
         CONSTRAINT CK_Stocktake_Status CHECK (
             status IN ('InProgress', 'Reconciled', 'Cancelled')
         )
@@ -350,7 +349,7 @@ CREATE TABLE
         payment_status NVARCHAR (30) NOT NULL DEFAULT 'Unpaid',
         status NVARCHAR (30) NOT NULL DEFAULT 'Completed',
         CONSTRAINT FK_Invoice_Customer FOREIGN KEY (customer_id) REFERENCES Customer (customer_id),
-        CONSTRAINT FK_Invoice_Employees FOREIGN KEY (employee_id) REFERENCES Employees (employee_id),
+        CONSTRAINT FK_Invoice_Employee FOREIGN KEY (employee_id) REFERENCES Employee (employee_id),
         CONSTRAINT FK_Invoice_WorkSchedule FOREIGN KEY (schedule_id) REFERENCES WorkSchedule (schedule_id),
         CONSTRAINT FK_Invoice_Promotion FOREIGN KEY (promotion_id) REFERENCES Promotion (promotion_id),
         CONSTRAINT CK_Invoice_Amounts CHECK (
@@ -416,7 +415,7 @@ CREATE TABLE
         refund_method NVARCHAR (30) NULL,
         status NVARCHAR (30) NOT NULL DEFAULT 'Pending',
         CONSTRAINT FK_ReturnReceipt_Invoice FOREIGN KEY (invoice_id) REFERENCES Invoice (invoice_id),
-        CONSTRAINT FK_ReturnReceipt_Employees FOREIGN KEY (employee_id) REFERENCES Employees (employee_id),
+        CONSTRAINT FK_ReturnReceipt_Employee FOREIGN KEY (employee_id) REFERENCES Employee (employee_id),
         CONSTRAINT CK_ReturnReceipt_RefundAmount CHECK (refund_amount >= 0),
         CONSTRAINT CK_ReturnReceipt_RefundMethod CHECK (
             refund_method IN ('Cash', 'BankTransfer', 'QRTransfer')

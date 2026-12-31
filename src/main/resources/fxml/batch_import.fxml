@@ -60,7 +60,7 @@
                         <Label text="Import Code" styleClass="sub-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
                         <Label text="Supplier *" styleClass="sub-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
                         <Label text="Import Date *" styleClass="sub-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
-                        <Label text="Staff" styleClass="sub-label" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                        <Label text="Employee" styleClass="sub-label" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
                         <Label text="Notes" styleClass="sub-label" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
 
                         <TextField fx:id="importCodeField" editable="false" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
@@ -224,7 +224,7 @@
                         <TableColumn fx:id="rcCodeCol" text="Import Code" prefWidth="120"/>
                         <TableColumn fx:id="rcDateCol" text="Import Date" prefWidth="135"/>
                         <TableColumn fx:id="rcSupplierCol" text="Supplier" prefWidth="170"/>
-                        <TableColumn fx:id="rcStaffCol" text="Staff" prefWidth="135"/>
+                        <TableColumn fx:id="rcStaffCol" text="Employee" prefWidth="135"/>
                         <TableColumn fx:id="rcSourceCol" text="Source" prefWidth="110"/>
                         <TableColumn fx:id="rcLinesCol" text="Batches" prefWidth="70"/>
                         <TableColumn fx:id="rcUnitsCol" text="Units" prefWidth="70"/>

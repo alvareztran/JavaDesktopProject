@@ -32,7 +32,7 @@ public final class FxUtil {
 
     public static void attendanceColumns(TableView<AttendanceRecord> t) {
         column(t, "Date", r -> DATE.format(r.workDate()));
-        column(t, "Staff", AttendanceRecord::fullName);
+        column(t, "Employee", AttendanceRecord::fullName);
         column(t, "Role", AttendanceRecord::role);
         column(t, "Shift", AttendanceRecord::shiftTime);
         column(t, "Check-in", AttendanceRecord::checkInText);

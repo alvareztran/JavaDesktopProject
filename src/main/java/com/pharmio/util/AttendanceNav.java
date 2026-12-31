@@ -32,7 +32,7 @@ public final class AttendanceNav {
 
         if ("Manager".equalsIgnoreCase(role)) {
             int at = nav.getChildren().indexOf(reportsToggle);
-            nav.getChildren().add(at++, ctx.button("Staff", "Staff Management", "employee_management", false));
+            nav.getChildren().add(at++, ctx.button("Employees", "Employees Management", "employee_management", false));
             nav.getChildren().add(at++, ctx.button("Work Schedules", "Work Schedule Management", "schedule_management", false));
             Button attendance = ctx.button("Attendance", "Attendance Monitoring", "attendance_monitoring", false);
             nav.getChildren().add(at, attendance);
@@ -80,7 +80,7 @@ public final class AttendanceNav {
         b.getStyleClass().add(active ? base + "-active" : base);
         if (!sub) {
             LucideIcon.Icon icon = switch (String.valueOf(b.getText())) {
-                case "Staff" -> LucideIcon.Icon.USERS;
+                case "Employees" -> LucideIcon.Icon.USERS;
                 case "Work Schedules", "My Schedule" -> LucideIcon.Icon.CLOCK;
                 case "Attendance" -> LucideIcon.Icon.CLIPBOARD_CHECK;
                 default -> LucideIcon.Icon.USER_ROUND_CHECK;

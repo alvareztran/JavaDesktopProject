@@ -32,7 +32,7 @@ public class ScheduleDAO {
         List<Employee> list = new ArrayList<>();
         String sql = """
                 SELECT DISTINCT s.employee_id, s.employee_code, s.full_name, a.role
-                FROM Employees s JOIN Account a ON a.employee_id = s.employee_id
+                FROM Employee s JOIN Account a ON a.employee_id = s.employee_id
                 WHERE s.status = 1 AND a.status = 1 AND a.role IN ('Pharmacist', 'WarehouseStaff')
                 ORDER BY s.full_name""";
         try (Connection c = DatabaseConnection.getConnection();
@@ -61,7 +61,7 @@ public class ScheduleDAO {
     public List<String> conflicts(List<LocalDate> dates, int shiftId, int staffId) throws SQLException {
         List<String> list = new ArrayList<>();
         String sql = """
-                SELECT s.full_name FROM WorkSchedule ws JOIN Employees s ON s.employee_id = ws.employee_id
+                SELECT s.full_name FROM WorkSchedule ws JOIN Employee s ON s.employee_id = ws.employee_id
                 WHERE ws.work_date = ? AND ws.shift_id = ? AND ws.employee_id <> ?
                   AND ws.schedule_status <> 'Cancelled'""";
         try (Connection c = DatabaseConnection.getConnection();

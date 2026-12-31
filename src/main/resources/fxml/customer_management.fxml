@@ -51,8 +51,7 @@
             <TableColumn fx:id="genderCol" text="Gender" prefWidth="80"/>
             <TableColumn fx:id="dobCol" text="Date of Birth" prefWidth="110"/>
             <TableColumn fx:id="phoneCol" text="Phone Number" prefWidth="130"/>
-            <TableColumn fx:id="emailCol" text="Email" prefWidth="180"/>
-            <TableColumn fx:id="addressCol" text="Address" prefWidth="210"/>
+            <TableColumn fx:id="addressCol" text="Address" prefWidth="260"/>
             <TableColumn fx:id="createdCol" text="Created Date" prefWidth="110"/>
         </columns>
         <placeholder>

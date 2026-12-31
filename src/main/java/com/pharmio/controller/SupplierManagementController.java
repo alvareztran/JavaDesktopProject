@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Controller for Supplier Management (UI-first stage with mock data).
+ * Controller for Supplier Management.
  */
 public class SupplierManagementController {
 
@@ -71,7 +71,7 @@ public class SupplierManagementController {
     public void initialize() {
         setupFilters();
         setupTable();
-        loadMockData();
+        loadData();
         setupSelectionListener();
     }
 
@@ -113,7 +113,7 @@ public class SupplierManagementController {
                 com.pharmio.util.TablePaginationHelper.DEFAULT_PAGE_SIZE);
     }
 
-    private void loadMockData() {
+    private void loadData() {
         try {
             masterData.setAll(new SupplierDAO().findAll());
         } catch (Exception e) {
@@ -234,7 +234,7 @@ public class SupplierManagementController {
                             active
                     );
                 }
-                loadMockData();
+                loadData();
                 supplierTable.refresh();
             } catch (Exception ex) {
                 new Alert(Alert.AlertType.ERROR, "Failed to save supplier:\n" + ex.getMessage(), ButtonType.OK).showAndWait();

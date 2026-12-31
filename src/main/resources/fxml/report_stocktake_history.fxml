@@ -77,7 +77,7 @@
         <columns>
             <TableColumn fx:id="codeCol" text="Stocktake Code" prefWidth="140"/>
             <TableColumn fx:id="dateCol" text="Date" prefWidth="150"/>
-            <TableColumn fx:id="staffCol" text="Staff" prefWidth="150"/>
+            <TableColumn fx:id="staffCol" text="Employee" prefWidth="150"/>
             <TableColumn fx:id="linesCol" text="Discrepancy Lines" prefWidth="130"/>
             <TableColumn fx:id="varianceCol" text="Net Variance" prefWidth="110"/>
             <TableColumn fx:id="statusCol" text="Status" prefWidth="110"/>

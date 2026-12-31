@@ -279,6 +279,8 @@ public class SalesReportController {
             }
             revenueBarChart.getData().setAll(revSeries);
             ordersLineChart.getData().setAll(ordSeries);
+            com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(revSeries);
+            com.pharmio.util.ChartLabelHelper.attachInlineLineLabels(ordSeries);
 
             // Payment method PieChart + crisp custom legend with exact VND amounts and percentages
             var pieData = FXCollections.<PieChart.Data>observableArrayList();

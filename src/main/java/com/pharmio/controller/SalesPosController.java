@@ -13,6 +13,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -312,6 +313,7 @@ public class SalesPosController {
         ));
         paymentMethodCombo.setValue("Cash");
         paymentMethodCombo.valueProperty().addListener((obs, o, n) -> updatePaymentExtraUI());
+        applyCashInputFormatter();
         paymentExtraField.textProperty().addListener((obs, o, n) -> updateTotals());
         promotionCombo.valueProperty().addListener((obs, o, n) -> updateTotals());
 
@@ -393,8 +395,16 @@ public class SalesPosController {
 
     @FXML
     private void handleClearCart() {
-        cartItems.clear();
-        refreshCartSummary();
+        if (cartItems.isEmpty()) return;
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Are you sure you want to remove all " + cartItems.size() + " item(s) from the shopping cart?",
+                ButtonType.YES, ButtonType.NO);
+        confirm.setTitle("Clear Shopping Cart");
+        confirm.setHeaderText(null);
+        if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+            cartItems.clear();
+            refreshCartSummary();
+        }
     }
 
     @FXML
@@ -423,13 +433,20 @@ public class SalesPosController {
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        dialog.showAndWait().ifPresent(bt -> {
-            if (bt == ButtonType.OK) {
-                selected.setDosage(dosageField.getText());
-                selected.setUsageInstruction(usageField.getText());
-                selected.setDuration(durationField.getText());
+        Button okBtn = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+        okBtn.addEventFilter(ActionEvent.ACTION, event -> {
+            if (dosageField.getText() == null || dosageField.getText().isBlank()) {
+                showAlert(Alert.AlertType.WARNING, "Missing Dosage", "Dosage instruction (*) cannot be empty.");
+                dosageField.requestFocus();
+                event.consume();
+                return;
             }
+            selected.setDosage(dosageField.getText().trim());
+            selected.setUsageInstruction(usageField.getText() == null ? "" : usageField.getText().trim());
+            selected.setDuration(durationField.getText() == null ? "" : durationField.getText().trim());
         });
+
+        dialog.showAndWait();
     }
 
     @FXML
@@ -522,6 +539,13 @@ public class SalesPosController {
             savePrescription = false;
         }
 
+        if (savePrescription && rxData.getPrescriptionDate() != null && rxData.getPrescriptionDate().isAfter(LocalDate.now())) {
+            showAlert(Alert.AlertType.ERROR, "Invalid Prescription Date",
+                    "Prescription date cannot be in the future (" + SalesFormatUtil.formatDate(rxData.getPrescriptionDate()) + ").");
+            rxDatePicker.requestFocus();
+            return;
+        }
+
         for (SalesCartItem item : cartItems) {
             if (item.getQuantity() > item.getProduct().getStockQuantity()) {
                 showAlert(Alert.AlertType.ERROR, "Insufficient Stock",
@@ -573,6 +597,13 @@ public class SalesPosController {
             }
         } else {
             txCode = paymentExtraField.getText() != null ? paymentExtraField.getText().trim() : "";
+            if (txCode.isBlank()) {
+                showAlert(Alert.AlertType.WARNING, "Missing Transaction Reference",
+                        "Please enter the " + SalesFormatUtil.paymentMethodLabel(payMethodDb)
+                                + " transaction reference code before completing payment.");
+                paymentExtraField.requestFocus();
+                return;
+            }
         }
 
         try {
@@ -765,6 +796,13 @@ public class SalesPosController {
         }
     }
 
+    private void applyCashInputFormatter() {
+        paymentExtraField.setTextFormatter(new TextFormatter<>(change -> {
+            String next = change.getControlNewText();
+            return next.matches("\\d{0,12}") ? change : null;
+        }));
+    }
+
     private void updatePaymentExtraUI() {
         String method = resolvePaymentMethodDb();
         if ("Cash".equals(method)) {
@@ -772,11 +810,13 @@ public class SalesPosController {
             paymentExtraField.setPromptText("Enter cash received (leave blank = exact total)");
             changeRow.setVisible(true);
             changeRow.setManaged(true);
+            applyCashInputFormatter();
         } else {
-            paymentExtraLabel.setText("Transaction Ref:");
-            paymentExtraField.setPromptText("Enter QR / Card transaction reference...");
+            paymentExtraLabel.setText("Transaction Ref (*):");
+            paymentExtraField.setPromptText("Enter required QR / Card transaction code...");
             changeRow.setVisible(false);
             changeRow.setManaged(false);
+            paymentExtraField.setTextFormatter(null);
         }
         paymentExtraField.clear();
         updateTotals();
@@ -792,7 +832,16 @@ public class SalesPosController {
         BigDecimal total = subtotal.subtract(discount);
 
         subtotalLabel.setText(SalesFormatUtil.formatVnd(subtotal));
-        discountLabel.setText("-" + SalesFormatUtil.formatVnd(discount));
+        if (promo != null && promo.getPromotionId() != null
+                && subtotal.compareTo(BigDecimal.ZERO) > 0
+                && subtotal.compareTo(promo.getMinInvoiceAmount()) < 0) {
+            BigDecimal needed = promo.getMinInvoiceAmount().subtract(subtotal);
+            discountLabel.setText("0 VND (Add " + SalesFormatUtil.formatVnd(needed) + " for promo)");
+            discountLabel.setStyle("-fx-text-fill: #D97706; -fx-font-size: 12px;");
+        } else {
+            discountLabel.setText("-" + SalesFormatUtil.formatVnd(discount));
+            discountLabel.setStyle("");
+        }
         totalAmountLabel.setText(SalesFormatUtil.formatVnd(total));
 
         if ("Cash".equals(resolvePaymentMethodDb())) {

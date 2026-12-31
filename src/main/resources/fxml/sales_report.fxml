@@ -120,37 +120,53 @@
 
         <!-- Charts Row 1: Revenue & Order Count by Date -->
         <HBox spacing="16">
-            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="300">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="320" spacing="6">
                 <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
-                <Label text="Daily Net Revenue (VND)" styleClass="section-title"/>
-                <BarChart fx:id="revenueBarChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Daily Net Revenue (VND)" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="revenueChartTotalLbl" text="Total: 0 VND" styleClass="badge-info"/>
+                </HBox>
+                <BarChart fx:id="revenueBarChart" animated="false" legendVisible="false" VBox.vgrow="ALWAYS">
                     <xAxis><CategoryAxis label="Date"/></xAxis>
-                    <yAxis><NumberAxis label="Revenue (VND)"/></yAxis>
+                    <yAxis><NumberAxis fx:id="revenueYAxis" label="VND"/></yAxis>
                 </BarChart>
             </VBox>
 
-            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="300">
+            <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="320" spacing="6">
                 <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
-                <Label text="Daily Order Volume Trend" styleClass="section-title"/>
-                <LineChart fx:id="ordersLineChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Daily Order Volume Trend" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="ordersChartTotalLbl" text="Total: 0 orders" styleClass="badge-info"/>
+                </HBox>
+                <LineChart fx:id="ordersLineChart" animated="false" legendVisible="false" VBox.vgrow="ALWAYS">
                     <xAxis><CategoryAxis label="Date"/></xAxis>
-                    <yAxis><NumberAxis label="Orders"/></yAxis>
+                    <yAxis><NumberAxis fx:id="ordersYAxis" label="Orders"/></yAxis>
                 </LineChart>
             </VBox>
         </HBox>
 
         <!-- Charts Row 2: Payment Distribution & Top Products -->
         <HBox spacing="16">
-            <VBox styleClass="card" prefWidth="390" prefHeight="310">
+            <VBox styleClass="card" prefWidth="420" prefHeight="320" spacing="6">
                 <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
-                <Label text="Revenue by Payment Method" styleClass="section-title"/>
-                <PieChart fx:id="paymentPieChart" VBox.vgrow="ALWAYS"/>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Revenue by Payment Method" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="paymentChartTotalLbl" text="Total: 0 VND" styleClass="badge-info"/>
+                </HBox>
+                <PieChart fx:id="paymentPieChart" animated="false" labelsVisible="false" legendVisible="false" VBox.vgrow="ALWAYS"/>
+                <VBox fx:id="paymentLegendBox" spacing="4"/>
             </VBox>
 
             <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="310" spacing="8">
                 <padding><Insets top="14" right="14" bottom="14" left="14"/></padding>
                 <Label text="Top Selling Medicines &amp; Products" styleClass="section-title"/>
                 <TableView fx:id="topProductsTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="topCodeCol" text="Code" prefWidth="95"/>
                         <TableColumn fx:id="topNameCol" text="Medicine / Product" prefWidth="240"/>
@@ -170,6 +186,9 @@
             <padding><Insets top="14" right="16" bottom="14" left="16"/></padding>
             <Label text="Daily Revenue &amp; Refund Breakdown" styleClass="section-title"/>
             <TableView fx:id="dailyTable" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="dayDateCol" text="Date" prefWidth="140"/>
                     <TableColumn fx:id="dayOrdersCol" text="Orders" prefWidth="120"/>

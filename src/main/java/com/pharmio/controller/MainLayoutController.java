@@ -73,6 +73,14 @@ public class MainLayoutController {
     private Button navReportCustomers;
     @FXML
     private Button navReportSalesRevenue;
+    @FXML
+    private Button navWhImportStock;
+    @FXML
+    private Button navWhBatchExpiry;
+    @FXML
+    private Button navWhStocktake;
+    @FXML
+    private Button navWhRestock;
 
     @FXML
     private Button logoutBtn;
@@ -86,7 +94,8 @@ public class MainLayoutController {
         navButtons = List.of(navDashboard, navUsers, navEmployees, navMedicines, navSupplements, navCategories, navSuppliers,
                 navBatchImports, navStockAlerts, navStocktaking, navCustomers, navPromotions,
                 navSchedules, navAttendance, navReportsToggle);
-        subNavButtons = List.of(navReportCategory, navReportSupplier, navReportCustomers, navReportSalesRevenue);
+        subNavButtons = List.of(navReportCategory, navReportSupplier, navReportCustomers, navReportSalesRevenue,
+                navWhImportStock, navWhBatchExpiry, navWhStocktake, navWhRestock);
 
         UserSession session = UserSession.getInstance();
         String role = "Admin";
@@ -113,7 +122,16 @@ public class MainLayoutController {
         boolean isWarehouse = "WarehouseStaff".equalsIgnoreCase(role) || "Warehouse Staff".equalsIgnoreCase(role);
 
         setNavVisible(navDashboard, isAdmin || isManager);
-        setNavVisible(navReportsToggle, isAdmin || isManager);
+        boolean showAdminReports = isAdmin || isManager;
+        setNavVisible(navReportsToggle, showAdminReports || isWarehouse);
+        setNavVisible(navReportCategory, showAdminReports);
+        setNavVisible(navReportSupplier, showAdminReports);
+        setNavVisible(navReportCustomers, showAdminReports);
+        setNavVisible(navReportSalesRevenue, showAdminReports);
+        setNavVisible(navWhImportStock, isWarehouse);
+        setNavVisible(navWhBatchExpiry, isWarehouse);
+        setNavVisible(navWhStocktake, isWarehouse);
+        setNavVisible(navWhRestock, isWarehouse);
         setNavVisible(navUsers, isAdmin);
         setNavVisible(navEmployees, isAdmin);
         setNavVisible(navMedicines, isAdmin || isPharmacist);
@@ -204,6 +222,30 @@ public class MainLayoutController {
     private void showSalesAndRevenue() {
         setActiveSubNav(navReportSalesRevenue, "Orders & Revenue");
         loadView("/fxml/report_sales_revenue.fxml");
+    }
+
+    @FXML
+    private void showImportStockReport() {
+        setActiveSubNav(navWhImportStock, "Import & Stock");
+        loadView("/fxml/report_import_stock.fxml");
+    }
+
+    @FXML
+    private void showBatchExpiryReport() {
+        setActiveSubNav(navWhBatchExpiry, "Batches & Expiry");
+        loadView("/fxml/report_batch_expiry.fxml");
+    }
+
+    @FXML
+    private void showStocktakeReport() {
+        setActiveSubNav(navWhStocktake, "Adjustments & Stocktake");
+        loadView("/fxml/report_stocktake_history.fxml");
+    }
+
+    @FXML
+    private void showRestockReport() {
+        setActiveSubNav(navWhRestock, "Restock Needed");
+        loadView("/fxml/report_restock.fxml");
     }
 
     @FXML

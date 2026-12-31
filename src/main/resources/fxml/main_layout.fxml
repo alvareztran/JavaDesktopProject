@@ -87,6 +87,18 @@
                                 styleClass="nav-sub-button" onAction="#showNewCustomersOverTime"/>
                         <Button fx:id="navReportSalesRevenue" text="Orders &amp; Revenue" maxWidth="Infinity"
                                 styleClass="nav-sub-button" onAction="#showSalesAndRevenue"/>
+                        <Button fx:id="navWhImportStock" text="Import &amp; Stock" maxWidth="Infinity"
+                                styleClass="nav-sub-button" onAction="#showImportStockReport"
+                                visible="false" managed="false"/>
+                        <Button fx:id="navWhBatchExpiry" text="Batches &amp; Expiry" maxWidth="Infinity"
+                                styleClass="nav-sub-button" onAction="#showBatchExpiryReport"
+                                visible="false" managed="false"/>
+                        <Button fx:id="navWhStocktake" text="Adjustments &amp; Stocktake" maxWidth="Infinity"
+                                styleClass="nav-sub-button" onAction="#showStocktakeReport"
+                                visible="false" managed="false"/>
+                        <Button fx:id="navWhRestock" text="Restock Needed" maxWidth="Infinity"
+                                styleClass="nav-sub-button" onAction="#showRestockReport"
+                                visible="false" managed="false"/>
                     </VBox>
                 </VBox>
             </ScrollPane>

@@ -112,6 +112,7 @@ public class StocktakingController {
     @FXML private ComboBox<String> histStatusFilter;
     @FXML private DatePicker histFromDate;
     @FXML private DatePicker histToDate;
+    @FXML private ComboBox<String> histReasonFilter;
     @FXML private CheckBox discrepanciesOnlyCheck;
 
     @FXML private TableView<StocktakeSessionView> historyTable;
@@ -372,6 +373,10 @@ public class StocktakingController {
     private void setupHistoryTab() {
         histStatusFilter.setItems(FXCollections.observableArrayList("All", "InProgress", "Reconciled", "Cancelled"));
         histStatusFilter.setValue("All");
+        histReasonFilter.setItems(FXCollections.observableArrayList(
+                "All reasons", "Damaged / Broken", "Expired", "Loss", "Count discrepancy"
+        ));
+        histReasonFilter.setValue("All reasons");
         discrepanciesOnlyCheck.selectedProperty().addListener((obs, o, n) -> applyHistoryFilters());
 
         hsCodeCol.setCellValueFactory(c -> c.getValue().stocktakeCodeProperty());
@@ -397,7 +402,7 @@ public class StocktakingController {
                         + " (" + newSel.getStatus() + ") — Staff: " + newSel.getStaffName());
                 try {
                     historyDetailTable.setItems(FXCollections.observableArrayList(
-                            service.getSessionDetails(newSel.getStocktakeId())));
+                            detailsForReport(newSel.getStocktakeId())));
                 } catch (Exception e) {
                     showError("Failed to load stocktake details: " + e.getMessage());
                 }
@@ -478,10 +483,17 @@ public class StocktakingController {
         try {
             String status = histStatusFilter.getValue();
             List<StocktakeSessionView> list = service.getSessions(
-                    status, histFromDate.getValue(), histToDate.getValue(), histSearchField.getText()
+                    status, histFromDate.getValue(), histToDate.getValue(), histSearchField.getText(),
+                    selectedAdjustmentReason()
             );
             historyMaster.setAll(list);
             applyHistoryFilters();
+            StocktakeSessionView selected = historyTable.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                historyDetailTable.setItems(FXCollections.observableArrayList());
+            } else {
+                historyDetailTable.setItems(FXCollections.observableArrayList(detailsForReport(selected.getStocktakeId())));
+            }
 
             long reconciled = list.stream().filter(s -> "Reconciled".equals(s.getStatus())).count();
             int discLines = list.stream().mapToInt(StocktakeSessionView::getDiscrepancyLines).sum();
@@ -499,6 +511,27 @@ public class StocktakingController {
     private void applyHistoryFilters() {
         boolean onlyDisc = discrepanciesOnlyCheck.isSelected();
         historyFiltered.setPredicate(s -> !onlyDisc || s.getDiscrepancyLines() > 0);
+    }
+
+    private String selectedAdjustmentReason() {
+        String label = histReasonFilter.getValue();
+        if (label == null || "All reasons".equals(label)) {
+            return null;
+        }
+        return switch (label) {
+            case "Damaged / Broken" -> "Damaged";
+            case "Expired" -> "Expired";
+            case "Loss" -> "Loss";
+            case "Count discrepancy" -> "CountError";
+            default -> null;
+        };
+    }
+
+    private List<StocktakeDetailView> detailsForReport(int stocktakeId) throws Exception {
+        String reason = selectedAdjustmentReason();
+        return service.getSessionDetails(stocktakeId).stream()
+                .filter(line -> reason == null || reason.equals(line.getAdjustmentReason()))
+                .toList();
     }
 
     @FXML
@@ -667,6 +700,7 @@ public class StocktakingController {
         histStatusFilter.setValue("All");
         histFromDate.setValue(null);
         histToDate.setValue(null);
+        histReasonFilter.setValue("All reasons");
         discrepanciesOnlyCheck.setSelected(false);
         loadHistoryData();
     }

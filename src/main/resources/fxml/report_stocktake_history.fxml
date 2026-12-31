@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.pharmio.controller.ReportStocktakeHistoryController"
+      spacing="14" VBox.vgrow="ALWAYS">
+
+    <HBox spacing="14">
+        <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+            <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+            <Label text="Sessions" styleClass="text-secondary"/>
+            <Label fx:id="kpiSessions" text="0" styleClass="kpi-value-primary"/>
+        </VBox>
+        <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+            <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+            <Label text="Discrepancy Lines" styleClass="text-secondary"/>
+            <Label fx:id="kpiDiscrepancies" text="0" styleClass="kpi-value-warning"/>
+        </VBox>
+        <VBox spacing="4" styleClass="card" HBox.hgrow="ALWAYS">
+            <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+            <Label text="Net Variance (Units)" styleClass="text-secondary"/>
+            <Label fx:id="kpiVariance" text="0" styleClass="kpi-value"/>
+        </VBox>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+        <padding><Insets top="12" right="16" bottom="12" left="16"/></padding>
+        <DatePicker fx:id="fromDate" prefWidth="145" promptText="From date"/>
+        <DatePicker fx:id="toDate" prefWidth="145" promptText="To date"/>
+        <Label text="Adjustment reason" styleClass="sub-label"/>
+        <ComboBox fx:id="reasonFilter" prefWidth="190"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Apply" onAction="#handleApply" styleClass="btn-primary"/>
+        <Button text="Clear" onAction="#handleClear" styleClass="btn-secondary"/>
+    </HBox>
+
+    <HBox spacing="14">
+        <VBox styleClass="card" HBox.hgrow="ALWAYS" prefHeight="260" spacing="6">
+            <padding><Insets top="12" right="14" bottom="10" left="14"/></padding>
+            <Label text="Discrepancy Lines by Date" styleClass="section-title"/>
+            <StackPane VBox.vgrow="ALWAYS">
+                <BarChart fx:id="dateChart" legendVisible="false" animated="false" visible="false" managed="false">
+                    <xAxis><CategoryAxis/></xAxis>
+                    <yAxis><NumberAxis minorTickVisible="false" forceZeroInRange="true"/></yAxis>
+                </BarChart>
+                <Label fx:id="dateEmpty" text="No discrepancies in the selected period." styleClass="text-secondary"/>
+            </StackPane>
+        </VBox>
+        <VBox styleClass="card" prefWidth="400" prefHeight="260" spacing="6">
+            <padding><Insets top="12" right="14" bottom="10" left="14"/></padding>
+            <Label text="Adjustments by Reason" styleClass="section-title"/>
+            <StackPane VBox.vgrow="ALWAYS">
+                <PieChart fx:id="reasonChart" animated="false" visible="false" managed="false" labelsVisible="true"/>
+                <Label fx:id="reasonEmpty" text="No adjustment reasons in the selected period." styleClass="text-secondary"/>
+            </StackPane>
+        </VBox>
+    </HBox>
+
+    <TableView fx:id="sessionTable" prefHeight="180" VBox.vgrow="ALWAYS">
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="codeCol" text="Stocktake Code" prefWidth="140"/>
+            <TableColumn fx:id="dateCol" text="Date" prefWidth="150"/>
+            <TableColumn fx:id="staffCol" text="Staff" prefWidth="150"/>
+            <TableColumn fx:id="linesCol" text="Discrepancy Lines" prefWidth="130"/>
+            <TableColumn fx:id="varianceCol" text="Net Variance" prefWidth="110"/>
+            <TableColumn fx:id="statusCol" text="Status" prefWidth="110"/>
+        </columns>
+        <placeholder><Label text="No stocktakes match the selected filters." styleClass="text-secondary"/></placeholder>
+    </TableView>
+
+    <Label fx:id="detailLabel" text="Select a stocktake to see adjustment lines." styleClass="section-title"/>
+    <TableView fx:id="detailTable" prefHeight="180" VBox.vgrow="ALWAYS">
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="lineCodeCol" text="Code" prefWidth="90"/>
+            <TableColumn fx:id="lineNameCol" text="Product Name" prefWidth="180"/>
+            <TableColumn fx:id="lineBatchCol" text="Batch No." prefWidth="130"/>
+            <TableColumn fx:id="lineDiffCol" text="Discrepancy" prefWidth="100"/>
+            <TableColumn fx:id="lineReasonCol" text="Adjustment Reason" prefWidth="160"/>
+        </columns>
+        <placeholder><Label text="No stocktake selected." styleClass="text-secondary"/></placeholder>
+    </TableView>
+</VBox>

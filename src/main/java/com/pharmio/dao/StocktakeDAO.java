@@ -17,7 +17,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * JDBC DAO for Stocktake sessions, StocktakeDetail lines, Inventory Reconciliation, and History Reports.
@@ -143,6 +146,12 @@ public class StocktakeDAO {
 
     public List<StocktakeSessionView> findStocktakeSessions(String statusFilter, LocalDate fromDate,
                                                             LocalDate toDate, String searchQuery) throws SQLException {
+        return findStocktakeSessions(statusFilter, fromDate, toDate, searchQuery, null);
+    }
+
+    public List<StocktakeSessionView> findStocktakeSessions(String statusFilter, LocalDate fromDate,
+                                                            LocalDate toDate, String searchQuery,
+                                                            String adjustmentReason) throws SQLException {
         List<StocktakeSessionView> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("""
                 SELECT st.stocktake_id, st.stocktake_code, st.stocktake_date, st.staff_id,
@@ -190,6 +199,16 @@ public class StocktakeDAO {
             for (int i = 0; i < 8; i++) {
                 params.add(like);
             }
+        }
+        if (adjustmentReason != null && !adjustmentReason.isBlank()) {
+            sql.append("""
+                     AND EXISTS (
+                        SELECT 1 FROM StocktakeDetail dr
+                        WHERE dr.stocktake_id = st.stocktake_id
+                          AND dr.adjustment_reason = ?
+                     )
+                    """);
+            params.add(adjustmentReason);
         }
         sql.append("""
                 GROUP BY st.stocktake_id, st.stocktake_code, st.stocktake_date, st.staff_id,
@@ -268,6 +287,44 @@ public class StocktakeDAO {
             }
         }
         return list;
+    }
+
+    /**
+     * Counts discrepancy lines by adjustment reason for the stocktake sessions currently on screen.
+     */
+    public Map<String, Integer> countAdjustmentReasons(List<Integer> stocktakeIds, String adjustmentReason) throws SQLException {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        if (stocktakeIds == null || stocktakeIds.isEmpty()) {
+            return counts;
+        }
+        String placeholders = stocktakeIds.stream().map(id -> "?").collect(Collectors.joining(","));
+        StringBuilder sql = new StringBuilder("""
+                SELECT ISNULL(NULLIF(LTRIM(RTRIM(d.adjustment_reason)), ''), 'None') AS reason,
+                       COUNT(*) AS line_count
+                FROM StocktakeDetail d
+                WHERE d.discrepancy_qty <> 0
+                  AND d.stocktake_id IN (
+                """);
+        sql.append(placeholders).append(")");
+        List<Object> params = new ArrayList<>(stocktakeIds);
+        if (adjustmentReason != null && !adjustmentReason.isBlank()) {
+            sql.append(" AND d.adjustment_reason = ?");
+            params.add(adjustmentReason);
+        }
+        sql.append(" GROUP BY ISNULL(NULLIF(LTRIM(RTRIM(d.adjustment_reason)), ''), 'None')");
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    counts.put(rs.getString("reason"), rs.getInt("line_count"));
+                }
+            }
+        }
+        return counts;
     }
 
     /**

@@ -60,6 +60,8 @@ public class BatchImportController {
     @FXML private Tab allBatchesTab;
     @FXML private TextField batchSearchField;
     @FXML private ComboBox<String> batchStatusFilter;
+    @FXML private DatePicker batchExpiryFrom;
+    @FXML private DatePicker batchExpiryTo;
     @FXML private TableView<BatchAlertView> allBatchesTable;
     @FXML private TableColumn<BatchAlertView, Number> bIdCol;
     @FXML private TableColumn<BatchAlertView, String> bNumberCol;
@@ -118,6 +120,9 @@ public class BatchImportController {
     @FXML private ComboBox<Supplier> histSupplierFilter;
     @FXML private DatePicker histFromDate;
     @FXML private DatePicker histToDate;
+    @FXML private ComboBox<String> histCategoryFilter;
+    @FXML private TextField histProductNameField;
+    @FXML private TextField histProductCodeField;
     @FXML private TableView<ImportReceiptView> receiptTable;
     @FXML private TableColumn<ImportReceiptView, String> rcCodeCol;
     @FXML private TableColumn<ImportReceiptView, String> rcDateCol;
@@ -167,6 +172,9 @@ public class BatchImportController {
     @FXML private TableColumn<BatchAlertView, String> alStatusCol;
     @FXML private TableColumn<BatchAlertView, String> alAlertCol;
 
+    @FXML private ComboBox<String> rsCategoryFilter;
+    @FXML private ComboBox<String> rsSupplierFilter;
+    @FXML private ComboBox<String> rsShortageFilter;
     @FXML private TableView<RestockReportView> restockTable;
     @FXML private TableColumn<RestockReportView, String> rsTypeCol;
     @FXML private TableColumn<RestockReportView, String> rsCodeCol;
@@ -187,6 +195,7 @@ public class BatchImportController {
     private final ObservableList<BatchAlertView> alertMaster = FXCollections.observableArrayList();
     private FilteredList<BatchAlertView> alertFiltered;
     private final ObservableList<RestockReportView> restockMaster = FXCollections.observableArrayList();
+    private FilteredList<RestockReportView> restockFiltered;
 
     private String currentImportSource = "ManualEntry";
 
@@ -231,18 +240,25 @@ public class BatchImportController {
 
         batchSearchField.textProperty().addListener((obs, o, n) -> applyBatchFilters());
         batchStatusFilter.valueProperty().addListener((obs, o, n) -> applyBatchFilters());
+        batchExpiryFrom.valueProperty().addListener((obs, o, n) -> applyBatchFilters());
+        batchExpiryTo.valueProperty().addListener((obs, o, n) -> applyBatchFilters());
         handleRefreshAllBatches();
     }
 
     private void applyBatchFilters() {
         String q = batchSearchField.getText() == null ? "" : batchSearchField.getText().trim().toLowerCase();
         String st = batchStatusFilter.getValue();
+        LocalDate expiryFrom = batchExpiryFrom.getValue();
+        LocalDate expiryTo = batchExpiryTo.getValue();
         allBatchesFiltered.setPredicate(b -> {
             boolean matchQ = q.isEmpty()
                     || b.getBatchNumber().toLowerCase().contains(q)
                     || b.getProductName().toLowerCase().contains(q);
-            boolean matchSt = "All Status".equals(st) || b.getBatchStatus().equals(st);
-            return matchQ && matchSt;
+            boolean matchSt = st == null || "All Status".equals(st) || b.getBatchStatus().equals(st);
+            LocalDate expiry = b.getExpiryDate();
+            boolean matchFrom = expiryFrom == null || (expiry != null && !expiry.isBefore(expiryFrom));
+            boolean matchTo = expiryTo == null || (expiry != null && !expiry.isAfter(expiryTo));
+            return matchQ && matchSt && matchFrom && matchTo;
         });
     }
 
@@ -252,6 +268,7 @@ public class BatchImportController {
             allBatchesMaster.setAll(service.getBatchAlerts(30));
         } catch (Exception ignored) {
         }
+        applyBatchFilters();
     }
 
     public void selectAlertsTab() {
@@ -385,22 +402,8 @@ public class BatchImportController {
         receiptFiltered = new FilteredList<>(receiptMaster, p -> true);
         TablePaginationHelper.bind(receiptTable, receiptPagination, receiptFiltered, 8);
 
-        receiptTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
-            if (newSel == null) {
-                selectedReceiptLabel.setText("Select an import receipt above to inspect batch details.");
-                receiptDetailTable.setItems(FXCollections.observableArrayList());
-            } else {
-                selectedReceiptLabel.setText("Receipt Details: " + newSel.getImportCode()
-                        + " — " + newSel.getSupplierName()
-                        + (newSel.getNotes().isBlank() ? "" : " (" + newSel.getNotes() + ")"));
-                try {
-                    List<ImportDetailView> details = service.getImportDetails(newSel.getImportId());
-                    receiptDetailTable.setItems(FXCollections.observableArrayList(details));
-                } catch (Exception e) {
-                    showError("Failed to load receipt details: " + e.getMessage());
-                }
-            }
-        });
+        receiptTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) ->
+                showReceiptDetails(newSel));
 
         rdCodeCol.setCellValueFactory(c -> c.getValue().productCodeProperty());
         rdNameCol.setCellValueFactory(c -> c.getValue().productNameProperty());
@@ -433,6 +436,12 @@ public class BatchImportController {
                 "All Batches", "Alerts Only", "Expired", "NearExpiry", "OutOfStock", "LowStock", "OK"
         ));
         alertLevelFilter.setValue("Alerts Only");
+        rsShortageFilter.setItems(FXCollections.observableArrayList(
+                "All shortage levels", "Out of stock (0)", "Below minimum"
+        ));
+        rsShortageFilter.setValue("All shortage levels");
+        rsSupplierFilter.setItems(FXCollections.observableArrayList("All suppliers"));
+        rsSupplierFilter.setValue("All suppliers");
 
         alertSearchField.textProperty().addListener((obs, o, n) -> applyAlertFilters());
         alertCategoryFilter.valueProperty().addListener((obs, o, n) -> applyAlertFilters());
@@ -471,7 +480,11 @@ public class BatchImportController {
         rsSupplierCol.setCellValueFactory(c -> c.getValue().preferredSupplierProperty());
         rsStatusCol.setCellValueFactory(c -> c.getValue().stockStatusProperty());
         rsStatusCol.setCellFactory(col -> badgeCell(val -> "OutOfStock".equals(val) ? "badge-danger" : "badge-warning"));
-        restockTable.setItems(restockMaster);
+        restockFiltered = new FilteredList<>(restockMaster, p -> true);
+        restockTable.setItems(restockFiltered);
+        rsCategoryFilter.valueProperty().addListener((obs, o, n) -> applyRestockFilters());
+        rsSupplierFilter.valueProperty().addListener((obs, o, n) -> applyRestockFilters());
+        rsShortageFilter.valueProperty().addListener((obs, o, n) -> applyRestockFilters());
     }
 
     private void loadReferenceData() {
@@ -493,6 +506,10 @@ public class BatchImportController {
             categories.addAll(service.getAllCategoryNames());
             alertCategoryFilter.setItems(categories);
             alertCategoryFilter.setValue("All Categories");
+            histCategoryFilter.setItems(FXCollections.observableArrayList(categories));
+            histCategoryFilter.setValue("All Categories");
+            rsCategoryFilter.setItems(FXCollections.observableArrayList(categories));
+            rsCategoryFilter.setValue("All Categories");
 
             importCodeField.setText(service.generateNextImportCode());
         } catch (Exception e) {
@@ -653,7 +670,49 @@ public class BatchImportController {
         histSupplierFilter.setValue(null);
         histFromDate.setValue(null);
         histToDate.setValue(null);
+        histCategoryFilter.setValue("All Categories");
+        histProductNameField.clear();
+        histProductCodeField.clear();
         loadHistoryData();
+    }
+
+    private void showReceiptDetails(ImportReceiptView receipt) {
+        if (receipt == null) {
+            selectedReceiptLabel.setText("Select an import receipt above to inspect batch details.");
+            receiptDetailTable.setItems(FXCollections.observableArrayList());
+            return;
+        }
+        try {
+            List<ImportDetailView> details = service.getImportDetails(receipt.getImportId()).stream()
+                    .filter(this::matchesImportLineFilter)
+                    .toList();
+            selectedReceiptLabel.setText("Receipt Details: " + receipt.getImportCode()
+                    + " — " + receipt.getSupplierName()
+                    + (receipt.getNotes().isBlank() ? "" : " (" + receipt.getNotes() + ")")
+                    + " — " + details.size() + " matching line(s)");
+            receiptDetailTable.setItems(FXCollections.observableArrayList(details));
+        } catch (Exception e) {
+            showError("Failed to load receipt details: " + e.getMessage());
+        }
+    }
+
+    private boolean matchesImportLineFilter(ImportDetailView line) {
+        String category = histCategoryFilter.getValue();
+        String name = textOf(histProductNameField);
+        String code = textOf(histProductCodeField);
+        boolean matchCategory = category == null || category.isBlank() || "All Categories".equals(category)
+                || category.equals(line.getCategoryName());
+        boolean matchName = name.isEmpty() || containsIgnoreCase(line.getProductName(), name);
+        boolean matchCode = code.isEmpty() || containsIgnoreCase(line.getProductCode(), code);
+        return matchCategory && matchName && matchCode;
+    }
+
+    private static String textOf(TextField field) {
+        return field.getText() == null ? "" : field.getText().trim();
+    }
+
+    private static boolean containsIgnoreCase(String value, String query) {
+        return value != null && value.toLowerCase().contains(query.toLowerCase());
     }
 
     private void loadHistoryData() {
@@ -661,9 +720,11 @@ public class BatchImportController {
             Supplier sup = histSupplierFilter.getValue();
             Integer supId = sup != null ? Integer.parseInt(sup.getSupplierId()) : null;
             List<ImportReceiptView> list = service.getImportReceipts(
-                    histFromDate.getValue(), histToDate.getValue(), supId, histSearchField.getText()
+                    histFromDate.getValue(), histToDate.getValue(), supId, histSearchField.getText(),
+                    histCategoryFilter.getValue(), textOf(histProductNameField), textOf(histProductCodeField)
             );
             receiptMaster.setAll(list);
+            showReceiptDetails(receiptTable.getSelectionModel().getSelectedItem());
 
             int totalUnits = list.stream().mapToInt(ImportReceiptView::getTotalUnits).sum();
             double totalVal = list.stream().mapToDouble(ImportReceiptView::getTotalAmount).sum();
@@ -692,6 +753,7 @@ public class BatchImportController {
 
             alertMaster.setAll(batches);
             restockMaster.setAll(restocks);
+            refreshRestockSuppliers(restocks);
 
             long expiredCnt = batches.stream().filter(b -> "Expired".equals(b.getBatchStatus())).count();
             long nearCnt = batches.stream().filter(b -> "NearExpiry".equals(b.getBatchStatus())).count();
@@ -704,9 +766,45 @@ public class BatchImportController {
             kpiLowStock.setText(String.valueOf(lowCnt));
 
             applyAlertFilters();
+            applyRestockFilters();
         } catch (Exception e) {
             showError("Failed to load stock alerts: " + e.getMessage());
         }
+    }
+
+    private void refreshRestockSuppliers(List<RestockReportView> restocks) {
+        String selected = rsSupplierFilter.getValue();
+        List<String> suppliers = restocks.stream()
+                .map(RestockReportView::getPreferredSupplier)
+                .filter(name -> name != null && !name.isBlank())
+                .distinct()
+                .sorted()
+                .toList();
+        ObservableList<String> items = FXCollections.observableArrayList("All suppliers");
+        items.addAll(suppliers);
+        rsSupplierFilter.setItems(items);
+        rsSupplierFilter.setValue(selected != null && items.contains(selected) ? selected : "All suppliers");
+    }
+
+    private void applyRestockFilters() {
+        if (restockFiltered == null) {
+            return;
+        }
+        String category = rsCategoryFilter.getValue();
+        String supplier = rsSupplierFilter.getValue();
+        String shortage = rsShortageFilter.getValue();
+        restockFiltered.setPredicate(row -> {
+            boolean matchCategory = category == null || category.isBlank() || "All Categories".equals(category)
+                    || category.equals(row.getCategoryName());
+            boolean matchSupplier = supplier == null || supplier.isBlank() || "All suppliers".equals(supplier)
+                    || supplier.equals(row.getPreferredSupplier());
+            boolean outOfStock = row.getValidStock() <= 0;
+            boolean belowMinimum = row.getValidStock() > 0 && row.getValidStock() <= row.getMinStockLevel();
+            boolean matchShortage = shortage == null || "All shortage levels".equals(shortage)
+                    || ("Out of stock (0)".equals(shortage) && outOfStock)
+                    || ("Below minimum".equals(shortage) && belowMinimum);
+            return matchCategory && matchSupplier && matchShortage;
+        });
     }
 
     private void applyAlertFilters() {

@@ -314,6 +314,13 @@ public class BatchImportDAO {
 
     public List<ImportReceiptView> findImportReceipts(LocalDate fromDate, LocalDate toDate,
                                                       Integer supplierId, String searchQuery) throws SQLException {
+        return findImportReceipts(fromDate, toDate, supplierId, searchQuery, null, null, null);
+    }
+
+    public List<ImportReceiptView> findImportReceipts(LocalDate fromDate, LocalDate toDate,
+                                                      Integer supplierId, String searchQuery,
+                                                      String categoryName, String productName,
+                                                      String productCode) throws SQLException {
         List<ImportReceiptView> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder("""
                 SELECT r.import_id, r.import_code, r.import_date, r.supplier_id, sup.supplier_name,
@@ -361,6 +368,34 @@ public class BatchImportDAO {
             for (int i = 0; i < 8; i++) {
                 params.add(like);
             }
+        }
+        boolean filterCategory = categoryName != null && !categoryName.isBlank()
+                && !"All Categories".equalsIgnoreCase(categoryName);
+        boolean filterName = productName != null && !productName.isBlank();
+        boolean filterCode = productCode != null && !productCode.isBlank();
+        if (filterCategory || filterName || filterCode) {
+            sql.append("""
+                     AND EXISTS (
+                        SELECT 1 FROM ImportDetail dx
+                        JOIN Batch bx ON dx.batch_id = bx.batch_id
+                        LEFT JOIN Medicine mx ON bx.medicine_id = mx.medicine_id
+                        LEFT JOIN DietarySupplement dsx ON bx.supplement_id = dsx.supplement_id
+                        JOIN Category cx ON cx.category_id = COALESCE(mx.category_id, dsx.category_id)
+                        WHERE dx.import_id = r.import_id
+                    """);
+            if (filterCategory) {
+                sql.append(" AND cx.category_name = ?");
+                params.add(categoryName.trim());
+            }
+            if (filterName) {
+                sql.append(" AND COALESCE(mx.medicine_name, dsx.supplement_name) LIKE ?");
+                params.add("%" + productName.trim() + "%");
+            }
+            if (filterCode) {
+                sql.append(" AND COALESCE(mx.medicine_code, dsx.supplement_code) LIKE ?");
+                params.add("%" + productCode.trim() + "%");
+            }
+            sql.append(")");
         }
         sql.append("""
                 GROUP BY r.import_id, r.import_code, r.import_date, r.supplier_id, sup.supplier_name,

@@ -183,9 +183,9 @@
                     <Label text="Payment Method:" styleClass="control-caption" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
                     <ComboBox fx:id="paymentMethodCombo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-                    <Label fx:id="paymentExtraLabel" text="Cash Received:" styleClass="control-caption"
+                    <Label fx:id="paymentExtraLabel" text="Cash Received (*):" styleClass="control-caption"
                            GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-                    <TextField fx:id="paymentExtraField" promptText="Enter cash received (leave blank = exact total)"
+                    <TextField fx:id="paymentExtraField" promptText="Enter cash received from customer (VND)..."
                                GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                 </GridPane>
 

@@ -587,16 +587,38 @@ public class SalesPosController {
         String txCode = null;
         if ("Cash".equals(payMethodDb)) {
             String rawCash = paymentExtraField.getText() == null ? "" : paymentExtraField.getText().replaceAll("[^0-9]", "");
-            if (!rawCash.isBlank()) {
-                cashReceived = new BigDecimal(rawCash);
-                if (cashReceived.compareTo(total) < 0) {
-                    showAlert(Alert.AlertType.WARNING, "Insufficient Cash Received",
-                            "Total amount due is " + SalesFormatUtil.formatVnd(total)
-                                    + ", but customer provided " + SalesFormatUtil.formatVnd(cashReceived) + ".");
+            if (rawCash.isBlank()) {
+                showAlert(Alert.AlertType.WARNING, "Cash Received Required",
+                        "Please enter the cash amount received from the customer before completing payment.\n"
+                                + "Total amount due: " + SalesFormatUtil.formatVnd(total) + ".");
+                paymentExtraField.requestFocus();
+                return;
+            }
+            cashReceived = new BigDecimal(rawCash);
+            if (cashReceived.compareTo(total) < 0) {
+                showAlert(Alert.AlertType.WARNING, "Insufficient Cash Received",
+                        "Total amount due is " + SalesFormatUtil.formatVnd(total)
+                                + ", but customer provided " + SalesFormatUtil.formatVnd(cashReceived) + ".");
+                paymentExtraField.requestFocus();
+                return;
+            }
+            BigDecimal change = cashReceived.subtract(total);
+            if (change.compareTo(new BigDecimal("5000000")) > 0) {
+                Alert confirmLargeCash = new Alert(Alert.AlertType.CONFIRMATION);
+                confirmLargeCash.setTitle("Confirm Large Cash Amount");
+                confirmLargeCash.setHeaderText("Unusually high cash received detected");
+                confirmLargeCash.setContentText("Total Due: " + SalesFormatUtil.formatVnd(total)
+                        + "\nCash Received: " + SalesFormatUtil.formatVnd(cashReceived)
+                        + "\nChange Returned: " + SalesFormatUtil.formatVnd(change)
+                        + "\n\nPlease double-check for extra zeros before issuing the invoice.");
+                ButtonType confirmBtn = new ButtonType("Confirm Amount", ButtonBar.ButtonData.OK_DONE);
+                ButtonType reenterBtn = new ButtonType("Re-enter Cash", ButtonBar.ButtonData.CANCEL_CLOSE);
+                confirmLargeCash.getButtonTypes().setAll(confirmBtn, reenterBtn);
+                if (confirmLargeCash.showAndWait().orElse(reenterBtn) != confirmBtn) {
+                    paymentExtraField.requestFocus();
+                    paymentExtraField.selectAll();
                     return;
                 }
-            } else {
-                cashReceived = total;
             }
         } else {
             txCode = paymentExtraField.getText() != null ? paymentExtraField.getText().trim() : "";
@@ -812,8 +834,8 @@ public class SalesPosController {
     private void updatePaymentExtraUI() {
         String method = resolvePaymentMethodDb();
         if ("Cash".equals(method)) {
-            paymentExtraLabel.setText("Cash Received:");
-            paymentExtraField.setPromptText("Enter cash received (leave blank = exact total)");
+            paymentExtraLabel.setText("Cash Received (*):");
+            paymentExtraField.setPromptText("Enter cash received from customer (VND)...");
             changeRow.setVisible(true);
             changeRow.setManaged(true);
             applyCashInputFormatter();
@@ -853,13 +875,23 @@ public class SalesPosController {
         if ("Cash".equals(resolvePaymentMethodDb())) {
             String raw = paymentExtraField.getText() == null ? "" : paymentExtraField.getText().replaceAll("[^0-9]", "");
             if (raw.isBlank()) {
-                changeAmountLabel.setText("0 VND");
+                if (total.compareTo(BigDecimal.ZERO) > 0) {
+                    changeAmountLabel.setText("Enter cash received");
+                    changeAmountLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #B45309;");
+                } else {
+                    changeAmountLabel.setText("0 VND");
+                    changeAmountLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #22A06B;");
+                }
             } else {
                 BigDecimal given = new BigDecimal(raw);
                 BigDecimal change = given.subtract(total);
-                changeAmountLabel.setText(change.compareTo(BigDecimal.ZERO) >= 0
-                        ? SalesFormatUtil.formatVnd(change)
-                        : "Short " + SalesFormatUtil.formatVnd(change.abs()));
+                if (change.compareTo(BigDecimal.ZERO) >= 0) {
+                    changeAmountLabel.setText(SalesFormatUtil.formatVnd(change));
+                    changeAmountLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #22A06B;");
+                } else {
+                    changeAmountLabel.setText("Short " + SalesFormatUtil.formatVnd(change.abs()));
+                    changeAmountLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #EF4444;");
+                }
             }
         }
     }

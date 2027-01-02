@@ -1,10 +1,10 @@
 package com.pharmio.controller;
 
 import com.pharmio.dao.AccountDAO;
-import com.pharmio.dao.StaffDAO;
+import com.pharmio.dao.EmployeeDAO;
+import com.pharmio.dao.EmployeeDAO.Employee;
 import com.pharmio.model.UserAccount;
 import com.pharmio.model.UserSession;
-import com.pharmio.model.entity.Staff;
 import com.pharmio.util.SearchableComboBox;
 import com.pharmio.util.TablePaginationHelper;
 import java.util.Optional;
@@ -202,32 +202,26 @@ public class UserManagementController {
 
     TextField usernameField = new TextField(isEdit ? existing.getUsername() : "");
     usernameField.setDisable(isEdit);
-    ComboBox<Staff> staffBox = new ComboBox<>();
+    ComboBox<Employee> staffBox = new ComboBox<>();
     staffBox.setCellFactory(lv ->
         new javafx.scene.control.ListCell<>() {
           @Override
-          protected void updateItem(Staff item, boolean empty) {
+          protected void updateItem(Employee item, boolean empty) {
             super.updateItem(item, empty);
             setText(
                 empty || item == null
                     ? null
-                    : item.getStaffCode()
-                        + " - "
-                        + item.getFullName()
-                        + " ("
-                        + item.getJobTitle()
-                        + ")");
+                    : item.code() + " - " + item.fullName() + " (" + item.role() + ")");
           }
         });
     staffBox.setButtonCell(staffBox.getCellFactory().call(null));
     if (!isEdit) {
       try {
-        ObservableList<Staff> staffList =
-            FXCollections.observableArrayList(new StaffDAO().findAllActive());
+        ObservableList<Employee> staffList =
+            FXCollections.observableArrayList(
+                new EmployeeDAO().findAll().stream().filter(Employee::active).toList());
         SearchableComboBox.makeSearchable(
-            staffBox,
-            staffList,
-            s -> s.getStaffCode() + " - " + s.getFullName() + " (" + s.getJobTitle() + ")");
+            staffBox, staffList, s -> s.code() + " - " + s.fullName() + " (" + s.role() + ")");
         if (!staffList.isEmpty()) {
           staffBox.setValue(staffList.get(0));
         }
@@ -246,7 +240,7 @@ public class UserManagementController {
 
     int row = 0;
     if (!isEdit) {
-      grid.add(new Label("Employee (Staff):"), 0, row);
+      grid.add(new Label("Employee:"), 0, row);
       grid.add(staffBox, 1, row++);
     }
     grid.add(new Label("Username:"), 0, row);
@@ -271,7 +265,7 @@ public class UserManagementController {
             dao.update(Integer.parseInt(existing.getAccountId()), roleBox.getValue(), active);
           } else if (staffBox.getValue() != null) {
             dao.insert(
-                staffBox.getValue().getStaffId(),
+                staffBox.getValue().staffId(),
                 usernameField.getText().trim(),
                 pwdField.getText(),
                 roleBox.getValue(),

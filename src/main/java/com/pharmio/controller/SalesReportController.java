@@ -1,6 +1,7 @@
 package com.pharmio.controller;
 
 import com.pharmio.dao.SalesReportDAO;
+import com.pharmio.model.UserSession;
 import com.pharmio.model.sales.SalesReportSummary;
 import com.pharmio.model.sales.SalesReportSummary.DailyStat;
 import com.pharmio.model.sales.SalesReportSummary.TopProductStat;
@@ -219,10 +220,24 @@ public class SalesReportController {
 
     private void loadReportData() {
         try {
+            UserSession session = UserSession.getInstance();
+            Integer employeeId = null;
+            if (session != null) {
+                if (session.getStaffId() > 0) {
+                    employeeId = session.getStaffId();
+                } else if (session.getUsername() != null && !session.getUsername().isBlank()) {
+                    employeeId = reportDAO.resolveEmployeeId(session.getUsername());
+                }
+                liveBadgeLbl.setText("Employee: " + session.getFullName() + " (" + session.getUsername() + ")");
+            } else {
+                liveBadgeLbl.setText("Live Data (All Employees)");
+            }
+
             SalesReportSummary report = reportDAO.loadReport(
                     fromDatePicker.getValue(),
                     toDatePicker.getValue(),
-                    mapPaymentFilter()
+                    mapPaymentFilter(),
+                    employeeId
             );
 
             // KPI cards

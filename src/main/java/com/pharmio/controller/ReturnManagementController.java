@@ -325,6 +325,7 @@ public class ReturnManagementController {
         // 3. Line Items Table + Totals
         ObservableList<InvoiceItemView> dialogItems = FXCollections.observableArrayList();
         AtomicReference<BigDecimal> alreadyRefundedRef = new AtomicReference<>(BigDecimal.ZERO);
+        AtomicBoolean hasExistingReturnRef = new AtomicBoolean(false);
         AtomicReference<EligibilityResult> latestEligibilityRef = new AtomicReference<>();
         AtomicBoolean eligibilityCheckedRef = new AtomicBoolean(false);
 
@@ -340,7 +341,8 @@ public class ReturnManagementController {
 
         Runnable runEligibilityAndTotals = () -> {
             InvoiceSummary inv = invoiceCombo.getValue();
-            EligibilityResult result = eligibilityService.evaluate(inv, dialogItems, alreadyRefundedRef.get());
+            EligibilityResult result = eligibilityService.evaluate(
+                    inv, dialogItems, alreadyRefundedRef.get(), hasExistingReturnRef.get());
             latestEligibilityRef.set(result);
 
             if (inv != null) {
@@ -493,6 +495,7 @@ public class ReturnManagementController {
             InvoiceSummary inv = invoiceCombo.getValue();
             dialogItems.clear();
             alreadyRefundedRef.set(BigDecimal.ZERO);
+            hasExistingReturnRef.set(false);
             latestEligibilityRef.set(null);
             eligibilityCheckedRef.set(false);
             totalRefundLbl.setText("0 VND");
@@ -545,6 +548,7 @@ public class ReturnManagementController {
             }
             try {
                 alreadyRefundedRef.set(returnDAO.findAlreadyRefundedAmount(inv.getInvoiceId()));
+                hasExistingReturnRef.set(returnDAO.hasActiveReturnReceipt(inv.getInvoiceId()));
                 dialogItems.setAll(salesDAO.findInvoiceItems(inv.getInvoiceId()));
                 eligibilityCheckedRef.set(true);
                 runEligibilityAndTotals.run();

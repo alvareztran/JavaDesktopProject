@@ -215,7 +215,11 @@ public class SalesHistoryController {
         }
 
         exportInvoiceBtn.setDisable(false);
-        createReturnBtn.setDisable("FullyReturned".equals(selected.getStatus()));
+        boolean alreadyReturned = !"Completed".equalsIgnoreCase(selected.getStatus());
+        createReturnBtn.setDisable(alreadyReturned);
+        createReturnBtn.setTooltip(alreadyReturned
+                ? new Tooltip("This invoice has already been returned. Each invoice can only be returned once.")
+                : new Tooltip("Create a 1-time return receipt for this invoice"));
         detailHeaderLabel.setText("Invoice " + selected.getInvoiceCode()
                 + " — " + selected.getCustomerName()
                 + " | Total: " + SalesFormatUtil.formatVnd(selected.getTotalAmount())

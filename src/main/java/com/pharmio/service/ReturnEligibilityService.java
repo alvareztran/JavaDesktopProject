@@ -51,6 +51,14 @@ public class ReturnEligibilityService {
 
     public EligibilityResult evaluate(
             InvoiceSummary invoice, List<InvoiceItemView> items, BigDecimal alreadyRefundedAmount) {
+        return evaluate(invoice, items, alreadyRefundedAmount, false);
+    }
+
+    public EligibilityResult evaluate(
+            InvoiceSummary invoice,
+            List<InvoiceItemView> items,
+            BigDecimal alreadyRefundedAmount,
+            boolean hasExistingReturn) {
 
         List<EligibilityCheck> checks = new ArrayList<>();
         if (invoice == null) {
@@ -67,20 +75,28 @@ public class ReturnEligibilityService {
                 .max(BigDecimal.ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
 
-        // 1. Invoice Status Check
-        if ("FullyReturned".equalsIgnoreCase(invoice.getStatus())) {
+        // 1. Single-Return Policy & Invoice Status Check (each invoice can only be returned once)
+        boolean alreadyReturned = hasExistingReturn
+                || "FullyReturned".equalsIgnoreCase(invoice.getStatus())
+                || "PartiallyReturned".equalsIgnoreCase(invoice.getStatus())
+                || refundedSoFar.compareTo(BigDecimal.ZERO) > 0;
+        if (alreadyReturned) {
             invoiceEligible = false;
             checks.add(
                     new EligibilityCheck(
                             CheckStatus.FAIL,
-                            "Invoice Status",
-                            "Invoice is already marked 'Fully Returned' — no further returns allowed."));
+                            "Single-Return Policy",
+                            "This invoice has already been returned (status: "
+                                    + SalesFormatUtil.invoiceStatusLabel(invoice.getStatus())
+                                    + "). Each invoice can only be returned once."));
         } else {
             checks.add(
                     new EligibilityCheck(
                             CheckStatus.PASS,
-                            "Invoice Status",
-                            "Valid status (" + SalesFormatUtil.invoiceStatusLabel(invoice.getStatus()) + ")."));
+                            "Single-Return Policy",
+                            "No prior return found (status: "
+                                    + SalesFormatUtil.invoiceStatusLabel(invoice.getStatus())
+                                    + ") — eligible for 1-time return."));
         }
 
         // 2. Payment Status Check

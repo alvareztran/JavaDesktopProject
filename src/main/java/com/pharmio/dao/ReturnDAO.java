@@ -126,6 +126,17 @@ public class ReturnDAO {
         return list;
     }
 
+    public boolean hasActiveReturnReceipt(int invoiceId) throws SQLException {
+        String sql = "SELECT TOP 1 1 FROM ReturnReceipt WHERE invoice_id = ? AND status <> 'Rejected'";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, invoiceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public BigDecimal findAlreadyRefundedAmount(int invoiceId) throws SQLException {
         String sql = "SELECT ISNULL(SUM(refund_amount), 0) FROM ReturnReceipt WHERE invoice_id = ? AND status <> 'Rejected'";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -180,8 +191,19 @@ public class ReturnDAO {
                     }
                 }
 
-                if ("FullyReturned".equalsIgnoreCase(invoiceStatus)) {
-                    throw new SQLException("Invoice is already marked 'FullyReturned' and cannot be returned again.");
+                if ("FullyReturned".equalsIgnoreCase(invoiceStatus)
+                        || "PartiallyReturned".equalsIgnoreCase(invoiceStatus)) {
+                    throw new SQLException("This invoice has already been returned (status: " + invoiceStatus
+                            + "). Each invoice can only be returned once.");
+                }
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT COUNT(*) FROM ReturnReceipt WHERE invoice_id = ? AND status <> 'Rejected'")) {
+                    ps.setInt(1, invoiceId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next() && rs.getInt(1) > 0) {
+                            throw new SQLException("This invoice already has a return receipt. Each invoice can only be returned once.");
+                        }
+                    }
                 }
                 if (!"Paid".equalsIgnoreCase(paymentStatus)) {
                     throw new SQLException("Only Paid invoices are eligible for return (current payment status: " + paymentStatus + ").");

@@ -19,10 +19,33 @@ import java.util.Map;
  */
 public class SalesReportDAO {
 
+    public Integer resolveEmployeeId(String username) throws SQLException {
+        if (username == null || username.isBlank()) return null;
+        String sql = "SELECT employee_id FROM Account WHERE username = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("employee_id") : null;
+            }
+        }
+    }
+
     public SalesReportSummary loadReport(LocalDate fromDate, LocalDate toDate, String paymentMethodFilter) throws SQLException {
+        return loadReport(fromDate, toDate, paymentMethodFilter, null);
+    }
+
+    public SalesReportSummary loadReport(
+            LocalDate fromDate,
+            LocalDate toDate,
+            String paymentMethodFilter,
+            Integer employeeId) throws SQLException {
         LocalDate from = fromDate != null ? fromDate : LocalDate.now().minusDays(30);
         LocalDate to = toDate != null ? toDate : LocalDate.now();
         boolean filterPayment = paymentMethodFilter != null && !paymentMethodFilter.isBlank() && !"ALL".equals(paymentMethodFilter);
+        boolean filterEmployee = employeeId != null && employeeId > 0;
+        String extraFilter = (filterPayment ? " AND i.payment_method = ?" : "")
+                + (filterEmployee ? " AND i.employee_id = ?" : "");
 
         BigDecimal grossRevenue = BigDecimal.ZERO;
         BigDecimal totalRefunds = BigDecimal.ZERO;
@@ -35,7 +58,7 @@ public class SalesReportDAO {
         List<TopProductStat> topProducts = new ArrayList<>();
 
         try (Connection conn = DatabaseConnection.getConnection()) {
-            // 1. Order & gross revenue KPIs
+            // 1. Order & gross revenue KPIs (per employee when employeeId is provided)
             String kpiSql = """
                     SELECT COUNT(*) AS total_orders,
                            ISNULL(SUM(i.total_amount), 0) AS gross_revenue,
@@ -44,11 +67,9 @@ public class SalesReportDAO {
                     FROM Invoice i
                     LEFT JOIN (SELECT DISTINCT invoice_id FROM InvoicePrescription) ip ON i.invoice_id = ip.invoice_id
                     WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ?
-                    """ + (filterPayment ? " AND i.payment_method = ?" : "");
+                    """ + extraFilter;
             try (PreparedStatement ps = conn.prepareStatement(kpiSql)) {
-                ps.setDate(1, Date.valueOf(from));
-                ps.setDate(2, Date.valueOf(to));
-                if (filterPayment) ps.setString(3, paymentMethodFilter);
+                bindCommonParams(ps, from, to, filterPayment, paymentMethodFilter, filterEmployee, employeeId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         totalOrders = rs.getInt("total_orders");
@@ -59,18 +80,16 @@ public class SalesReportDAO {
                 }
             }
 
-            // 2. Total refunds (non-rejected returns linked to invoices in period)
+            // 2. Total refunds (non-rejected returns linked to the employee's invoices in period)
             String refundSql = """
                     SELECT ISNULL(SUM(r.refund_amount), 0) AS total_refunds
                     FROM ReturnReceipt r
                     JOIN Invoice i ON r.invoice_id = i.invoice_id
                     WHERE r.status <> 'Rejected'
                       AND CAST(r.return_date AS DATE) BETWEEN ? AND ?
-                    """ + (filterPayment ? " AND i.payment_method = ?" : "");
+                    """ + extraFilter;
             try (PreparedStatement ps = conn.prepareStatement(refundSql)) {
-                ps.setDate(1, Date.valueOf(from));
-                ps.setDate(2, Date.valueOf(to));
-                if (filterPayment) ps.setString(3, paymentMethodFilter);
+                bindCommonParams(ps, from, to, filterPayment, paymentMethodFilter, filterEmployee, employeeId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         totalRefunds = rs.getBigDecimal("total_refunds");
@@ -85,14 +104,12 @@ public class SalesReportDAO {
                            ISNULL(SUM(i.total_amount), 0) AS gross_rev
                     FROM Invoice i
                     WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ?
-                    """ + (filterPayment ? " AND i.payment_method = ?" : "") + """
+                    """ + extraFilter + """
                     GROUP BY CONVERT(VARCHAR(10), i.invoice_date, 23)
                     ORDER BY day_str ASC
                     """;
             try (PreparedStatement ps = conn.prepareStatement(dailySalesSql)) {
-                ps.setDate(1, Date.valueOf(from));
-                ps.setDate(2, Date.valueOf(to));
-                if (filterPayment) ps.setString(3, paymentMethodFilter);
+                bindCommonParams(ps, from, to, filterPayment, paymentMethodFilter, filterEmployee, employeeId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         String day = rs.getString("day_str");
@@ -111,14 +128,12 @@ public class SalesReportDAO {
                     JOIN Invoice i ON r.invoice_id = i.invoice_id
                     WHERE r.status <> 'Rejected'
                       AND CAST(r.return_date AS DATE) BETWEEN ? AND ?
-                    """ + (filterPayment ? " AND i.payment_method = ?" : "") + """
+                    """ + extraFilter + """
                     GROUP BY CONVERT(VARCHAR(10), r.return_date, 23)
                     ORDER BY day_str ASC
                     """;
             try (PreparedStatement ps = conn.prepareStatement(dailyRefundSql)) {
-                ps.setDate(1, Date.valueOf(from));
-                ps.setDate(2, Date.valueOf(to));
-                if (filterPayment) ps.setString(3, paymentMethodFilter);
+                bindCommonParams(ps, from, to, filterPayment, paymentMethodFilter, filterEmployee, employeeId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         String day = rs.getString("day_str");
@@ -134,14 +149,12 @@ public class SalesReportDAO {
                            ISNULL(SUM(i.total_amount), 0) AS rev
                     FROM Invoice i
                     WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ?
-                    """ + (filterPayment ? " AND i.payment_method = ?" : "") + """
+                    """ + extraFilter + """
                     GROUP BY ISNULL(i.payment_method, N'Cash')
                     ORDER BY rev DESC
                     """;
             try (PreparedStatement ps = conn.prepareStatement(paySql)) {
-                ps.setDate(1, Date.valueOf(from));
-                ps.setDate(2, Date.valueOf(to));
-                if (filterPayment) ps.setString(3, paymentMethodFilter);
+                bindCommonParams(ps, from, to, filterPayment, paymentMethodFilter, filterEmployee, employeeId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         paymentMap.put(rs.getString("pay_method"), rs.getBigDecimal("rev"));
@@ -163,16 +176,14 @@ public class SalesReportDAO {
                     LEFT JOIN Medicine m ON b.medicine_id = m.medicine_id
                     LEFT JOIN DietarySupplement ds ON b.supplement_id = ds.supplement_id
                     WHERE CAST(i.invoice_date AS DATE) BETWEEN ? AND ?
-                    """ + (filterPayment ? " AND i.payment_method = ?" : "") + """
+                    """ + extraFilter + """
                     GROUP BY COALESCE(m.medicine_code, ds.supplement_code),
                              COALESCE(m.medicine_name, ds.supplement_name),
                              COALESCE(m.unit, ds.unit)
                     ORDER BY prod_rev DESC, qty_sold DESC
                     """;
             try (PreparedStatement ps = conn.prepareStatement(topSql)) {
-                ps.setDate(1, Date.valueOf(from));
-                ps.setDate(2, Date.valueOf(to));
-                if (filterPayment) ps.setString(3, paymentMethodFilter);
+                bindCommonParams(ps, from, to, filterPayment, paymentMethodFilter, filterEmployee, employeeId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         topProducts.add(new TopProductStat(
@@ -213,6 +224,25 @@ public class SalesReportDAO {
                 paymentMap,
                 topProducts
         );
+    }
+
+    private void bindCommonParams(
+            PreparedStatement ps,
+            LocalDate from,
+            LocalDate to,
+            boolean filterPayment,
+            String paymentMethodFilter,
+            boolean filterEmployee,
+            Integer employeeId) throws SQLException {
+        int idx = 1;
+        ps.setDate(idx++, Date.valueOf(from));
+        ps.setDate(idx++, Date.valueOf(to));
+        if (filterPayment) {
+            ps.setString(idx++, paymentMethodFilter);
+        }
+        if (filterEmployee) {
+            ps.setInt(idx, employeeId);
+        }
     }
 
     private static class DailyAccum {

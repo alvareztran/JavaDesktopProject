@@ -9,11 +9,13 @@ import com.pharmio.service.BatchImportService;
 import com.pharmio.service.StocktakeService;
 import com.pharmio.util.SearchableComboBox;
 import com.pharmio.util.TablePaginationHelper;
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -34,6 +36,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
@@ -721,27 +724,92 @@ public class StocktakingController {
     private void showEvidenceDialog(StocktakeDetailView item) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Evidence Image");
-        dialog.setHeaderText("Batch " + item.getBatchNumber() + " — Reason: " + item.getAdjustmentReason());
+        String reason = item.getAdjustmentReason();
+        dialog.setHeaderText("Batch " + item.getBatchNumber() + " — Reason: "
+                + (reason == null || reason.isBlank() ? "—" : reason));
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.setResizable(true);
+        if (countingTable != null && countingTable.getScene() != null) {
+            dialog.initOwner(countingTable.getScene().getWindow());
+        }
 
-        VBox content = new VBox(10);
-        Label pathLbl = new Label(item.getImageUrl());
+        VBox content = new VBox(12);
+        content.setPadding(new Insets(8, 4, 4, 4));
+        content.setPrefWidth(560);
+
+        String url = item.getImageUrl() == null ? "" : item.getImageUrl().trim();
+        Label pathLbl = new Label(url);
         pathLbl.setWrapText(true);
+        pathLbl.setMaxWidth(540);
         pathLbl.getStyleClass().add("text-secondary");
         content.getChildren().add(pathLbl);
 
-        try {
-            String url = item.getImageUrl().trim();
-            File f = new File(url);
-            String imgUri = f.exists() ? f.toURI().toString() : url;
-            Image image = new Image(imgUri, 520, 360, true, true, true);
-            ImageView iv = new ImageView(image);
-            iv.setPreserveRatio(true);
-            content.getChildren().add(iv);
-        } catch (Exception e) {
+        File f = new File(url);
+        boolean isLocalFile = f.isFile();
+        boolean isRemoteUrl = url.startsWith("http://") || url.startsWith("https://") || url.startsWith("file:/");
+
+        if (!isLocalFile && !isRemoteUrl) {
             Label err = new Label("Unable to preview image directly. Please verify the path/URL above.");
+            err.setWrapText(true);
             err.getStyleClass().add("text-error");
             content.getChildren().add(err);
+        } else {
+            try {
+                String imgUri = isLocalFile ? f.toURI().toString() : url;
+                // Load local files synchronously so the dialog sizes to the full image before showing.
+                Image image = new Image(imgUri, 540, 420, true, true, !isLocalFile);
+
+                StackPane imageContainer = new StackPane();
+                imageContainer.setAlignment(Pos.CENTER);
+
+                if (image.isError()) {
+                    Label err = new Label("Unable to preview image directly. Please verify the path/URL above.");
+                    err.setWrapText(true);
+                    err.getStyleClass().add("text-error");
+                    imageContainer.getChildren().add(err);
+                } else {
+                    ImageView iv = new ImageView(image);
+                    iv.setPreserveRatio(true);
+                    imageContainer.getChildren().add(iv);
+
+                    Runnable resizeDialog = () -> Platform.runLater(() -> {
+                        if (dialog.getDialogPane().getScene() != null
+                                && dialog.getDialogPane().getScene().getWindow() != null) {
+                            dialog.getDialogPane().getScene().getWindow().sizeToScene();
+                        }
+                    });
+
+                    if (!isLocalFile) {
+                        Label loadingLbl = new Label("Loading image...");
+                        loadingLbl.getStyleClass().add("text-secondary");
+                        imageContainer.getChildren().add(loadingLbl);
+
+                        image.progressProperty().addListener((obs, oldVal, newVal) -> {
+                            if (newVal.doubleValue() >= 1.0) {
+                                imageContainer.getChildren().remove(loadingLbl);
+                                resizeDialog.run();
+                            }
+                        });
+                        image.errorProperty().addListener((obs, oldVal, newVal) -> {
+                            if (Boolean.TRUE.equals(newVal)) {
+                                Label err = new Label("Unable to preview image directly. Please verify the path/URL above.");
+                                err.setWrapText(true);
+                                err.getStyleClass().add("text-error");
+                                imageContainer.getChildren().setAll(err);
+                                resizeDialog.run();
+                            }
+                        });
+                    }
+                    dialog.setOnShown(e -> resizeDialog.run());
+                }
+
+                content.getChildren().add(imageContainer);
+            } catch (Exception e) {
+                Label err = new Label("Unable to preview image directly. Please verify the path/URL above.");
+                err.setWrapText(true);
+                err.getStyleClass().add("text-error");
+                content.getChildren().add(err);
+            }
         }
 
         dialog.getDialogPane().setContent(content);

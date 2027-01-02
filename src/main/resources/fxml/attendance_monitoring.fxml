@@ -14,7 +14,7 @@
     </FlowPane>
     <HBox spacing="14" VBox.vgrow="ALWAYS">
         <VBox spacing="8" styleClass="card" style="-fx-padding: 10;" minWidth="220" prefWidth="220">
-            <Label text="Staff List" styleClass="section-title"/>
+            <Label text="Employees List" styleClass="section-title"/>
             <ListView fx:id="staffList" VBox.vgrow="ALWAYS" style="-fx-selection-bar: #DBEAFE; -fx-selection-bar-non-focused: #DBEAFE; -fx-focused-text-base-color: #1E293B;"/>
         </VBox>
         <TableView fx:id="table" HBox.hgrow="ALWAYS"/>

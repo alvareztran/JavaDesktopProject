@@ -95,6 +95,7 @@ public class ReportNewCustomersController {
                     series.getData().add(new XYChart.Data<>(p.periodLabel(), p.newCustomers()));
                 }
                 customerLineChart.getData().setAll(series);
+                com.pharmio.util.ChartLabelHelper.attachInlineLineLabels(series);
             }
         } catch (IllegalArgumentException e) {
             Alert warn = new Alert(Alert.AlertType.WARNING, e.getMessage(), ButtonType.OK);

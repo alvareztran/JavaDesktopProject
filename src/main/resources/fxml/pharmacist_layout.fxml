@@ -56,6 +56,8 @@
                         styleClass="nav-button" onAction="#showReturns"/>
                 <Button fx:id="navSalesReport" text="Sales &amp; Order Reports" maxWidth="Infinity"
                         styleClass="nav-button" onAction="#showSalesReport"/>
+                <Button fx:id="navCustomers" text="Customers" maxWidth="Infinity"
+                        styleClass="nav-button" onAction="#showCustomers"/>
             </VBox>
 
             <Region VBox.vgrow="ALWAYS"/>

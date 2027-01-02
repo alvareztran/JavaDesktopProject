@@ -31,8 +31,8 @@
         <DatePicker fx:id="fromDatePicker" prefWidth="150"/>
         <Label text="To:" styleClass="control-caption"/>
         <DatePicker fx:id="toDatePicker" prefWidth="150"/>
-        <Label text="Staff:" styleClass="control-caption"/>
-        <ComboBox fx:id="employeeCombo" prefWidth="210" promptText="All Staff"/>
+        <Label text="Employee:" styleClass="control-caption"/>
+        <ComboBox fx:id="employeeCombo" prefWidth="210" promptText="All Employees"/>
         <Label text="Grouping:" styleClass="control-caption"/>
         <ComboBox fx:id="groupingCombo" prefWidth="120"/>
         <Button fx:id="applyBtn" text="Apply Filter" onAction="#handleApplyFilter" styleClass="btn-primary"/>
@@ -144,7 +144,7 @@
                         <TableColumn fx:id="shiftDateCol" text="Work Date" prefWidth="120"/>
                         <TableColumn fx:id="shiftShiftCol" text="Shift" prefWidth="120"/>
                         <TableColumn fx:id="shiftTimeCol" text="Hours" prefWidth="120"/>
-                        <TableColumn fx:id="shiftStaffCol" text="Staff" prefWidth="180"/>
+                        <TableColumn fx:id="shiftStaffCol" text="Employee" prefWidth="180"/>
                         <TableColumn fx:id="shiftOrdersCol" text="Orders" prefWidth="120"/>
                         <TableColumn fx:id="shiftSubtotalCol" text="Subtotal" prefWidth="120"/>
                         <TableColumn fx:id="shiftDiscountCol" text="Discount" prefWidth="120"/>

@@ -7,15 +7,20 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Service layer for Statistics & Reports (handles validation, filtering rules, and aggregation).
+ * Service layer for Statistics & Reports (handles validation, filtering rules,
+ * and aggregation).
  */
 public class ReportsService {
 
     private final ReportsDAO reportsDAO = new ReportsDAO();
 
-    public record CustomerReportResult(int totalNewCustomers, List<ReportsDAO.CustomerPeriodStat> periods) {}
-    public record SalesRevenueReportResult(ReportsDAO.SalesRevenueSummary summary, List<ReportsDAO.SalesRevenuePeriodStat> periods,
-                                           List<ReportsDAO.ShiftRevenueStat> shifts) {}
+    public record CustomerReportResult(int totalNewCustomers, List<ReportsDAO.CustomerPeriodStat> periods) {
+    }
+
+    public record SalesRevenueReportResult(ReportsDAO.SalesRevenueSummary summary,
+            List<ReportsDAO.SalesRevenuePeriodStat> periods,
+            List<ReportsDAO.ShiftRevenueStat> shifts) {
+    }
 
     public List<ReportsDAO.CategoryProductStat> getProductsByCategory(String uiProductTypeFilter) throws SQLException {
         String dbFilter = switch (uiProductTypeFilter) {
@@ -30,12 +35,14 @@ public class ReportsService {
         List<ReportsDAO.SupplierProductStat> raw = reportsDAO.getProductsBySupplier();
         if ("Medicines".equals(uiProductTypeFilter)) {
             return raw.stream()
-                    .map(s -> new ReportsDAO.SupplierProductStat(s.supplierId(), s.supplierName(), s.medicineCount(), 0, s.medicineCount()))
+                    .map(s -> new ReportsDAO.SupplierProductStat(s.supplierId(), s.supplierName(), s.medicineCount(), 0,
+                            s.medicineCount()))
                     .toList();
         }
         if ("Dietary Supplements".equals(uiProductTypeFilter)) {
             return raw.stream()
-                    .map(s -> new ReportsDAO.SupplierProductStat(s.supplierId(), s.supplierName(), 0, s.supplementCount(), s.supplementCount()))
+                    .map(s -> new ReportsDAO.SupplierProductStat(s.supplierId(), s.supplierName(), 0,
+                            s.supplementCount(), s.supplementCount()))
                     .toList();
         }
         return raw;
@@ -45,7 +52,8 @@ public class ReportsService {
         return reportsDAO.getProductsForSupplier(supplierId);
     }
 
-    public CustomerReportResult getNewCustomersOverTime(LocalDate from, LocalDate to, String grouping) throws SQLException {
+    public CustomerReportResult getNewCustomersOverTime(LocalDate from, LocalDate to, String grouping)
+            throws SQLException {
         if (from == null || to == null) {
             throw new IllegalArgumentException("Both From Date and To Date are required.");
         }
@@ -57,11 +65,13 @@ public class ReportsService {
         return new CustomerReportResult(total, periods);
     }
 
-    public SalesRevenueReportResult getSalesAndRevenueOverTime(LocalDate from, LocalDate to, String grouping) throws SQLException {
+    public SalesRevenueReportResult getSalesAndRevenueOverTime(LocalDate from, LocalDate to, String grouping)
+            throws SQLException {
         return getSalesAndRevenueOverTime(from, to, grouping, null);
     }
 
-    public SalesRevenueReportResult getSalesAndRevenueOverTime(LocalDate from, LocalDate to, String grouping, Integer staffId) throws SQLException {
+    public SalesRevenueReportResult getSalesAndRevenueOverTime(LocalDate from, LocalDate to, String grouping,
+            Integer staffId) throws SQLException {
         if (from == null || to == null) {
             throw new IllegalArgumentException("Both From Date and To Date are required.");
         }

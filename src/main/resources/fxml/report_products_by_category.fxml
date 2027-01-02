@@ -31,12 +31,12 @@
     </HBox>
 
     <!-- Grouped Bar Chart -->
-    <VBox styleClass="card" prefHeight="300" spacing="6">
+    <VBox styleClass="card" prefHeight="400" minHeight="380" spacing="6">
         <padding><Insets top="14" right="16" bottom="10" left="16"/></padding>
         <Label text="Medicines vs. Dietary Supplements by Category" styleClass="section-title"/>
         <StackPane VBox.vgrow="ALWAYS">
             <BarChart fx:id="categoryBarChart" animated="false" categoryGap="10" barGap="2" visible="false" managed="false">
-                <xAxis><CategoryAxis fx:id="categoryXAxis" tickLabelRotation="-45" style="-fx-tick-label-font-size: 11px;"/></xAxis>
+                <xAxis><CategoryAxis fx:id="categoryXAxis" tickLabelRotation="-45" tickLabelGap="8" style="-fx-tick-label-font-size: 10px;"/></xAxis>
                 <yAxis><NumberAxis fx:id="countYAxis" minorTickVisible="false" tickUnit="1"/></yAxis>
             </BarChart>
             <Label fx:id="emptyChartLbl" text="No category statistics available for the selected filter." styleClass="text-secondary"/>
@@ -44,7 +44,7 @@
     </VBox>
 
     <!-- Detailed Table -->
-    <TableView fx:id="categoryTable" VBox.vgrow="ALWAYS">
+    <TableView fx:id="categoryTable" prefHeight="210" VBox.vgrow="ALWAYS">
         <columnResizePolicy>
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
         </columnResizePolicy>

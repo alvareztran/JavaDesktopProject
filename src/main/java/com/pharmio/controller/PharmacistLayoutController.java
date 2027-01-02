@@ -37,6 +37,7 @@ public class PharmacistLayoutController {
     @FXML private Button navSalesHistory;
     @FXML private Button navReturns;
     @FXML private Button navSalesReport;
+    @FXML private Button navCustomers;
     @FXML private Button logoutBtn;
 
     private List<Button> navButtons;
@@ -45,7 +46,7 @@ public class PharmacistLayoutController {
     @FXML
     public void initialize() {
         activeInstance = this;
-        navButtons = List.of(navSalesPos, navSalesHistory, navReturns, navSalesReport);
+        navButtons = List.of(navSalesPos, navSalesHistory, navReturns, navSalesReport, navCustomers);
 
         UserSession session = UserSession.getInstance();
         if (session != null) {
@@ -103,6 +104,16 @@ public class PharmacistLayoutController {
                 "Track gross revenue, refunds, net revenue, order volume & top-selling products"
         );
         loadView("/fxml/sales_report.fxml");
+    }
+
+    @FXML
+    public void showCustomers() {
+        setActiveNav(
+                navCustomers,
+                "Customer Information Management",
+                "View, create, update, and manage customer profiles"
+        );
+        loadView("/fxml/customer_management.fxml");
     }
 
     /**

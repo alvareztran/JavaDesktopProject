@@ -32,7 +32,7 @@
     </HBox>
 
     <!-- Grouped Bar Chart -->
-    <VBox styleClass="card" prefHeight="260" spacing="6">
+    <VBox styleClass="card" prefHeight="390" minHeight="390" spacing="6">
         <padding><Insets top="14" right="16" bottom="10" left="16"/></padding>
         <HBox alignment="CENTER_LEFT">
             <Label text="Unique Products Supplied per Supplier" styleClass="section-title"/>
@@ -41,7 +41,7 @@
         </HBox>
         <StackPane VBox.vgrow="ALWAYS">
             <BarChart fx:id="supplierBarChart" animated="false" visible="false" managed="false">
-                <xAxis><CategoryAxis/></xAxis>
+                <xAxis><CategoryAxis fx:id="supplierXAxis" tickLabelRotation="-45"/></xAxis>
                 <yAxis><NumberAxis fx:id="countYAxis" minorTickVisible="false" tickUnit="1"/></yAxis>
             </BarChart>
             <Label fx:id="emptyChartLbl" text="No supplier statistics available." styleClass="text-secondary"/>

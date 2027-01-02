@@ -454,7 +454,7 @@ public class SalesPosController {
         runDrugSafetyCheck();
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Drug Safety Assessment");
-        dialog.setHeaderText("Clinical check for allergies, contraindications, interactions & Rx status");
+        dialog.setHeaderText("Customer allergy information");
 
         VBox content = new VBox(10);
         content.setPadding(new Insets(14));
@@ -465,9 +465,12 @@ public class SalesPosController {
         } else if (latestSafetyAlerts.isEmpty()) {
             VBox okCard = new VBox(4);
             okCard.getStyleClass().add("safety-banner-ok");
-            Label l1 = new Label("Safe to Dispense");
+            Label l1 = new Label("Recorded Allergy Information");
             l1.setStyle("-fx-font-weight: bold; -fx-text-fill: #15803D;");
-            Label l2 = new Label("No allergies, contraindications, drug interactions, or duplicate ingredients detected.");
+            SalesCustomerInfo customer = customerCombo.getValue();
+            Label l2 = new Label(customer == null || customer.getAllergies().isBlank()
+                    ? "No allergies recorded for this customer."
+                    : "Allergies: " + customer.getAllergies());
             l2.setWrapText(true);
             okCard.getChildren().addAll(l1, l2);
             content.getChildren().add(okCard);
@@ -771,7 +774,7 @@ public class SalesPosController {
             safetyBannerBox.getStyleClass().add("safety-banner-ok");
             safetyStatusLabel.setText("Drug Safety Check: Cart is empty");
             safetyStatusLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #15803D;");
-            safetySummaryLabel.setText("Automatically checks allergies, medical history, drug interactions, duplicate ingredients & Rx status.");
+            safetySummaryLabel.setText("Select a customer to view their recorded allergy information.");
             return;
         }
 
@@ -790,9 +793,12 @@ public class SalesPosController {
             safetySummaryLabel.setText(latestSafetyAlerts.getFirst().getTitle());
         } else {
             safetyBannerBox.getStyleClass().add("safety-banner-ok");
-            safetyStatusLabel.setText("Drug Safety: Cleared to Dispense");
+            safetyStatusLabel.setText("Customer Allergy Information");
             safetyStatusLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #15803D;");
-            safetySummaryLabel.setText("No allergy conflicts, contraindications, or adverse drug interactions detected.");
+            SalesCustomerInfo customer = customerCombo.getValue();
+            safetySummaryLabel.setText(customer == null || customer.getAllergies().isBlank()
+                    ? "Allergies: None recorded"
+                    : "Allergies: " + customer.getAllergies());
         }
     }
 

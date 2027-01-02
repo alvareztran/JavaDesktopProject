@@ -41,7 +41,8 @@ public class ScheduleService {
     }
 
     /**
-     * Dates to schedule: the chosen day, or every day of the given weeks. Finished shifts are left out.
+     * Dates to schedule: the chosen day, or every day of the given weeks. Finished
+     * shifts are left out.
      * A null day means the whole of the listed weeks.
      */
     public List<LocalDate> buildDates(List<LocalDate> mondays, LocalDate day, Shift shift) {
@@ -50,7 +51,8 @@ public class ScheduleService {
             dates.add(day);
         } else {
             for (LocalDate monday : mondays) {
-                for (int d = 0; d < 7; d++) dates.add(monday.plusDays(d));
+                for (int d = 0; d < 7; d++)
+                    dates.add(monday.plusDays(d));
             }
         }
         dates.removeIf(date -> isFinished(date, shift));
@@ -61,7 +63,9 @@ public class ScheduleService {
         return LocalDateTime.now().isAfter(date.atTime(shift.end()));
     }
 
-    /** A shift can be changed or removed only before it ends and before check-in. */
+    /**
+     * A shift can be changed or removed only before it ends and before check-in.
+     */
     public boolean canEdit(AttendanceRecord r, Shift shift) {
         return !isFinished(r.workDate(), shift) && r.checkIn() == null;
     }
@@ -72,9 +76,11 @@ public class ScheduleService {
 
     /** Trims the note; blank becomes null. */
     public String validateNote(String note) {
-        if (note == null || note.isBlank()) return null;
+        if (note == null || note.isBlank())
+            return null;
         String value = note.trim();
-        if (value.length() > MAX_NOTE) throw new IllegalArgumentException("Note can be at most 255 characters.");
+        if (value.length() > MAX_NOTE)
+            throw new IllegalArgumentException("Note can be at most 255 characters.");
         return value;
     }
 }

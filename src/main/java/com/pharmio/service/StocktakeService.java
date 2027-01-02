@@ -16,13 +16,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Business logic and validation for Stocktaking & Inventory Reconciliation (UC12).
+ * Business logic and validation for Stocktaking & Inventory Reconciliation
+ * (UC12).
  */
 public class StocktakeService {
 
     public static final List<String> ADJUSTMENT_REASONS = List.of(
-            "Damaged", "Expired", "Loss", "CountError", "Other"
-    );
+            "Damaged", "Expired", "Loss", "CountError", "Other");
     private static final Set<String> VALID_REASONS = Set.copyOf(ADJUSTMENT_REASONS);
 
     private final StocktakeDAO stocktakeDAO;
@@ -42,13 +42,13 @@ public class StocktakeService {
     }
 
     public List<StocktakeSessionView> getSessions(String statusFilter, LocalDate fromDate,
-                                                  LocalDate toDate, String searchQuery) throws SQLException {
+            LocalDate toDate, String searchQuery) throws SQLException {
         return getSessions(statusFilter, fromDate, toDate, searchQuery, null);
     }
 
     public List<StocktakeSessionView> getSessions(String statusFilter, LocalDate fromDate,
-                                                  LocalDate toDate, String searchQuery,
-                                                  String adjustmentReason) throws SQLException {
+            LocalDate toDate, String searchQuery,
+            String adjustmentReason) throws SQLException {
         return stocktakeDAO.findStocktakeSessions(statusFilter, fromDate, toDate, searchQuery, adjustmentReason);
     }
 
@@ -56,17 +56,20 @@ public class StocktakeService {
         return stocktakeDAO.findStocktakeDetails(stocktakeId);
     }
 
-    public Map<String, Integer> countAdjustmentReasons(List<Integer> stocktakeIds, String adjustmentReason) throws SQLException {
+    public Map<String, Integer> countAdjustmentReasons(List<Integer> stocktakeIds, String adjustmentReason)
+            throws SQLException {
         return stocktakeDAO.countAdjustmentReasons(stocktakeIds, adjustmentReason);
     }
 
     /**
-     * Validates all counted lines according to BR-16 and persists a new InProgress stocktake session.
+     * Validates all counted lines according to BR-16 and persists a new InProgress
+     * stocktake session.
      */
     public String saveStocktake(int staffId, String stocktakeCode, LocalDate date,
-                                String notes, List<StocktakeRowItem> rows) throws SQLException {
+            String notes, List<StocktakeRowItem> rows) throws SQLException {
         if (staffId <= 0) {
-            throw new IllegalArgumentException("Unable to determine the logged-in staff account. Please sign in again.");
+            throw new IllegalArgumentException(
+                    "Unable to determine the logged-in staff account. Please sign in again.");
         }
         if (rows == null || rows.isEmpty()) {
             throw new IllegalArgumentException("Please select at least one batch to count.");

@@ -14,11 +14,13 @@ public class AttendanceService {
     private static final int MAX_NOTE = 255;
 
     /** A null filter value means "all". */
-    public record Filter(String staff, String role, String shift, String result) { }
+    public record Filter(String staff, String role, String shift, String result) {
+    }
 
     public record Report(long completed, long completedWell, long minutes, long daysAttended, long open,
             long cancelled, long late, long earlyLeave, long absent, long forgot, long missingCheckOut,
-            List<AttendanceRecord> rows) { }
+            List<AttendanceRecord> rows) {
+    }
 
     private final AttendanceDAO dao = new AttendanceDAO();
 
@@ -36,7 +38,8 @@ public class AttendanceService {
 
     public void saveNote(int scheduleId, String note) throws SQLException {
         String value = note == null ? "" : note.trim();
-        if (value.length() > MAX_NOTE) throw new IllegalArgumentException("Note can be at most 255 characters.");
+        if (value.length() > MAX_NOTE)
+            throw new IllegalArgumentException("Note can be at most 255 characters.");
         dao.saveNote(scheduleId, value);
     }
 

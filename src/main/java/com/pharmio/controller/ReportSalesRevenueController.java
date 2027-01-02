@@ -121,8 +121,8 @@ public class ReportSalesRevenueController {
 
     private void loadEmployees() {
         employeeIdsByLabel.clear();
-        employeeCombo.getItems().setAll("All Staff");
-        employeeCombo.setValue("All Staff");
+        employeeCombo.getItems().setAll("All Employees");
+        employeeCombo.setValue("All Employees");
         try {
             scheduleService.employees().forEach(employee -> {
                 String label = employee.code() + " - " + employee.name();
@@ -175,7 +175,10 @@ public class ReportSalesRevenueController {
                     ordSeries.getData().add(new XYChart.Data<>(p.periodLabel(), p.orderCount()));
                 }
                 revenueLineChart.getData().setAll(revSeries);
+                com.pharmio.util.ChartLabelHelper.attachInlineLineLabels(revSeries);
                 ordersBarChart.getData().setAll(ordSeries);
+                com.pharmio.util.ChartLabelHelper.attachBarLabels(ordSeries);
+                com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(ordSeries);
 
                 for (XYChart.Data<String, Number> d : revSeries.getData()) {
                     if (d.getNode() != null) {
@@ -201,7 +204,7 @@ public class ReportSalesRevenueController {
     private void handleClearFilter() {
         fromDatePicker.setValue(LocalDate.now().minusMonths(3));
         toDatePicker.setValue(LocalDate.now());
-        employeeCombo.setValue("All Staff");
+        employeeCombo.setValue("All Employees");
         groupingCombo.setValue("Monthly");
         handleApplyFilter();
     }
@@ -224,6 +227,7 @@ public class ReportSalesRevenueController {
         totals.forEach((key, revenue) ->
                 series.getData().add(new XYChart.Data<>(key.substring(key.indexOf('|') + 1), revenue)));
         shiftBarChart.getData().setAll(List.of(series));
+        com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(series);
 
         for (XYChart.Data<String, Number> d : series.getData()) {
             if (d.getNode() != null) {

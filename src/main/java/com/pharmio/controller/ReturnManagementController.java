@@ -13,6 +13,7 @@ import com.pharmio.service.ReturnEligibilityService.EligibilityCheck;
 import com.pharmio.service.ReturnEligibilityService.EligibilityResult;
 import com.pharmio.util.PharmacistIcons;
 import com.pharmio.util.SalesFormatUtil;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -33,6 +34,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -47,6 +49,8 @@ public class ReturnManagementController {
     private final ObservableList<ReturnRecordView> returnRecords = FXCollections.observableArrayList();
     private final ObservableList<ReturnItemView> returnItems = FXCollections.observableArrayList();
 
+    @FXML private TextField quickInvoiceSearchField;
+    @FXML private Button findInvoiceReturnBtn;
     @FXML private TextField searchField;
     @FXML private DatePicker fromDatePicker;
     @FXML private DatePicker toDatePicker;
@@ -82,8 +86,11 @@ public class ReturnManagementController {
 
     @FXML
     public void initialize() {
-        createReturnBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.PLUS, 15, "#FFFFFF"));
+        findInvoiceReturnBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.SEARCH, 15, "#FFFFFF"));
+        findInvoiceReturnBtn.setGraphicTextGap(6);
+        createReturnBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.PLUS, 15, "#1E293B"));
         createReturnBtn.setGraphicTextGap(6);
+        quickInvoiceSearchField.setOnAction(e -> handleFindInvoiceForReturn());
 
         fromDatePicker.setValue(LocalDate.now().minusDays(30));
         toDatePicker.setValue(LocalDate.now());
@@ -192,11 +199,41 @@ public class ReturnManagementController {
     }
 
     @FXML
+    private void handleFindInvoiceForReturn() {
+        String kw = quickInvoiceSearchField.getText() == null ? "" : quickInvoiceSearchField.getText().trim();
+        if (kw.isEmpty()) {
+            openCreateReturnDialogForInvoice(null, null);
+            return;
+        }
+        try {
+            List<InvoiceSummary> matches = salesDAO.searchInvoices(kw, null, null, "ALL", "ALL", false);
+            if (matches.isEmpty()) {
+                showAlert(Alert.AlertType.WARNING, "Invoice Not Found",
+                        "No sales invoice found matching '" + kw + "'. Please verify the invoice code, customer name, or phone number.");
+                quickInvoiceSearchField.requestFocus();
+                return;
+            }
+            InvoiceSummary exactMatch = matches.stream()
+                    .filter(inv -> inv.getInvoiceCode().equalsIgnoreCase(kw))
+                    .findFirst()
+                    .orElse(matches.size() == 1 ? matches.getFirst() : null);
+            openCreateReturnDialogForInvoice(exactMatch, kw);
+            quickInvoiceSearchField.clear();
+        } catch (SQLException e) {
+            showAlert(Alert.AlertType.ERROR, "Invoice Lookup Error", e.getMessage());
+        }
+    }
+
+    @FXML
     private void handleCreateReturn() {
-        openCreateReturnDialogForInvoice(null);
+        openCreateReturnDialogForInvoice(null, null);
     }
 
     public void openCreateReturnDialogForInvoice(InvoiceSummary preselectedInvoice) {
+        openCreateReturnDialogForInvoice(preselectedInvoice, null);
+    }
+
+    private void openCreateReturnDialogForInvoice(InvoiceSummary preselectedInvoice, String initialSearchKeyword) {
         List<InvoiceSummary> allInvoices;
         try {
             allInvoices = salesDAO.searchInvoices(null, null, null, "ALL", "ALL", false);
@@ -223,12 +260,19 @@ public class ReturnManagementController {
 
         // 1. Invoice Lookup & Eligibility Check Controls
         TextField invoiceSearchField = new TextField();
-        invoiceSearchField.setPromptText("Find invoice by code, customer name, or phone...");
+        invoiceSearchField.setPromptText("Search by invoice code, customer name, or phone...");
         HBox.setHgrow(invoiceSearchField, Priority.ALWAYS);
+
+        Label matchCountLbl = new Label(allInvoices.size() + " invoice(s)");
+        matchCountLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748B; -fx-font-weight: bold;");
+
+        HBox lookupRow = new HBox(8, invoiceSearchField, matchCountLbl);
+        lookupRow.setAlignment(Pos.CENTER_LEFT);
 
         ObservableList<InvoiceSummary> filteredInvoiceList = FXCollections.observableArrayList(allInvoices);
         ComboBox<InvoiceSummary> invoiceCombo = new ComboBox<>(filteredInvoiceList);
         invoiceCombo.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(invoiceCombo, Priority.ALWAYS);
         invoiceCombo.setCellFactory(lv -> new ListCell<>() {
             @Override
             protected void updateItem(InvoiceSummary item, boolean empty) {
@@ -248,11 +292,13 @@ public class ReturnManagementController {
             protected void updateItem(InvoiceSummary item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
-                    setText(null);
+                    setText("-- Select an invoice to check eligibility --");
+                    setStyle("-fx-text-fill: #64748B;");
                 } else {
                     setText(item.getInvoiceCode() + " — " + item.getCustomerName()
                             + " (" + SalesFormatUtil.formatVnd(item.getTotalAmount())
                             + " • " + SalesFormatUtil.invoiceStatusLabel(item.getStatus()) + ")");
+                    setStyle("");
                 }
             }
         });
@@ -262,11 +308,11 @@ public class ReturnManagementController {
         checkEligibilityBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.SHIELD_CHECK, 15, "#2563EB"));
         checkEligibilityBtn.setGraphicTextGap(6);
 
-        HBox lookupRow = new HBox(8, invoiceSearchField, checkEligibilityBtn);
-        lookupRow.setAlignment(Pos.CENTER_LEFT);
+        HBox invoiceSelectRow = new HBox(8, invoiceCombo, checkEligibilityBtn);
+        invoiceSelectRow.setAlignment(Pos.CENTER_LEFT);
 
         // 2. Invoice Info Strip + Return Eligibility Check Panel
-        Label invoiceMetaLbl = new Label("Select an invoice to check return eligibility.");
+        Label invoiceMetaLbl = new Label("Step 1: Search and select an original invoice above, then click 'Check Eligibility'.");
         invoiceMetaLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #475569;");
 
         VBox eligibilityBox = new VBox(5);
@@ -280,6 +326,7 @@ public class ReturnManagementController {
         ObservableList<InvoiceItemView> dialogItems = FXCollections.observableArrayList();
         AtomicReference<BigDecimal> alreadyRefundedRef = new AtomicReference<>(BigDecimal.ZERO);
         AtomicReference<EligibilityResult> latestEligibilityRef = new AtomicReference<>();
+        AtomicBoolean eligibilityCheckedRef = new AtomicBoolean(false);
 
         Label totalRefundLbl = new Label("0 VND");
         totalRefundLbl.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #EF4444;");
@@ -305,6 +352,7 @@ public class ReturnManagementController {
             }
 
             // Update visual Eligibility banner
+            eligibilityBox.setStyle("");
             eligibilityBox.getStyleClass().removeAll("safety-banner-ok", "safety-banner-warning", "safety-banner-danger");
             boolean hasFail = result.checks().stream().anyMatch(c -> c.status() == CheckStatus.FAIL);
             boolean hasWarn = result.checks().stream().anyMatch(c -> c.status() == CheckStatus.WARN);
@@ -349,6 +397,8 @@ public class ReturnManagementController {
         TableView<InvoiceItemView> table = new TableView<>(dialogItems);
         table.setPrefWidth(800);
         table.setPrefHeight(210);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        table.setPlaceholder(new Label("Select an invoice and click 'Check Eligibility' to load returnable products."));
 
         TableColumn<InvoiceItemView, String> cName = new TableColumn<>("Medicine / Product");
         cName.setPrefWidth(185);
@@ -439,26 +489,76 @@ public class ReturnManagementController {
 
         table.getColumns().setAll(cName, cBatch, cBought, cRemain, cPrice, cReturnQty, cCond);
 
-        Runnable loadSelectedInvoice = () -> {
+        Runnable resetEligibilityPending = () -> {
+            InvoiceSummary inv = invoiceCombo.getValue();
+            dialogItems.clear();
+            alreadyRefundedRef.set(BigDecimal.ZERO);
+            latestEligibilityRef.set(null);
+            eligibilityCheckedRef.set(false);
+            totalRefundLbl.setText("0 VND");
+            capNoteLbl.setText("");
+            saveButtonNode.setDisable(true);
+            eligibilityBox.getStyleClass().removeAll("safety-banner-ok", "safety-banner-warning", "safety-banner-danger");
+            eligibilityChecksBox.getChildren().clear();
+
+            if (inv == null) {
+                invoiceMetaLbl.setText("Step 1: Search and select an original invoice above, then click 'Check Eligibility'.");
+                eligibilityBox.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10 12;");
+                eligibilityTitleLbl.setText("RETURN ELIGIBILITY CHECK: SELECT AN INVOICE");
+                eligibilityTitleLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #334155;");
+                Label hint = new Label("Search for a sales invoice, select it in 'Original Invoice (*)', then click 'Check Eligibility' to verify return conditions.");
+                hint.setWrapText(true);
+                hint.setStyle("-fx-font-size: 12px; -fx-text-fill: #475569;");
+                eligibilityChecksBox.getChildren().add(hint);
+                table.setPlaceholder(new Label("Select an invoice and click 'Check Eligibility' to load returnable products."));
+                checkEligibilityBtn.setDisable(true);
+                checkEligibilityBtn.getStyleClass().removeAll("btn-primary", "btn-secondary");
+                checkEligibilityBtn.getStyleClass().add("btn-secondary");
+                checkEligibilityBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.SHIELD_CHECK, 15, "#2563EB"));
+            } else {
+                invoiceMetaLbl.setText("Selected: " + inv.getInvoiceCode()
+                        + "  •  Purchased: " + SalesFormatUtil.formatDateTime(inv.getInvoiceDate())
+                        + "  •  Payment: " + SalesFormatUtil.paymentMethodLabel(inv.getPaymentMethod()) + " (" + inv.getPaymentStatus() + ")"
+                        + "  •  Paid Total: " + SalesFormatUtil.formatVnd(inv.getTotalAmount())
+                        + "  •  Status: " + SalesFormatUtil.invoiceStatusLabel(inv.getStatus()));
+                eligibilityBox.setStyle("-fx-background-color: #EFF6FF; -fx-border-color: #93C5FD; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 10 12;");
+                eligibilityTitleLbl.setText("RETURN ELIGIBILITY CHECK: READY TO VERIFY");
+                eligibilityTitleLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1D4ED8;");
+                Label hint = new Label("Click 'Check Eligibility' to verify return window, payment status, remaining returnable quantities, and batch expiry for " + inv.getInvoiceCode() + ".");
+                hint.setWrapText(true);
+                hint.setStyle("-fx-font-size: 12px; -fx-text-fill: #1E40AF;");
+                eligibilityChecksBox.getChildren().add(hint);
+                table.setPlaceholder(new Label("Click 'Check Eligibility' to verify " + inv.getInvoiceCode() + " and load returnable products."));
+                checkEligibilityBtn.setDisable(false);
+                checkEligibilityBtn.getStyleClass().removeAll("btn-primary", "btn-secondary");
+                checkEligibilityBtn.getStyleClass().add("btn-primary");
+                checkEligibilityBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.SHIELD_CHECK, 15, "#FFFFFF"));
+            }
+        };
+
+        Runnable performEligibilityCheck = () -> {
             InvoiceSummary inv = invoiceCombo.getValue();
             if (inv == null) {
-                dialogItems.clear();
-                alreadyRefundedRef.set(BigDecimal.ZERO);
-                runEligibilityAndTotals.run();
+                showAlert(Alert.AlertType.WARNING, "No Invoice Selected",
+                        "Please search and select an invoice first before checking return eligibility.");
                 return;
             }
             try {
                 alreadyRefundedRef.set(returnDAO.findAlreadyRefundedAmount(inv.getInvoiceId()));
                 dialogItems.setAll(salesDAO.findInvoiceItems(inv.getInvoiceId()));
+                eligibilityCheckedRef.set(true);
                 runEligibilityAndTotals.run();
                 table.refresh();
+                checkEligibilityBtn.getStyleClass().removeAll("btn-primary", "btn-secondary");
+                checkEligibilityBtn.getStyleClass().add("btn-secondary");
+                checkEligibilityBtn.setGraphic(PharmacistIcons.create(PharmacistIcons.Icon.SHIELD_CHECK, 15, "#2563EB"));
             } catch (SQLException e) {
                 showAlert(Alert.AlertType.ERROR, "Error Loading Invoice Items", e.getMessage());
             }
         };
 
-        invoiceCombo.valueProperty().addListener((obs, o, inv) -> loadSelectedInvoice.run());
-        checkEligibilityBtn.setOnAction(e -> loadSelectedInvoice.run());
+        invoiceCombo.valueProperty().addListener((obs, o, inv) -> resetEligibilityPending.run());
+        checkEligibilityBtn.setOnAction(e -> performEligibilityCheck.run());
 
         invoiceSearchField.textProperty().addListener((obs, o, kw) -> {
             String q = kw == null ? "" : kw.trim().toLowerCase(Locale.ROOT);
@@ -469,27 +569,33 @@ public class ReturnManagementController {
                             || inv.getCustomerPhone().toLowerCase(Locale.ROOT).contains(q))
                     .toList();
             filteredInvoiceList.setAll(matched);
-            if (!matched.isEmpty() && !matched.contains(invoiceCombo.getValue())) {
-                invoiceCombo.setValue(matched.getFirst());
-            } else if (matched.isEmpty()) {
+            matchCountLbl.setText(matched.size() + (q.isEmpty() ? " invoice(s)" : " match(es)"));
+            InvoiceSummary current = invoiceCombo.getValue();
+            if (current != null && !matched.contains(current)) {
                 invoiceCombo.setValue(null);
             }
         });
 
-        // Preselect target invoice or first eligible invoice
-        InvoiceSummary initial = allInvoices.stream()
-                .filter(inv -> !"FullyReturned".equalsIgnoreCase(inv.getStatus()))
-                .findFirst()
-                .orElse(allInvoices.getFirst());
-        if (preselectedInvoice != null) {
-            for (InvoiceSummary inv : allInvoices) {
-                if (inv.getInvoiceId() == preselectedInvoice.getInvoiceId()) {
-                    initial = inv;
-                    break;
-                }
-            }
+        if (initialSearchKeyword != null && !initialSearchKeyword.isBlank()) {
+            invoiceSearchField.setText(initialSearchKeyword);
         }
-        invoiceCombo.setValue(initial);
+
+        if (preselectedInvoice != null) {
+            InvoiceSummary target = allInvoices.stream()
+                    .filter(inv -> inv.getInvoiceId() == preselectedInvoice.getInvoiceId())
+                    .findFirst()
+                    .orElse(null);
+            invoiceCombo.setValue(target);
+            if (target != null) {
+                performEligibilityCheck.run();
+            } else {
+                resetEligibilityPending.run();
+            }
+        } else {
+            invoiceCombo.setValue(null);
+            resetEligibilityPending.run();
+            dialog.setOnShown(e -> Platform.runLater(invoiceSearchField::requestFocus));
+        }
 
         TextField reasonField = new TextField();
         reasonField.setPromptText("e.g. Adverse reaction, prescription change, damaged packaging...");
@@ -511,12 +617,12 @@ public class ReturnManagementController {
         formGrid.setHgap(10);
         formGrid.setVgap(8);
         formGrid.addRow(0, new Label("Lookup Invoice:"), lookupRow);
-        formGrid.addRow(1, new Label("Original Invoice (*):"), invoiceCombo);
+        formGrid.addRow(1, new Label("Original Invoice (*):"), invoiceSelectRow);
         formGrid.addRow(2, new Label("Return Reason (*):"), reasonField);
         formGrid.addRow(3, new Label("Refund Method:"), refundMethodCombo);
         formGrid.addRow(4, new Label("Processing Mode:"), processModeCombo);
         GridPane.setHgrow(lookupRow, Priority.ALWAYS);
-        GridPane.setHgrow(invoiceCombo, Priority.ALWAYS);
+        GridPane.setHgrow(invoiceSelectRow, Priority.ALWAYS);
         GridPane.setHgrow(reasonField, Priority.ALWAYS);
 
         Region refundSpacer = new Region();
@@ -533,7 +639,13 @@ public class ReturnManagementController {
         saveButtonNode.addEventFilter(ActionEvent.ACTION, event -> {
             InvoiceSummary inv = invoiceCombo.getValue();
             EligibilityResult result = latestEligibilityRef.get();
-            if (inv == null || result == null || !result.invoiceEligible()) {
+            if (inv == null || !eligibilityCheckedRef.get() || result == null) {
+                showAlert(Alert.AlertType.WARNING, "Eligibility Check Required",
+                        "Please select an invoice and click 'Check Eligibility' first before creating a return.");
+                event.consume();
+                return;
+            }
+            if (!result.invoiceEligible()) {
                 showAlert(Alert.AlertType.ERROR, "Not Eligible for Return",
                         "This invoice failed Return Eligibility verification and cannot be returned.");
                 event.consume();

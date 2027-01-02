@@ -11,6 +11,7 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -244,16 +245,24 @@ public class SalesReportController {
             configureRevenueYAxis(stats);
             configureOrdersYAxis(stats);
 
-            // Revenue BarChart & Orders LineChart with inline labels + hover tooltips
+            // Revenue BarChart & Orders LineChart with compact non-overlapping labels + hover tooltips
             XYChart.Series<String, Number> revSeries = new XYChart.Series<>();
             revSeries.setName("Net Revenue");
             XYChart.Series<String, Number> ordSeries = new XYChart.Series<>();
             ordSeries.setName("Orders");
+            boolean rotateRevLabels = stats.size() > 10;
 
             for (DailyStat stat : stats) {
-                XYChart.Data<String, Number> revPoint = new XYChart.Data<>(stat.dateLabel(), stat.netRevenue());
+                String xDate = shortDateLabel(stat.dateLabel());
+                String compactRev = compactVndLabel(stat.netRevenue());
+                boolean isNegative = stat.netRevenue().compareTo(BigDecimal.ZERO) < 0;
+
+                XYChart.Data<String, Number> revPoint = new XYChart.Data<>(xDate, stat.netRevenue());
                 revPoint.nodeProperty().addListener((obs, oldNode, newNode) -> {
                     if (newNode != null) {
+                        if (isNegative) {
+                            newNode.setStyle("-fx-bar-fill: #EF4444;");
+                        }
                         Tooltip.install(newNode, new Tooltip(
                                 "Date: " + stat.dateLabel() + "\n"
                                         + "Net Revenue: " + SalesFormatUtil.formatVnd(stat.netRevenue()) + "\n"
@@ -261,11 +270,14 @@ public class SalesReportController {
                                         + "Refunds: " + SalesFormatUtil.formatVnd(stat.refundAmount()) + "\n"
                                         + "Orders: " + stat.orderCount()
                         ));
+                        if (stat.netRevenue().compareTo(BigDecimal.ZERO) != 0) {
+                            attachBarValueLabel(newNode, compactRev, rotateRevLabels, isNegative);
+                        }
                     }
                 });
                 revSeries.getData().add(revPoint);
 
-                XYChart.Data<String, Number> ordPoint = new XYChart.Data<>(stat.dateLabel(), stat.orderCount());
+                XYChart.Data<String, Number> ordPoint = new XYChart.Data<>(xDate, stat.orderCount());
                 ordPoint.nodeProperty().addListener((obs, oldNode, newNode) -> {
                     if (newNode != null) {
                         Tooltip.install(newNode, new Tooltip(
@@ -273,14 +285,15 @@ public class SalesReportController {
                                         + "Orders: " + stat.orderCount() + "\n"
                                         + "Net Revenue: " + SalesFormatUtil.formatVnd(stat.netRevenue())
                         ));
+                        if (stat.orderCount() > 0) {
+                            attachLinePointLabel(newNode, String.valueOf(stat.orderCount()));
+                        }
                     }
                 });
                 ordSeries.getData().add(ordPoint);
             }
             revenueBarChart.getData().setAll(revSeries);
             ordersLineChart.getData().setAll(ordSeries);
-            com.pharmio.util.ChartLabelHelper.attachInlineBarLabels(revSeries);
-            com.pharmio.util.ChartLabelHelper.attachInlineLineLabels(ordSeries);
 
             // Payment method PieChart + crisp custom legend with exact VND amounts and percentages
             var pieData = FXCollections.<PieChart.Data>observableArrayList();
@@ -348,12 +361,14 @@ public class SalesReportController {
             revenueYAxis.setAutoRanging(true);
             return;
         }
-        double upper = niceUpperBound(Math.max(max, 10000) * 1.25);
-        double lower = min < 0 ? -niceUpperBound(Math.abs(min) * 1.2) : 0;
+        double neededUpper = Math.max(max, 10_000) * 1.32;
+        double tickUnit = niceStep(neededUpper / 6.0);
+        double upper = Math.ceil(neededUpper / tickUnit) * tickUnit;
+        double lower = min < 0 ? -Math.ceil(Math.abs(min) * 1.25 / tickUnit) * tickUnit : 0;
         revenueYAxis.setAutoRanging(false);
         revenueYAxis.setLowerBound(lower);
         revenueYAxis.setUpperBound(upper);
-        revenueYAxis.setTickUnit(Math.max(1, (upper - lower) / 5.0));
+        revenueYAxis.setTickUnit(tickUnit);
     }
 
     private void configureOrdersYAxis(List<DailyStat> stats) {
@@ -370,12 +385,12 @@ public class SalesReportController {
         ordersYAxis.setTickUnit(tickUnit);
     }
 
-    private double niceUpperBound(double rawMax) {
-        if (rawMax <= 0) return 10000;
-        double exp = Math.pow(10, Math.floor(Math.log10(rawMax)));
-        double frac = rawMax / exp;
+    private double niceStep(double rawStep) {
+        if (rawStep <= 0) return 10_000;
+        double exp = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        double frac = rawStep / exp;
         double niceFrac;
-        if (frac <= 1.5) niceFrac = 1.5;
+        if (frac <= 1.0) niceFrac = 1.0;
         else if (frac <= 2.0) niceFrac = 2.0;
         else if (frac <= 2.5) niceFrac = 2.5;
         else if (frac <= 5.0) niceFrac = 5.0;
@@ -383,20 +398,56 @@ public class SalesReportController {
         return niceFrac * exp;
     }
 
-    private void attachBarValueLabel(Node barNode, String text) {
+    private String shortDateLabel(String isoDate) {
+        if (isoDate != null && isoDate.length() == 10 && isoDate.charAt(4) == '-' && isoDate.charAt(7) == '-') {
+            return isoDate.substring(8, 10) + "/" + isoDate.substring(5, 7);
+        }
+        return isoDate == null ? "" : isoDate;
+    }
+
+    private String compactVndLabel(BigDecimal value) {
+        if (value == null) return "0";
+        double v = value.doubleValue();
+        double abs = Math.abs(v);
+        String sign = v < 0 ? "-" : "";
+        if (abs >= 1_000_000) {
+            double m = abs / 1_000_000.0;
+            String s = String.format(Locale.US, "%.2f", m).replaceAll("0+$", "").replaceAll("\\.$", "");
+            return sign + s + "M";
+        }
+        if (abs >= 1_000) {
+            return sign + Math.round(abs / 1_000.0) + "k";
+        }
+        return sign + Math.round(abs);
+    }
+
+    private void attachBarValueLabel(Node barNode, String text, boolean vertical, boolean isNegative) {
         if (!(barNode instanceof StackPane bar)) return;
         Label lbl = new Label(text);
         lbl.setMouseTransparent(true);
-        lbl.setStyle(
-                "-fx-font-size: 11px;"
-                        + "-fx-font-weight: bold;"
-                        + "-fx-text-fill: #1E3A8A;"
-                        + "-fx-background-color: rgba(255, 255, 255, 0.92);"
-                        + "-fx-border-color: #BFDBFE;"
-                        + "-fx-border-radius: 4;"
-                        + "-fx-background-radius: 4;"
-                        + "-fx-padding: 1 5 1 5;"
-        );
+        String textColor = isNegative ? "#B91C1C" : "#1E3A8A";
+        if (vertical) {
+            lbl.setRotate(-90);
+            lbl.setStyle(
+                    "-fx-font-size: 10.5px;"
+                            + "-fx-font-weight: bold;"
+                            + "-fx-text-fill: " + textColor + ";"
+                            + "-fx-background-color: rgba(255, 255, 255, 0.88);"
+                            + "-fx-background-radius: 3;"
+                            + "-fx-padding: 0 3 0 3;"
+            );
+        } else {
+            lbl.setStyle(
+                    "-fx-font-size: 11px;"
+                            + "-fx-font-weight: bold;"
+                            + "-fx-text-fill: " + textColor + ";"
+                            + "-fx-background-color: rgba(255, 255, 255, 0.92);"
+                            + "-fx-border-color: #BFDBFE;"
+                            + "-fx-border-radius: 4;"
+                            + "-fx-background-radius: 4;"
+                            + "-fx-padding: 1 5 1 5;"
+            );
+        }
         Group holder = new Group(lbl);
         holder.setManaged(false);
         bar.getChildren().add(holder);
@@ -404,14 +455,22 @@ public class SalesReportController {
         Runnable position = () -> {
             lbl.applyCss();
             lbl.autosize();
-            double bw = bar.getBoundsInLocal().getWidth();
-            double lw = lbl.getWidth();
-            double lh = lbl.getHeight();
-            holder.setLayoutX((bw - lw) / 2.0);
-            holder.setLayoutY(-lh - 4);
+            Bounds b = holder.getBoundsInLocal();
+            double bw = bar.getWidth();
+            double bh = bar.getHeight();
+            holder.setLayoutX((bw - b.getWidth()) / 2.0 - b.getMinX());
+            if (isNegative) {
+                holder.setLayoutY(bh + 3 - b.getMinY());
+            } else {
+                double desiredTop = -b.getHeight() - 4;
+                double clampedTop = Math.max(desiredTop, -bar.getLayoutY() + 2);
+                holder.setLayoutY(clampedTop - b.getMinY());
+            }
         };
-        bar.boundsInLocalProperty().addListener((obs, o, n) -> position.run());
-        position.run();
+        bar.widthProperty().addListener((obs, o, n) -> position.run());
+        bar.heightProperty().addListener((obs, o, n) -> position.run());
+        bar.layoutYProperty().addListener((obs, o, n) -> position.run());
+        javafx.application.Platform.runLater(position);
     }
 
     private void attachLinePointLabel(Node pointNode, String text) {
@@ -435,14 +494,15 @@ public class SalesReportController {
         Runnable position = () -> {
             lbl.applyCss();
             lbl.autosize();
-            double pw = point.getBoundsInLocal().getWidth();
+            double pw = point.getWidth();
             double lw = lbl.getWidth();
             double lh = lbl.getHeight();
             holder.setLayoutX((pw - lw) / 2.0);
             holder.setLayoutY(-lh - 6);
         };
-        point.boundsInLocalProperty().addListener((obs, o, n) -> position.run());
-        position.run();
+        point.widthProperty().addListener((obs, o, n) -> position.run());
+        point.heightProperty().addListener((obs, o, n) -> position.run());
+        javafx.application.Platform.runLater(position);
     }
 
     private String mapPaymentFilter() {

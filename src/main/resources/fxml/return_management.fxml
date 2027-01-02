@@ -15,26 +15,39 @@
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.pharmio.controller.ReturnManagementController"
-      spacing="14" VBox.vgrow="ALWAYS">
+      spacing="12" VBox.vgrow="ALWAYS">
 
-    <!-- Filter & Create Toolbar Card -->
-    <VBox spacing="10" styleClass="card">
+    <!-- Quick Start Return: Direct Invoice Search Card -->
+    <VBox spacing="8" styleClass="card">
         <padding>
-            <Insets top="14" right="18" bottom="14" left="18"/>
+            <Insets top="12" right="18" bottom="12" left="18"/>
         </padding>
         <HBox alignment="CENTER_LEFT" spacing="10">
-            <TextField fx:id="searchField" promptText="Search return code, invoice code, customer, or reason..."
+            <Label text="New Return — Find Invoice:" style="-fx-font-weight: bold; -fx-text-fill: #1E293B; -fx-font-size: 13.5px;"/>
+            <TextField fx:id="quickInvoiceSearchField"
+                       promptText="Enter sold invoice code (e.g. INV-20261231-0001), customer name, or phone..."
                        HBox.hgrow="ALWAYS"/>
-            <Label text="From:" styleClass="control-caption"/>
-            <DatePicker fx:id="fromDatePicker" prefWidth="135"/>
-            <Label text="To:" styleClass="control-caption"/>
-            <DatePicker fx:id="toDatePicker" prefWidth="135"/>
-            <ComboBox fx:id="statusFilter" prefWidth="165"/>
-            <Button fx:id="searchBtn" text="Filter" onAction="#handleSearch" styleClass="btn-secondary"/>
-            <Button fx:id="createReturnBtn" text="+ Create Return" onAction="#handleCreateReturn"
-                    styleClass="btn-primary"/>
+            <Button fx:id="findInvoiceReturnBtn" text="Find Invoice &amp; Check Eligibility"
+                    onAction="#handleFindInvoiceForReturn" styleClass="btn-primary"/>
+            <Button fx:id="createReturnBtn" text="Create Return" onAction="#handleCreateReturn"
+                    styleClass="btn-secondary"/>
         </HBox>
     </VBox>
+
+    <!-- Return History Filter Toolbar Card -->
+    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="card">
+        <padding>
+            <Insets top="12" right="18" bottom="12" left="18"/>
+        </padding>
+        <TextField fx:id="searchField" promptText="Filter return history by return code, invoice code, customer, or reason..."
+                   HBox.hgrow="ALWAYS"/>
+        <Label text="From:" styleClass="control-caption"/>
+        <DatePicker fx:id="fromDatePicker" prefWidth="135"/>
+        <Label text="To:" styleClass="control-caption"/>
+        <DatePicker fx:id="toDatePicker" prefWidth="135"/>
+        <ComboBox fx:id="statusFilter" prefWidth="150"/>
+        <Button fx:id="searchBtn" text="Filter" onAction="#handleSearch" styleClass="btn-secondary"/>
+    </HBox>
 
     <!-- Selected Return Action Bar -->
     <HBox alignment="CENTER_LEFT" spacing="10">
@@ -50,18 +63,21 @@
     </HBox>
 
     <!-- Return Receipts Table -->
-    <TableView fx:id="returnTable" VBox.vgrow="ALWAYS" prefHeight="290">
+    <TableView fx:id="returnTable" VBox.vgrow="ALWAYS" prefHeight="270">
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
         <columns>
-            <TableColumn fx:id="codeCol" text="Return Code" prefWidth="135"/>
-            <TableColumn fx:id="invoiceCodeCol" text="Invoice Code" prefWidth="135"/>
-            <TableColumn fx:id="dateCol" text="Return Date" prefWidth="130"/>
-            <TableColumn fx:id="customerCol" text="Customer" prefWidth="145"/>
-            <TableColumn fx:id="staffCol" text="Employee" prefWidth="135"/>
-            <TableColumn fx:id="qtyCol" text="Qty" prefWidth="60"/>
-            <TableColumn fx:id="refundCol" text="Refund Amount" prefWidth="125"/>
-            <TableColumn fx:id="methodCol" text="Refund Method" prefWidth="120"/>
-            <TableColumn fx:id="reasonCol" text="Reason" prefWidth="165"/>
-            <TableColumn fx:id="statusCol" text="Status" prefWidth="112"/>
+            <TableColumn fx:id="codeCol" text="Return Code" prefWidth="130"/>
+            <TableColumn fx:id="invoiceCodeCol" text="Invoice Code" prefWidth="130"/>
+            <TableColumn fx:id="dateCol" text="Return Date" prefWidth="125"/>
+            <TableColumn fx:id="customerCol" text="Customer" prefWidth="130"/>
+            <TableColumn fx:id="staffCol" text="Employee" prefWidth="120"/>
+            <TableColumn fx:id="qtyCol" text="Qty" prefWidth="52"/>
+            <TableColumn fx:id="refundCol" text="Refund Amount" prefWidth="115"/>
+            <TableColumn fx:id="methodCol" text="Refund Method" prefWidth="105"/>
+            <TableColumn fx:id="reasonCol" text="Reason" prefWidth="150"/>
+            <TableColumn fx:id="statusCol" text="Status" prefWidth="105"/>
         </columns>
         <placeholder>
             <Label text="No return receipts found for the selected filter." styleClass="text-secondary"/>
@@ -69,20 +85,23 @@
     </TableView>
 
     <!-- Return Items Detail Card -->
-    <VBox spacing="8" styleClass="card" prefHeight="220">
+    <VBox spacing="8" styleClass="card" prefHeight="210">
         <padding>
             <Insets top="12" right="16" bottom="12" left="16"/>
         </padding>
         <Label fx:id="detailHeaderLabel" text="Returned Items Detail" styleClass="section-title"/>
         <TableView fx:id="returnItemTable" VBox.vgrow="ALWAYS">
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
             <columns>
-                <TableColumn fx:id="itemCodeCol" text="Code" prefWidth="100"/>
-                <TableColumn fx:id="itemNameCol" text="Medicine / Product" prefWidth="250"/>
-                <TableColumn fx:id="itemBatchCol" text="Batch No." prefWidth="150"/>
-                <TableColumn fx:id="itemQtyCol" text="Qty Returned" prefWidth="100"/>
-                <TableColumn fx:id="itemPriceCol" text="Refund Price" prefWidth="125"/>
-                <TableColumn fx:id="itemSubtotalCol" text="Line Refund" prefWidth="135"/>
-                <TableColumn fx:id="itemConditionCol" text="Disposition" prefWidth="130"/>
+                <TableColumn fx:id="itemCodeCol" text="Code" prefWidth="95"/>
+                <TableColumn fx:id="itemNameCol" text="Medicine / Product" prefWidth="240"/>
+                <TableColumn fx:id="itemBatchCol" text="Batch No." prefWidth="140"/>
+                <TableColumn fx:id="itemQtyCol" text="Qty Returned" prefWidth="95"/>
+                <TableColumn fx:id="itemPriceCol" text="Refund Price" prefWidth="120"/>
+                <TableColumn fx:id="itemSubtotalCol" text="Line Refund" prefWidth="130"/>
+                <TableColumn fx:id="itemConditionCol" text="Disposition" prefWidth="120"/>
             </columns>
             <placeholder>
                 <Label text="Select a return receipt above to inspect returned items." styleClass="text-secondary"/>

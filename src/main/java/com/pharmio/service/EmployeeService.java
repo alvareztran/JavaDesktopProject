@@ -69,7 +69,13 @@ public class EmployeeService {
     }
 
     private static String jobTitle(String role) {
-        return "Pharmacist".equals(role) ? "Pharmacist" : "Warehouse Staff";
+        return switch (role) {
+            case "Admin" -> "Admin";
+            case "Manager" -> "Manager";
+            case "Pharmacist" -> "Pharmacist";
+            case "WarehouseStaff" -> "Warehouse Staff";
+            default -> role;
+        };
     }
 
     private static String hash(String password) {

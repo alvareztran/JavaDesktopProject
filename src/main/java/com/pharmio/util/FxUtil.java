@@ -63,8 +63,34 @@ public final class FxUtil {
         try {
             task.run();
         } catch (Exception e) {
-            error(e.getMessage());
+            error(friendlyError(e));
         }
+    }
+
+    public static String friendlyError(Throwable ex) {
+        if (ex == null) {
+            return "An unexpected error occurred.";
+        }
+        if (ex instanceof java.sql.SQLException sqlEx) {
+            int code = sqlEx.getErrorCode();
+            String msg = sqlEx.getMessage() == null ? "" : sqlEx.getMessage().toLowerCase();
+            if (code == 2627 || code == 2601 || msg.contains("unique") || msg.contains("duplicate")) {
+                if (msg.contains("phone")) return "Phone number already exists. Please enter a different phone number.";
+                if (msg.contains("email")) return "Email already exists. Please enter a different email.";
+                if (msg.contains("username")) return "Username already exists. Please choose another username.";
+                if (msg.contains("code")) return "Code already exists. Please enter a different code.";
+                return "This record already exists (duplicate value). Please check your input.";
+            }
+            if (code == 547 || msg.contains("foreign key") || msg.contains("reference constraint")) {
+                return "Cannot complete this action because this record is referenced by other data.";
+            }
+            if (msg.contains("check constraint")) {
+                return "Invalid data value. Please check your input and try again.";
+            }
+            return "A database error occurred. Please check your input and try again.";
+        }
+        String msg = ex.getMessage();
+        return (msg == null || msg.isBlank()) ? "An unexpected error occurred." : msg;
     }
 
     public static void info(String message) { alert(Alert.AlertType.INFORMATION, message); }

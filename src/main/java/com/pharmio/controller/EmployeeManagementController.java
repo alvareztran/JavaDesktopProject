@@ -2,6 +2,7 @@ package com.pharmio.controller;
 
 import com.pharmio.service.EmployeeService;
 import com.pharmio.dao.EmployeeDAO.Employee;
+import com.pharmio.model.UserSession;
 import com.pharmio.util.FxUtil;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -95,20 +96,47 @@ public class EmployeeManagementController {
         return e;
     }
 
+    private boolean isManager() {
+        UserSession session = UserSession.getInstance();
+        return session != null && "Manager".equalsIgnoreCase(session.getRole());
+    }
+
+    private boolean canModify(Employee target) {
+        if (isManager()) {
+            FxUtil.error("Managers only have permission to view the employee list.");
+            return false;
+        }
+        UserSession session = UserSession.getInstance();
+        if (session != null && session.getRole() != null
+                && session.getRole().equalsIgnoreCase(target.role())
+                && session.getStaffId() != target.staffId()) {
+            FxUtil.error("You cannot modify another employee with the same role (" + target.role() + ").");
+            return false;
+        }
+        return true;
+    }
+
     @FXML
     private void handleCreate() {
+        if (isManager()) {
+            FxUtil.error("Managers only have permission to view the employee list.");
+            return;
+        }
         showForm(null);
     }
 
     @FXML
     private void handleUpdate() {
         Employee e = selected();
-        if (e != null)
+        if (e != null && canModify(e))
             showForm(e);
     }
 
     private void showForm(Employee old) {
         boolean edit = old != null;
+        TextField employeeCode = new TextField(edit ? old.code() : "");
+        employeeCode.setPromptText("Auto (EMP-xxx)");
+        employeeCode.setDisable(edit);
         TextField name = new TextField(edit ? old.fullName() : "");
         ComboBox<String> gender = new ComboBox<>(FXCollections.observableArrayList("Male", "Female", "Other"));
         gender.setValue(edit ? old.gender() : null);
@@ -126,10 +154,10 @@ public class EmployeeManagementController {
         GridPane grid = new GridPane();
         grid.setHgap(12);
         grid.setVgap(10);
-        String[] labels = { "Full name *", "Gender", "Date of birth", "Phone *", "Email", "Address",
+        String[] labels = { "Employee code", "Full name *", "Gender", "Date of birth", "Phone *", "Email", "Address",
                 "Date hired *", "Role *", "Username *", "Password * (min 6)" };
-        Control[] fields = { name, gender, dob, phone, email, address, hired, role, username, password };
-        for (int i = 0; i < (edit ? 9 : 10); i++) {
+        Control[] fields = { employeeCode, name, gender, dob, phone, email, address, hired, role, username, password };
+        for (int i = 0; i < (edit ? 10 : 11); i++) {
             grid.addRow(i, new Label(labels[i]), fields[i]);
         }
 
@@ -141,7 +169,8 @@ public class EmployeeManagementController {
         dialog.getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, event -> {
             try {
                 Employee e = new Employee(edit ? old.accountId() : 0, edit ? old.staffId() : 0,
-                        edit ? old.code() : null, blankToNull(username.getText()), blankToNull(name.getText()),
+                        edit ? old.code() : blankToNull(employeeCode.getText()), blankToNull(username.getText()),
+                        blankToNull(name.getText()),
                         role.getValue(), gender.getValue(), dob.getValue(), blankToNull(phone.getText()),
                         blankToNull(email.getText()), blankToNull(address.getText()), hired.getValue(), true);
                 if (edit)
@@ -149,7 +178,7 @@ public class EmployeeManagementController {
                 else
                     service.create(e, password.getText());
             } catch (Exception ex) {
-                FxUtil.error(ex.getMessage());
+                FxUtil.error(FxUtil.friendlyError(ex));
                 event.consume();
             }
         });
@@ -164,7 +193,7 @@ public class EmployeeManagementController {
     @FXML
     private void handleReset() {
         Employee e = selected();
-        if (e == null)
+        if (e == null || !canModify(e))
             return;
         TextInputDialog dialog = new TextInputDialog();
         dialog.setHeaderText("New password for " + e.username() + " (at least 6 characters)");
@@ -177,7 +206,14 @@ public class EmployeeManagementController {
     @FXML
     private void handleToggle() {
         Employee e = selected();
-        if (e != null && FxUtil.confirm((e.active() ? "Deactivate " : "Activate ") + e.fullName() + "?")) {
+        if (e == null)
+            return;
+        UserSession session = UserSession.getInstance();
+        if (session != null && session.getStaffId() == e.staffId() && e.active()) {
+            FxUtil.error("You cannot deactivate your own account.");
+            return;
+        }
+        if (canModify(e) && FxUtil.confirm((e.active() ? "Deactivate " : "Activate ") + e.fullName() + "?")) {
             FxUtil.run(() -> service.setActive(e, !e.active()));
             load();
         }
